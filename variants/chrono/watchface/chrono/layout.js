@@ -53,6 +53,12 @@ export const LAYOUT = {
         "h": 79,
         "clip": 212
     },
+    "iob": {
+        "x": 138,
+        "y": 278,
+        "chartX": 182,
+        "chartW": 192
+    },
     "watchArc": [
         233,
         233,

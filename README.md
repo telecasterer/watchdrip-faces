@@ -4,7 +4,8 @@ Three watchfaces for the 466×466 round Active 3 Premium (Zepp OS), showing data
 
 ![Chronograph, Glass and Aura](docs/faces.png)
 
-*Drawn on a computer from the watchface code, with made-up readings.*
+*Drawn on a computer from the watchface code, with made-up readings in mg/dL.
+mmol/L works too.*
 
 All three show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
 chart, time in range, watch and phone battery, steps and heart rate.
@@ -37,9 +38,13 @@ chart, time in range, watch and phone battery, steps and heart rate.
 There are six colour themes (teal is the default). The theme and chart style are remembered.
 
 **Chart.** Readings above the high limit are orange and below the low limit red, using the limits
-WatchDrip+ sends. The scale starts at 2 mmol/L (36 mg/dL) and its top follows the readings, between
-11 and 16 mmol/L; higher readings sit at the top edge. The label at the top left gives the hours covered,
+WatchDrip+ sends. The scale starts at 36 mg/dL (2 mmol/L) and its top follows the readings, between
+198 and 288 mg/dL (11 and 16 mmol/L); higher readings sit at the top edge. The label at the top left gives the hours covered,
 and each tick along the bottom is an hour back from the latest reading.
+
+**Insulin on board.** When WatchDrip+ sends an IOB value (the pump's, else the phone app's prediction),
+it appears at the left end of the chart, which narrows to make room. Without one the chart is full width. WatchDrip+ can send a zero when there is
+no insulin data, so zeros are shown only after the face has had a value above zero.
 
 **Always-on display.** Time, glucose, change, age and arrow, where they are on the full face, in grey
 (high and low glucose values keep their colours).
@@ -51,6 +56,11 @@ You need WatchDrip+ and WatchDrip+ Service working on the phone and watch, Node.
 
     tools/build-variant.sh aura            # build (or chrono, glass)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
+
+To make fresh codes for all three, or for some, when the old ones have expired:
+
+    tools/preview.sh               # all three
+    tools/preview.sh glass aura    # just these
 
 Each preview also saves its QR code as `qr/<face>.png` (needs Python with Pillow), valid for a week.
 Those pictures link to your own upload, so they are kept out of git.

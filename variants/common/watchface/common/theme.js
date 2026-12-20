@@ -1,15 +1,18 @@
-// The colour theme and chart style, remembered across reloads and restarts.
+// The colour theme, the chart style and whether there has ever been insulin
+// on board, remembered across reloads and restarts.
 import {readFileSync, writeFileSync} from "../../shared/fs";
 
 const FILE = "face_style.json";
 
-export const style = {theme: 0, graph: 0};
+export const style = {theme: 0, graph: 0, iob: false};
 
 export function loadStyle(themeCount, chartStyles) {
+    style.iob = false;
     try {
         const saved = JSON.parse(readFileSync(FILE));
         if (saved.theme >= 0 && saved.theme < themeCount) style.theme = saved.theme;
         if (saved.graph >= 0 && saved.graph < chartStyles) style.graph = saved.graph;
+        style.iob = saved.iob === true;
     } catch (e) {
         // Nothing saved yet: keep the defaults.
     }

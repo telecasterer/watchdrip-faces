@@ -16,6 +16,22 @@ const LONG_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATU
 const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST",
     "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
 
+// Insulin on board: the pump's figure, else the one the phone app predicts.
+// WatchDrip+ can send a zero where there is no insulin data at all, so zeros
+// show only once this face has had a figure above zero.
+function insulinOnBoard(data) {
+    const sent = [data.getPump()?.iob, data.getTreatment()?.predictIOB]
+        .map((v) => String(v ?? "").trim()).filter((v) => v !== "");
+    let value = sent.find((v) => parseFloat(v.replace(",", ".")) !== 0);
+    if (value && !style.iob) {
+        style.iob = true;
+        saveStyle();
+    }
+    if (!value && style.iob) value = sent[0];
+    if (!value) return "";
+    return /^-?\d+([.,]\d+)?$/.test(value) ? `${value}u` : value;
+}
+
 export function startFace(L) {
     let screenType;
     const themes = L.themes;
@@ -27,7 +43,7 @@ export function startFace(L) {
 
     let watchdrip, chart, timeSensor;
     let background, values, noData, arrow, tirRings, zoneWidgets = [];
-    let themeSets = [], labels = [], trend = "None", today = "";
+    let themeSets = [], labels = [], trend = "None", today = "", iobShown = false;
 
     function image(x, y, src, show_level = NORMAL) {
         return hmUI.createWidget(hmUI.widget.IMG, {x: px(x), y: px(y), src, show_level});
@@ -171,6 +187,8 @@ export function startFace(L) {
         const phone = label(L.phoneText, PHONE);
         const tir = label(L.tirText, () => L.tirAccent ? theme().accent : WHITE);
         tir.set(`${L.tirPrefix}--`);
+        const iobTitle = label([L.iob.x, L.iob.y - 18, 84, 21], GREY);
+        const iobValue = label([L.iob.x, L.iob.y + 13, 92, 30], WHITE);
 
         if (L.secondHand) {
             hmUI.createWidget(hmUI.widget.TIME_POINTER, {
@@ -183,6 +201,10 @@ export function startFace(L) {
             values(data, shown) {
                 const bg = data.getBg();
                 delta.set(bg.delta);
+                const iob = shown < 0 ? "" : insulinOnBoard(data);
+                iobTitle.set(iob && "IOB");
+                iobValue.set(iob);
+                showIob(!!iob);
                 noData.set(shown < 0 ? "No data" : "");
                 if (bg.tir !== null && bg.tir !== undefined) {
                     const percent = parseInt(bg.tir, 10) || 0;
@@ -208,6 +230,20 @@ export function startFace(L) {
                 }
             },
         };
+    }
+
+    // The chart gives up its left end while there is an IOB figure to show.
+    function chartBox(iob) {
+        return iob ? {...L.chart, x: L.iob.chartX, w: L.iob.chartW} : L.chart;
+    }
+
+    function showIob(shown) {
+        if (shown === iobShown) return;
+        iobShown = shown;
+        if (chart) {
+            chart.box = chartBox(shown);
+            chart.draw();
+        }
     }
 
     function aodView() {
@@ -254,6 +290,7 @@ export function startFace(L) {
             labels = [];
             zoneWidgets = [];
             today = "";
+            iobShown = false;
             chart = null;
             screenType = hmSetting.getScreenType();
             loadStyle(themes.length, CHART_STYLES);
@@ -297,7 +334,7 @@ export function startFace(L) {
                 watchdrip.createGraph(box.x, box.y, box.w, box.h, lineStyles);
                 // The chart covers the tap zones when it draws, so they are
                 // made again on top of it.
-                chart = watchdrip.graph = new Chart(box,
+                chart = watchdrip.graph = new Chart(chartBox(iobShown),
                     () => ({
                     line: theme().line, backdrop: theme().backdrop, style: style.graph,
                     // The phone sends reading times divided by this many milliseconds.
