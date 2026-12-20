@@ -83,8 +83,10 @@ Those pictures link to your own upload, so they are kept out of git.
 Each face is a separate app, so they can be installed side by side.
 
 **The web page.** `tools/draw-faces.sh` redraws its pictures and `tools/release.py` rebuilds its packages
-(`docs/packages/`) and QR codes (`docs/codes/`), set not to expire, with a separate pair for the GTR 4. Previews leave the GTR 4 out. If you fork this, change `SITE` in the
-script. GitHub Pages serves the page from the `docs` folder of `main`. The packaging method is that of
+(`docs/packages/`), install links (`docs/install/`) and QR codes (`docs/codes/`), set not to expire, with a
+separate pair for the GTR 4. Previews leave the GTR 4 out. If you fork this, change `SITE` in the script.
+GitHub Pages serves the page from the `docs` folder of `main`. The codes are `watchface://` links, so that the
+Zepp app shows each face's picture. The expiry method is that of
 [zeppos-release-action](https://github.com/nailujx86/zeppos-release-action).
 
 ## Changing them

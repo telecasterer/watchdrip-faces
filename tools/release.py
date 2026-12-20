@@ -4,16 +4,19 @@
 Usage: tools/release.py [face ...]    (no faces given: all of them)
 Needs zeus (logged in), Node.js and Pillow.
 
-A package from `zeus build` can only be installed for two days. The expiry is a
-field in the watch part's app.json, which this changes, along with its mode, so
-that the copy on the web page keeps working. The method is that of
-https://github.com/nailujx86/zeppos-release-action
+Each code is a watchface:// link to a small JSON file in docs/install/, which
+names the package, the devices it suits and the picture the Zepp app shows for
+it. The package is the watch part of what zeus builds, as a zip. zeus gives it
+two days to be installed; that is a field in its app.json, which this changes,
+along with its mode, so that the copy on the web page keeps working (the method
+is that of https://github.com/nailujx86/zeppos-release-action).
 """
 import io
 import json
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -25,18 +28,6 @@ SITE = "telecasterer.github.io/watchdrip-faces"  # change this if you fork
 NEVER = 2147483647
 # zeus builds one package for each processor. The GTR 4 has its own.
 SUFFIX = {"ZPS": "", "NXP": "-gtr4"}
-
-
-def patched(zpk):
-    """The package with its watch part set not to expire."""
-    out = io.BytesIO()
-    with zipfile.ZipFile(io.BytesIO(zpk)) as source, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target:
-        for name in source.namelist():
-            data = source.read(name)
-            if name == "device.zip":
-                data = patched_device(data)
-            target.writestr(name, data)
-    return out.getvalue()
 
 
 def patched_device(device):
@@ -77,19 +68,30 @@ console.log(JSON.stringify(code.modules));"""
 def release(face):
     subprocess.run([str(REPO / "tools" / "build-variant.sh"), face, "build"], check=True, capture_output=True)
     [zab] = (REPO / "build" / face / "dist").glob("*.zab")
-    (REPO / "docs" / "packages").mkdir(parents=True, exist_ok=True)
+    [picture] = (REPO / "variants" / face / "assets").glob("*/images/preview.png")
+    app = json.loads((REPO / "variants" / face / "app.json").read_text())["app"]
+    docs = REPO / "docs"
+    for folder in ("packages", "install"):
+        (docs / folder).mkdir(parents=True, exist_ok=True)
+    shutil.copy(picture, docs / "install" / f"{face}.png")
     with zipfile.ZipFile(zab) as bundle:
         built = json.loads(bundle.read("manifest.json"))["zpks"]
         kinds = sorted(entry["platforms"][0]["cpuPlatform"] for entry in built)
         if kinds != sorted(SUFFIX):
             sys.exit(f"{face}: expected packages for {sorted(SUFFIX)}, got {kinds}")
         for entry in built:
-            suffix = SUFFIX[entry["platforms"][0]["cpuPlatform"]]
-            package = patched(bundle.read(entry["name"]))
-            file = f"pr-{face}{suffix}.zpk"
-            (REPO / "docs" / "packages" / file).write_bytes(package)
-            qr_code(f"zpkd1://{SITE}/packages/{file}", REPO / "docs" / "codes" / f"{face}{suffix}.png")
-            print(f"{face}: docs/packages/{file}, {len(package) // 1024} KB")
+            name = face + SUFFIX[entry["platforms"][0]["cpuPlatform"]]
+            with zipfile.ZipFile(io.BytesIO(bundle.read(entry["name"]))) as zpk:
+                package = patched_device(zpk.read("device.zip"))
+            (docs / "packages" / f"pr-{name}.zip").write_bytes(package)
+            with zipfile.ZipFile(io.BytesIO(package)) as watch_part:
+                sources = [p["deviceSource"] for p in json.loads(watch_part.read("app.json"))["platforms"]]
+            reply = {"appid": app["appId"], "name": app["appName"], "updated_at": int(time.time()),
+                     "url": f"https://{SITE}/packages/pr-{name}.zip",
+                     "preview": f"https://{SITE}/install/{face}.png", "devicesources": sources}
+            (docs / "install" / f"{name}.json").write_text(json.dumps(reply, indent=2) + "\n")
+            qr_code(f"watchface://{SITE}/install/{name}.json", docs / "codes" / f"{name}.png")
+            print(f"{face}: docs/packages/pr-{name}.zip, {len(package) // 1024} KB")
 
 
 def main():
