@@ -1,7 +1,13 @@
 // A filled glucose chart drawn from rectangles. It takes the place of the
 // graph object made by watchdrip.createGraph, so it offers the same calls.
 
-const BANDS = 3;
+import {getGlobal} from "../../shared/global";
+
+// Every shape costs time when the screen wakes, so there are as few as look good.
+const BANDS = 2;
+const COLUMN = 10;    // spacing of the shaded columns
+const DOT_STEP = 4;   // spacing of the dots that make the line
+const HOUR_MS = 3600000;
 
 function blend(a, b, t) {
     const mix = (shift) => {
@@ -14,7 +20,7 @@ function blend(a, b, t) {
 export class Chart {
     // box: {x, y, w, h, clip}. clip is a radius about the screen
     // centre below which the chart may not reach. look() gives the current
-    // {line, backdrop, style}; onDrawn runs after each drawing.
+    // {line, backdrop, style, msPerUnit}; onDrawn runs after the widgets are made.
     constructor(box, look, onDrawn) {
         this.box = box;
         this.look = look;
@@ -23,6 +29,9 @@ export class Chart {
         this.widgets = [];
         this.shapes = [];  // what each widget shows
         this.next = [];    // what the drawing in progress wants to show
+        this.span = "";    // how long the chart covers, for its label
+        this.tag = null;
+        this.pending = null;
         this.lines = null;
         this.viewport = null;
     }
@@ -35,7 +44,16 @@ export class Chart {
         this.lines = lines;
     }
 
+    // Stops a drawing that has not happened yet.
+    cancel() {
+        if (this.pending !== null) getGlobal().clearTimeout(this.pending);
+        this.pending = null;
+    }
+
     clear() {
+        this.cancel();
+        if (this.tag) hmUI.deleteWidget(this.tag);
+        this.tag = null;
         this.widgets.forEach((widget) => hmUI.deleteWidget(widget));
         this.widgets = [];
         this.shapes = [];
@@ -62,8 +80,13 @@ export class Chart {
             this.clear();
             this.widgets = next.map((s) => hmUI.createWidget(hmUI.widget.FILL_RECT,
                 {...s, show_level: hmUI.show_level.ONLY_NORMAL}));
+            this.tag = hmUI.createWidget(hmUI.widget.TEXT, {
+                x: this.box.x + 2, y: this.box.y - 4, w: 60, h: 28, text_size: 20, color: 0x8ca0a4, text: this.span,
+                align_h: hmUI.align.LEFT, align_v: hmUI.align.CENTER_V, show_level: hmUI.show_level.ONLY_NORMAL,
+            });
             this.onDrawn();
         }
+        if (same && this.tag) this.tag.setProperty(hmUI.prop.TEXT, this.span);
         this.shapes = next;
     }
 
@@ -71,11 +94,25 @@ export class Chart {
         this.rect(x - size / 2, y - size / 2, size, size, color, Math.floor(size / 2));
     }
 
+    // The first drawing waits a moment, so that the face appears without it.
     draw() {
+        const later = getGlobal().setTimeout;
+        if (this.widgets.length || !later) {
+            this.cancel();
+            this.render();
+        } else if (this.pending === null) {
+            this.pending = later(() => {
+                this.pending = null;
+                this.render();
+            }, 100);
+        }
+    }
+
+    render() {
         this.next = [];
         const {viewport, lines, box} = this;
         if (!viewport || !lines) return;
-        const {line, backdrop, style} = this.look();
+        const {line, backdrop, style, msPerUnit} = this.look();
         const full = viewport.top;  // 18 mmol/L in the reading's own unit
         const low = full * 2 / 18;
         const limit = (name, fallback) => lines[name] && lines[name].points.length ? lines[name].points[0][1] : full * fallback / 18;
@@ -120,23 +157,38 @@ export class Chart {
         if (style === 0) {
             runs.forEach((run) => {
                 let k = 0;
-                for (let x = X(run[0][0]); x < X(run[run.length - 1][0]); x += 6) {
+                for (let x = X(run[0][0]); x < X(run[run.length - 1][0]); x += COLUMN) {
                     let v;
-                    [v, k] = along(run, x + 2, k);
-                    const top = Y(v), height = floor(x + 2) - top;
+                    [v, k] = along(run, x + 4, k);
+                    const top = Y(v), height = floor(x + 4) - top;
                     for (let i = 0; i < BANDS; i++) {
                         if (height > 4) {
-                            this.rect(x, top + height * i / BANDS, 5, height / BANDS + 1,
-                                blend(backdrop, colour(v), 0.42 * (1 - i / BANDS)));
+                            this.rect(x, top + height * i / BANDS, COLUMN - 1, height / BANDS + 1,
+                                blend(backdrop, colour(v), 0.38 * (1 - i / BANDS)));
                         }
                     }
                 }
             });
         }
 
-        [[upper, 0x8a6c44], [lower, 0x8a4650]].forEach(([v, c]) => {
-            for (let x = box.x; x < box.x + box.w - 4; x += 11) this.rect(x, Y(v), 5, 2, c);
-        });
+        this.rect(box.x, Y(upper), box.w, 1, 0x6e5638);
+        this.rect(box.x, Y(lower), box.w, 1, 0x6e3a42);
+
+        // A tick for each hour back from the latest reading, and the total.
+        this.span = "";
+        const hour = msPerUnit > 0 ? HOUR_MS / msPerUnit : 0;
+        if (hour && shown.length > 1) {
+            const first = shown[0][0], last = shown[shown.length - 1][0];
+            const hours = (last - first) / hour;
+            if (hours >= 0.75 && hours <= 48) {
+                this.span = `${Math.round(hours)} h`;
+                const every = hours > 8 ? 3 : 1;
+                for (let h = every; last - h * hour >= viewport.left; h += every) {
+                    const x = X(last - h * hour);
+                    this.rect(x, floor(x) - 9, 2, 9, 0x7c9094);
+                }
+            }
+        }
 
         runs.forEach((run) => {
             if (style === 2) {
@@ -144,10 +196,10 @@ export class Chart {
                 return;
             }
             let k = 0;
-            for (let x = X(run[0][0]); x <= X(run[run.length - 1][0]); x += 3) {
+            for (let x = X(run[0][0]); x <= X(run[run.length - 1][0]); x += DOT_STEP) {
                 let v;
                 [v, k] = along(run, x, k);
-                this.dot(x, Y(v), 5, colour(v));
+                this.dot(x, Y(v), 6, colour(v));
             }
         });
 

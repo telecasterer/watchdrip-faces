@@ -38,7 +38,8 @@ There are six colour themes (teal is the default). The theme and chart style are
 
 **Chart.** Readings above the high limit are orange and below the low limit red, using the limits
 WatchDrip+ sends. The scale starts at 2 mmol/L (36 mg/dL) and its top follows the readings, between
-11 and 16 mmol/L; higher readings sit at the top edge.
+11 and 16 mmol/L; higher readings sit at the top edge. The label at the top left gives the hours covered,
+and each tick along the bottom is an hour back from the latest reading.
 
 **Always-on display.** Time, glucose, change, age and arrow, where they are on the full face, in grey
 (high and low glucose values keep their colours).
@@ -71,17 +72,9 @@ The layouts, artwork and chart of Chronograph, Glass and Aura are new. They are 
 
 Personal use only: ask the original authors before sharing any of this.
 
-## Other faces in this repository
-
-These two keep nimrod100's layouts.
-
-- **Ice TIR** (`tools/build-variant.sh ice-tir`): after nimrod100's WD-Garmin-TIR, with the time and
-  chart swapped, larger figures, six colour themes and tap zones. Artwork: `variants/ice-tir/make_art.py`.
-- **WD-Color, Active 3 Premium build** (`zeus build -t gtr-4`): nimrod100's WD-Color with tap zones,
-  muted accent colours and graph styles. See `watchface/gtr-4/zones.js` and `theme.js`; redraw tinted
-  digits with `python3 tools/make_theme_images.py`, icon colours with `tools/mute_icons.py`.
-
 ## Upstream: WD-Color-Watchface
+
+nimrod100's own watchface is still here, unchanged. What follows is its description.
 
 <p align="center">
  

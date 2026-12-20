@@ -249,36 +249,42 @@ export const LAYOUT = {
         {
             "accent": 10479835,
             "mid": 2536616,
+            "ring": 10479835,
             "line": 8444878,
             "backdrop": 398873
         },
         {
             "accent": 12376565,
             "mid": 5934280,
+            "ring": 12376565,
             "line": 10733033,
             "backdrop": 528412
         },
         {
             "accent": 15528178,
             "mid": 9872042,
+            "ring": 15528178,
             "line": 14081248,
             "backdrop": 987412
         },
         {
             "accent": 13229240,
             "mid": 8039032,
+            "ring": 13229240,
             "line": 11915176,
             "backdrop": 726030
         },
         {
             "accent": 15910076,
             "mid": 13137012,
+            "ring": 15910076,
             "line": 15184042,
             "backdrop": 1510159
         },
         {
             "accent": 15779984,
             "mid": 13536836,
+            "ring": 15779984,
             "line": 15186301,
             "backdrop": 1379846
         }

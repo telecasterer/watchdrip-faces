@@ -63,9 +63,9 @@ def zones(**rects):
 LAYOUTS = {
     "chrono": dict(
         title="Chrono PR", appId=1990468,
-        fonts=dict(time=(92, "Light"), bg=92, small=24, pct=24), timeFaded=False,
-        time=dict(centre=74, themed=False), date=[180, 129, 160, 23], dateAccent=True, longDate=False,
-        weather=[261, 112], weatherSize=34, temperature=[324, 129, 70],
+        fonts=dict(time=(88, "Regular"), bg=92, small=24, pct=24), timeFaded=False,
+        time=dict(centre=74, themed=True), date=[178, 129, 170, 26], dateAccent=False, longDate=False,
+        weather=[263, 112], weatherSize=34, temperature=[329, 129, 72],
         bg=dict(x=228, centre=190), arrow=[350, 190], arrowSize=40,
         delta=[105, 177, 90, 34], age=[105, 210, 96, 24], ageAccent=False,
         chart=dict(x=92, y=238, w=282, h=79, clip=212),
@@ -327,7 +327,7 @@ def build(name, L):
         folder = images / f"t{i}"
         background(name, t, folder / "background.png")
         fade = t["mid"] if L["timeFaded"] else None
-        top = WHITE if L["timeFaded"] or name == "chrono" else t["accent"]
+        top = WHITE if L["timeFaded"] else t["accent"]
         time_w, time_h = glyphs(folder / "time", time_size, top, blend(t["accent"], t["mid"], 0.4) if fade else None, weight)
         colon_w = colon(folder, time_size, t["accent"] if L["time"]["themed"] else WHITE, weight)
         _, pct_h = glyphs(folder / "pct", sizes["pct"], t["accent"], chars=digits + ["%"], names=digits + ["percent"])
@@ -354,7 +354,10 @@ def build(name, L):
     layout["time"] = dict(y=round(L["time"]["centre"] - time_h / 2), w=time_w, colon=colon_w, themed=L["time"]["themed"])
     layout["bg"] = dict(x=L["bg"]["x"], y=round(L["bg"]["centre"] - bg_h / 2), height=bg_h)
     layout["smallHeight"], layout["pctHeight"] = small_h, pct_h
-    layout["themes"] = [dict(accent=number(t["accent"]), mid=number(t["mid"]), line=number(blend(t["accent"], t["mid"], 0.25)),
+    layout["themes"] = [dict(accent=number(t["accent"]), mid=number(t["mid"]),
+                             # Aura's ring goes all the way round, so it is deeper than the accent
+                             ring=number(blend(t["mid"], (0, 0, 0), 0.3) if name == "aura" else t["accent"]),
+                             line=number(blend(t["accent"], t["mid"], 0.25)),
                              backdrop=number(chart_backdrop(t) if name == "glass" else blend(t["inner"], (0, 0, 0), 0.7)))
                         for t in THEMES]
     code = root / "watchface" / name

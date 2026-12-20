@@ -48,8 +48,6 @@ import {
 	EDIT_LARGE_GROUP,
     GRAPH_SETTINGS
 } from "./styles";
-import {LAYOUT_ZONES, colour, weatherZones, createZones} from "./zones";
-import {THEMES, GRAPH_STYLES, style, loadStyle, saveStyle, applyGraphStyle, createThemeCopies, showThemeCopy} from "./theme";
 import {Colors, PROGRESS_ANGLE_INC, PROGRESS_UPDATE_INTERVAL_MS} from "../../utils/config/constants";
 
 let bgValNoDataTextWidget, bgValTextImgWidget,bgValTextImgLowWidget,bgValTextImgHighWidget, bgValTimeTextWidget, bgDeltaTextWidget, bgTrendImageWidget, bgStaleLine, 
@@ -100,13 +98,13 @@ const DEFAULTS_ORDER = [0, 6, 5, 4];
 const I_DIR = IMG+'icons/';
 const IL_DIR = IMG+'icons_l/';
 const EDITS = [
-    ['step.png', 0xc2ab5e],
-    ['cal.png',  0xc58f5a],
-    ['heart.png', 0xc0685f],
-    ['pai.png', 0x8a86b8],
-    ['battery.png', 0x6fb596],
-	['phoneBattery.png',0x6f8fc0],
-	['tir.png',0x5f9970]
+    ['step.png', 0xffd801],
+    ['cal.png',  0xff8a00],
+    ['heart.png', 0xf82010],
+    ['pai.png', 0x5252ff],
+    ['battery.png', 0x02fa7a],
+	['phoneBattery.png',0x528eff],
+	['tir.png',0x03a922]
 ];
 const phoneBatteryWidgets=[];
 const phoneBatteryArcs=[];
@@ -216,54 +214,6 @@ function stopLoader() {
 	}
 }
 
-// One copy of each tinted widget per accent theme; only the chosen one shows.
-let themeWidgets = [];
-let graphBackgrounds = [];
-let graphLineStyles = null;
-let deltaTextStyle = BG_DELTA_TEXT, timeTextStyle = BG_TIME_TEXT;
-let lastDeltaValue = "";
-
-function themed(type, makeProps) {
-	if (screenType !== hmSetting.screen_type.WATCHFACE)
-		return hmUI.createWidget(type, makeProps(THEMES[0].dir));
-	const copies = createThemeCopies(type, THEMES.length, (i) => makeProps(THEMES[i].dir));
-	themeWidgets.push(copies);
-	return copies[0];
-}
-
-// The same style with its image paths pointed at a theme's folder.
-function retint(props, dir) {
-	const move = (v) => Array.isArray(v) ? v.map(move)
-		: (typeof v === 'string' && /images\/(time_numbers|bigNum\/sp|days|status_numbers|weather_numbers)/.test(v))
-			? v.replace('images/', dir) : v;
-	const out = {};
-	Object.keys(props).forEach((k) => { out[k] = move(props[k]); });
-	return out;
-}
-
-function applyTextColour() {
-	const color = THEMES[style.theme].text;
-	bgDeltaTextWidget.setProperty(hmUI.prop.MORE, {...deltaTextStyle, color, text: lastDeltaValue});
-	bgValTimeTextWidget.setProperty(hmUI.prop.MORE, {...timeTextStyle, color, text: lastTimeValue});
-}
-
-function nextTheme() {
-	style.theme = (style.theme + 1) % THEMES.length;
-	themeWidgets.forEach(showThemeCopy);
-	applyTextColour();
-	saveStyle();
-}
-
-function nextGraphStyle() {
-	style.graph = (style.graph + 1) % GRAPH_STYLES.length;
-	applyGraphStyle(graphBackgrounds, graphLineStyles);
-	if (watchdrip && watchdrip.graph) {
-		watchdrip.lastGraphDraw = null;
-		watchdrip.drawGraph();
-	}
-	saveStyle();
-}
-
 function mergeStyles(styleObj1, styleObj2, styleObj3 = {}) {
     return Object.assign({}, styleObj1, styleObj2, styleObj3);
 }
@@ -271,12 +221,6 @@ function mergeStyles(styleObj1, styleObj2, styleObj3 = {}) {
 WatchFace({
     // Init View
     initView() {
-		themeWidgets = [];
-		graphBackgrounds = [];
-		graphLineStyles = null;
-		lastTimeValue = "";
-		lastDeltaValue = "";
-		loadStyle();
 		
 		if(screenType!=hmSetting.screen_type.AOD)
 		{
@@ -363,7 +307,7 @@ WatchFace({
 					show_level: hmUI.show_level.ONLY_NORMAL
 				});
 
-				widget=themed(hmUI.widget.TEXT_IMG, (dir) => retint({ // temperature
+				widget=hmUI.createWidget(hmUI.widget.TEXT_IMG, { // temperature
 					x: DW/2+10,//(DW-W_SIZE+W_SIZE)/2,
 					y: current_y+8,//current_y+W_SIZE+I_SPACE_V,
 					w: DW/2,
@@ -376,7 +320,7 @@ WatchFace({
 					unit_tc: wDegree,
 					type: hmUI.data_type.WEATHER_CURRENT,
 					show_level: hmUI.show_level.ONLY_NORMAL
-				}, dir));
+				});
 				widget = hmUI.createWidget(hmUI.widget.IMG_CLICK, {
 					x: (DW-W_SIZE)/2,
 					y: current_y,
@@ -568,46 +512,31 @@ WatchFace({
 
 			}
 			
-			if (screenType === hmSetting.screen_type.WATCHFACE &&
-				(largeGroupType === CUSTOM_WIDGETS.GRAPH || largeGroupType === CUSTOM_WIDGETS.GRAPH_LOW_HIGH_LINES))
-			{
-				graphBackgrounds = GRAPH_STYLES.map((graphStyle, i) => {
-					if (graphStyle.bg === null) return null;
-					const widget = hmUI.createWidget(hmUI.widget.FILL_RECT, {
-						x: 80, y: 182, w: 306, h: 98, radius: 16,
-						color: graphStyle.bg,
-						show_level: hmUI.show_level.ONLY_NORMAL
-					});
-					widget.setProperty(hmUI.prop.VISIBLE, i === style.graph);
-					return widget;
-				});
-			}
-
 			if (largeGroupType === CUSTOM_WIDGETS.NONE) 
 			{
-				digitalClock = themed(hmUI.widget.IMG_TIME, (dir) => retint(DIGITAL_TIME_V, dir));
+				digitalClock = hmUI.createWidget(hmUI.widget.IMG_TIME, DIGITAL_TIME_V);
 			}		
 			else if(largeGroupType === CUSTOM_WIDGETS.BIG_BG)
 			{
-				digitalClock = themed(hmUI.widget.IMG_TIME, (dir) => retint(DIGITAL_TIME_H_BIG, dir));
+				digitalClock = hmUI.createWidget(hmUI.widget.IMG_TIME, DIGITAL_TIME_H_BIG);
 			}
 			else
 			{
-				digitalClock = themed(hmUI.widget.IMG_TIME, (dir) => retint(DIGITAL_TIME_H, dir));
+				digitalClock = hmUI.createWidget(hmUI.widget.IMG_TIME, DIGITAL_TIME_H);
 			}
 			const btDisconnected = hmUI.createWidget(hmUI.widget.IMG_STATUS, IMG_STATUS_BT_DISCONNECTED);
 
-			let weekW = themed(hmUI.widget.IMG_WEEK, (dir) => retint({
+			let weekW = hmUI.createWidget(hmUI.widget.IMG_WEEK, {
 				x: 76+80+32+6,
 				y: dateline,
 				week_en: dayNames,
 				week_tc: dayNames,
 				week_sc: dayNames,
 				show_level: hmUI.show_level.ONLY_NORMAL
-			}, dir));
+			});
 
 			// Date
-			let dateW=themed(hmUI.widget.IMG_DATE, (dir) => retint({
+			let dateW=hmUI.createWidget(hmUI.widget.IMG_DATE, {
 				day_startX: 133+80+32+6,
 				day_startY: dateline,
 				day_zero: 1,
@@ -627,7 +556,7 @@ WatchFace({
 				month_sc_array: statNums,
 				month_tc_array: statNums,
 				show_level: hmUI.show_level.ONLY_NORMAL
-			}, dir));
+			});
 		
 			//NUEVO
 			for (let i of PROGRESSES.keys()) {
@@ -718,25 +647,6 @@ WatchFace({
 					progress = hmUI.createWidget(hmUI.widget.IMG, IMG_LOADING_PROGRESS);
 				}
 				stopLoader();
-
-				const big = largeGroupType === CUSTOM_WIDGETS.BIG_BG;
-				deltaTextStyle = big ? BG_DELTA_TEXT_BIG : BG_DELTA_TEXT;
-				timeTextStyle = big ? BG_TIME_TEXT_BIG : BG_TIME_TEXT;
-				applyTextColour();
-
-				const layout = big ? 'big' : largeGroupType === CUSTOM_WIDGETS.NONE ? 'none' : 'graph';
-				const zones = [...LAYOUT_ZONES[layout]];
-				cTypes.forEach((type, i) => {
-					if (type === 10008) zones.push(...weatherZones(C_POS[i]));
-					if (type === 10007) zones.push({rect: [DW/2-IL_SIZE-5, C_POS[i], 2*IL_SIZE+40, IL_SIZE], action: colour});
-				});
-				groups.forEach((group, i) => {
-					if (group.getProperty(hmUI.prop.CURRENT_TYPE) === 10007) {
-						// The outer part of that corner, clear of the other zones.
-						zones.push({rect: [[0, DW-80][i % 2], [145, 240][Math.floor(i/2) % 2], 80, 90], action: colour});
-					}
-				});
-				createZones(zones, {nextTheme, nextGraphStyle});
 			}
 		}
 		else if (screenType === hmSetting.screen_type.AOD)
@@ -855,7 +765,6 @@ WatchFace({
 			}
         }
 		
-		lastDeltaValue = bgObj.delta;
 		bgDeltaTextWidget.setProperty(hmUI.prop.TEXT, bgObj.delta);
         if (screenType === hmSetting.screen_type.AOD) {
 			bgTrendImageWidget.setProperty(hmUI.prop.SRC, bgObj.getArrowAODResource());
@@ -925,9 +834,9 @@ WatchFace({
 							const TREATMENT_POINT_SIZE = GRAPH_SETTINGS.treatment_point_size
 							const LINE_SIZE = GRAPH_SETTINGS.line_size
 							lineStyles['predict'] = new PointStyle(POINT_SIZE, POINT_SIZE, POINT_SIZE);
-							lineStyles['high'] = new PointStyle(POINT_SIZE, POINT_SIZE, POINT_SIZE, "", "d6a862");
-							lineStyles['low'] = new PointStyle(POINT_SIZE, POINT_SIZE, POINT_SIZE, "", "c4606a");
-							lineStyles['inRange'] = new PointStyle(POINT_SIZE, POINT_SIZE, POINT_SIZE, "", "6fa8c4");
+							lineStyles['high'] = new PointStyle(POINT_SIZE, POINT_SIZE, POINT_SIZE);
+							lineStyles['low'] = new PointStyle(POINT_SIZE, POINT_SIZE, POINT_SIZE);
+							lineStyles['inRange'] = new PointStyle(POINT_SIZE, POINT_SIZE, POINT_SIZE);
 							if (largeGroupType === CUSTOM_WIDGETS.GRAPH_LOW_HIGH_LINES) {
 								lineStyles['lineLow'] = new PointStyle("", LINE_SIZE);
 								lineStyles['lineHigh'] = new PointStyle("", LINE_SIZE);
@@ -941,8 +850,6 @@ WatchFace({
 								h: GRAPH_SETTINGS.h,
 								color: Colors.accent,
 							};
-							graphLineStyles = lineStyles;
-							applyGraphStyle(graphBackgrounds, graphLineStyles);
 							watchdrip.createGraph(GRAPH_SETTINGS.x,GRAPH_SETTINGS.y,GRAPH_SETTINGS.w,GRAPH_SETTINGS.h, lineStyles);
 							//graphEnabled=true;
 						}
