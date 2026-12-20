@@ -52,6 +52,9 @@ You need WatchDrip+ and WatchDrip+ Service working on the phone and watch, Node.
     tools/build-variant.sh aura            # build (or chrono, glass)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
 
+Each preview also saves its QR code as `qr/<face>.png` (needs Python with Pillow), valid for a week.
+Those pictures link to your own upload, so they are kept out of git.
+
 Each face is a separate app, so they can be installed side by side.
 
 ## Changing them

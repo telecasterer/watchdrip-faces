@@ -1,6 +1,7 @@
 #!/bin/sh
 # Assemble a face with the shared code and run zeus on it.
 # Usage: tools/build-variant.sh chrono|glass|aura [build|preview]
+# preview also saves its QR code as qr/<face>.png.
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
 name=${1:?face name: chrono, glass or aura}
@@ -15,4 +16,7 @@ cp -r "$repo/variants/$name/watchface/." "$out/watchface/"
 # code shared by the three faces
 cp -r "$repo/variants/common/watchface/." "$out/watchface/"
 cd "$out"
-exec zeus "$command" -t gtr-4
+[ "$command" = preview ] || exec zeus "$command" -t gtr-4
+# script(1) keeps zeus writing to a terminal while its output is also recorded.
+script -q -e -c "zeus preview -t gtr-4" "$out/preview.log"
+python3 "$repo/tools/save_qr.py" "$out/preview.log" "$name"
