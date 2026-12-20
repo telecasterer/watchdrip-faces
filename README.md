@@ -1,6 +1,6 @@
-# Chronograph, Glass, Aura, Curves and Dial: WatchDrip+ watchfaces for the Amazfit Active 3 Premium
+# Chronograph, Glass, Aura, Curves and Dial: WatchDrip+ watchfaces for 466×466 round Amazfit watches
 
-Five watchfaces for the 466×466 round Active 3 Premium (Zepp OS), showing data from WatchDrip+. On the watch they are
+Five watchfaces for 466×466 round Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
 listed as PR Chrono, PR Glass, PR Aura, PR Curves and PR Dial.
 
 ![The five faces](docs/faces.png)
@@ -20,8 +20,9 @@ chart, time in range, watch and phone battery, steps and heart rate.
 | Dial (`dial`) | Shaded central dial with chart, time along the bottom | Dot round the edge |
 
 **These faces are not a medical device.** Readings can be late, missing or wrong. Do not make treatment
-decisions from the watch: check your CGM app or meter. They come with no warranty. They have been tried
-only on the Active 3 Premium.
+decisions from the watch: check your CGM app or meter. They come with no warranty.
+
+**Which watches.** Made and tried on the Amazfit Active 3 Premium. They should also work on the other 466×466 round models (GTR 4, the round Active 2, T-Rex 3 Pro 44mm and Cheetah 2 Pro), but nobody has tried them there yet.
 
 To install without building, use the codes on the
 [web page](https://telecasterer.github.io/watchdrip-faces/).
@@ -82,7 +83,7 @@ Those pictures link to your own upload, so they are kept out of git.
 Each face is a separate app, so they can be installed side by side.
 
 **The web page.** `tools/draw-faces.sh` redraws its pictures and `tools/release.py` rebuilds its packages
-(`docs/packages/`) and QR codes (`docs/codes/`), set not to expire. If you fork this, change `SITE` in the
+(`docs/packages/`) and QR codes (`docs/codes/`), set not to expire, with a separate pair for the GTR 4. Previews leave the GTR 4 out. If you fork this, change `SITE` in the
 script. GitHub Pages serves the page from the `docs` folder of `main`. The packaging method is that of
 [zeppos-release-action](https://github.com/nailujx86/zeppos-release-action).
 

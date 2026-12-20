@@ -17,6 +17,16 @@ cp -r "$repo/variants/$name/watchface/." "$out/watchface/"
 # code shared by the faces
 cp -r "$repo/variants/common/watchface/." "$out/watchface/"
 [ "$command" != assemble ] || exit 0
+# A preview is one code, so it leaves out the GTR 4, which needs a package of its own.
+if [ "$command" = preview ]; then
+    python3 - "$out/app.json" <<'PY'
+import json, sys
+app = json.load(open(sys.argv[1]))
+target = app["targets"]["gtr-4"]
+target["platforms"] = [p for p in target["platforms"] if not p["name"].startswith("GTR 4 ")]
+json.dump(app, open(sys.argv[1], "w"), indent=2)
+PY
+fi
 cd "$out"
 [ "$command" = preview ] || exec zeus "$command" -t gtr-4
 # script(1) keeps zeus writing to a terminal while its output is also recorded.

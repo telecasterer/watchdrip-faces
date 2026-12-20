@@ -46,6 +46,15 @@ THEMES = [
 ]
 
 
+WATCHES = {  # the 466x466 round models, as numbered by Zepp OS
+    "GTR 4": (7930112, 7930113, 7864577),
+    "Active 2 (round)": (8913152, 8913153, 8913155, 8913159, 10092800, 10092801, 10092803, 10092807),
+    "T-Rex 3 Pro 44mm": (10682625, 10682627, 10682624),
+    "Cheetah 2 Pro": (11010307, 11010305, 11010304),
+    "Active 3 Premium": (10948867, 10944771, 10944769, 10944768),
+}
+
+
 def zones(**rects):
     actions = {
         "alarm": {"type": "ALARM_CLOCK"}, "countdown": {"type": "COUNT_DOWN"},
@@ -506,8 +515,8 @@ def build(name, L):
         "defaultLanguage": "en-US",
         "debug": False,
     }
-    platforms = [{"name": f"Active3premium_{i}", "deviceSource": source}
-                 for i, source in enumerate((10948867, 10944771, 10944769, 10944768), 1)]
+    platforms = [{"name": f"{watch} {i}", "deviceSource": source}
+                 for watch, sources in WATCHES.items() for i, source in enumerate(sources, 1)]
     app["app"].update(appId=L["appId"], appName=L["title"], description=L["title"],
                       icon="images/preview.png", cover=["images/preview.png"])
     app["targets"] = {"gtr-4": {

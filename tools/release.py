@@ -23,6 +23,8 @@ REPO = Path(__file__).resolve().parent.parent
 FACES = ("chrono", "glass", "aura", "curves", "dial")
 SITE = "telecasterer.github.io/watchdrip-faces"  # change this if you fork
 NEVER = 2147483647
+# zeus builds one package for each processor. The GTR 4 has its own.
+SUFFIX = {"ZPS": "", "NXP": "-gtr4"}
 
 
 def patched(zpk):
@@ -75,14 +77,19 @@ console.log(JSON.stringify(code.modules));"""
 def release(face):
     subprocess.run([str(REPO / "tools" / "build-variant.sh"), face, "build"], check=True, capture_output=True)
     [zab] = (REPO / "build" / face / "dist").glob("*.zab")
-    with zipfile.ZipFile(zab) as bundle:
-        [name] = [n for n in bundle.namelist() if n.endswith(".zpk")]
-        package = patched(bundle.read(name))
-    file = f"pr-{face}.zpk"
     (REPO / "docs" / "packages").mkdir(parents=True, exist_ok=True)
-    (REPO / "docs" / "packages" / file).write_bytes(package)
-    qr_code(f"zpkd1://{SITE}/packages/{file}", REPO / "docs" / "codes" / f"{face}.png")
-    print(f"{face}: docs/packages/{file}, {len(package) // 1024} KB")
+    with zipfile.ZipFile(zab) as bundle:
+        built = json.loads(bundle.read("manifest.json"))["zpks"]
+        kinds = sorted(entry["platforms"][0]["cpuPlatform"] for entry in built)
+        if kinds != sorted(SUFFIX):
+            sys.exit(f"{face}: expected packages for {sorted(SUFFIX)}, got {kinds}")
+        for entry in built:
+            suffix = SUFFIX[entry["platforms"][0]["cpuPlatform"]]
+            package = patched(bundle.read(entry["name"]))
+            file = f"pr-{face}{suffix}.zpk"
+            (REPO / "docs" / "packages" / file).write_bytes(package)
+            qr_code(f"zpkd1://{SITE}/packages/{file}", REPO / "docs" / "codes" / f"{face}{suffix}.png")
+            print(f"{face}: docs/packages/{file}, {len(package) // 1024} KB")
 
 
 def main():

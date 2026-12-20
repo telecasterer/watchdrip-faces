@@ -38,19 +38,87 @@
       },
       "platforms": [
         {
-          "name": "Active3premium_1",
+          "name": "GTR 4 1",
+          "deviceSource": 7930112
+        },
+        {
+          "name": "GTR 4 2",
+          "deviceSource": 7930113
+        },
+        {
+          "name": "GTR 4 3",
+          "deviceSource": 7864577
+        },
+        {
+          "name": "Active 2 (round) 1",
+          "deviceSource": 8913152
+        },
+        {
+          "name": "Active 2 (round) 2",
+          "deviceSource": 8913153
+        },
+        {
+          "name": "Active 2 (round) 3",
+          "deviceSource": 8913155
+        },
+        {
+          "name": "Active 2 (round) 4",
+          "deviceSource": 8913159
+        },
+        {
+          "name": "Active 2 (round) 5",
+          "deviceSource": 10092800
+        },
+        {
+          "name": "Active 2 (round) 6",
+          "deviceSource": 10092801
+        },
+        {
+          "name": "Active 2 (round) 7",
+          "deviceSource": 10092803
+        },
+        {
+          "name": "Active 2 (round) 8",
+          "deviceSource": 10092807
+        },
+        {
+          "name": "T-Rex 3 Pro 44mm 1",
+          "deviceSource": 10682625
+        },
+        {
+          "name": "T-Rex 3 Pro 44mm 2",
+          "deviceSource": 10682627
+        },
+        {
+          "name": "T-Rex 3 Pro 44mm 3",
+          "deviceSource": 10682624
+        },
+        {
+          "name": "Cheetah 2 Pro 1",
+          "deviceSource": 11010307
+        },
+        {
+          "name": "Cheetah 2 Pro 2",
+          "deviceSource": 11010305
+        },
+        {
+          "name": "Cheetah 2 Pro 3",
+          "deviceSource": 11010304
+        },
+        {
+          "name": "Active 3 Premium 1",
           "deviceSource": 10948867
         },
         {
-          "name": "Active3premium_2",
+          "name": "Active 3 Premium 2",
           "deviceSource": 10944771
         },
         {
-          "name": "Active3premium_3",
+          "name": "Active 3 Premium 3",
           "deviceSource": 10944769
         },
         {
-          "name": "Active3premium_4",
+          "name": "Active 3 Premium 4",
           "deviceSource": 10944768
         }
       ],
