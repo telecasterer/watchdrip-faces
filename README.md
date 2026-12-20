@@ -1,6 +1,7 @@
 # Chronograph, Glass and Aura: WatchDrip+ watchfaces for the Amazfit Active 3 Premium
 
-Three watchfaces for the 466×466 round Active 3 Premium (Zepp OS), showing data from WatchDrip+.
+Three watchfaces for the 466×466 round Active 3 Premium (Zepp OS), showing data from WatchDrip+. On the watch they are
+listed as PR Chrono, PR Glass and PR Aura.
 
 ![Chronograph, Glass and Aura](docs/faces.png)
 
@@ -15,6 +16,10 @@ chart, time in range, watch and phone battery, steps and heart rate.
 | Chronograph (`chrono`) | Outer tick marks, battery arcs at the sides, three round dials | Dot on the ticks |
 | Glass (`glass`) | Panels for glucose and chart, battery arcs at the top | Dot round the edge |
 | Aura (`aura`) | Large glucose, wide chart, outer ring for time in range | Dot on the ring |
+
+**These faces are not a medical device.** Readings can be late, missing or wrong. Do not make treatment
+decisions from the watch: check your CGM app or meter. They come with no warranty. They have been tried
+only on the Active 3 Premium.
 
 ## Using them
 
@@ -52,7 +57,8 @@ no insulin data, so zeros are shown only after the face has had a value above ze
 ## Installing
 
 You need WatchDrip+ and WatchDrip+ Service working on the phone and watch, Node.js and the Zepp CLI
-(`zeus`, logged in), with Developer Mode on in the Zepp app. Changing the artwork also needs Python with Pillow.
+(`zeus`, logged in), with Developer Mode on in the Zepp app. Changing the artwork also needs Python with Pillow and the
+Ubuntu font.
 
     tools/build-variant.sh aura            # build (or chrono, glass)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
@@ -71,32 +77,22 @@ Each face is a separate app, so they can be installed side by side.
 
 - Positions, sizes, colour themes and tap zones: `variants/common/make_art.py`. Then run
   `python3 variants/common/make_art.py` to redraw the images and layouts (needs the Ubuntu font).
+- Then `tools/draw-faces.sh` redraws the thumbnails and the picture above from the watchface code
+  (needs Node.js, not `zeus`).
 - Face behaviour: `variants/common/watchface/common/face.js`; chart: `chart.js` beside it.
 - `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura}/` are generated: do not edit them.
 
-## Credits
+## Credits and permissions
 
 The layouts, artwork and chart of Chronograph, Glass and Aura are new. They are built on others' work:
 
-- [nimrod100 (miguelavh)](https://github.com/miguelavh/WD-Color-Watchface): this repository is a fork
-  of WD-Color-Watchface. The WatchDrip+ data handling, phone-side service and weather icons are theirs.
-- Joselekis: the choice of tap actions and tap-to-change colours follow the "Jlx Colors BG" face on
+- **[nimrod100 (miguelavh)](https://github.com/miguelavh)**: the WatchDrip+ data handling, phone-side
+  service, shared code and weather icons come from
+  [WD-Color-Watchface](https://github.com/miguelavh/WD-Color-Watchface), of which this is a fork.
+- **Joselekis**: the choice of tap actions and tap-to-change colours follow the "Jlx Colors BG" face on
   watchdrip.org. No code or artwork of theirs is used.
+- **WatchDrip+** (bigdigital) provides the data the faces show.
+- The digits and labels in the artwork are drawn with the Ubuntu font.
 
-Personal use only: ask the original authors before sharing any of this.
-
-## Upstream: WD-Color-Watchface
-
-nimrod100's own watchface is still here, unchanged. What follows is its description.
-
-<p align="center">
- 
- <img src="https://github.com/miguelavh/WD-Color-Watchface/blob/12e731de76b5d3ffc78d5dccba59b6c6e0fdd9fc/assets/gtr-3/images/preview.gif" alt="Watchface preview"/>
-</p>
-
-
-This repository contains a watchface which is designed to work together with watch Companion APP and Android phone Watchdrip application (see the latest version on Patreon page). 
-
-The watchface can display a dynamic data from the Android phone Watchdrip application by using the ZeppOS fetch API.
-
-This version features 7 editable data widgets. You can change the data displayed in edit mode on the watch. Long-tap the watchface and tap the blue pencil below the watchface.
+WD-Color-Watchface has no licence file, so its code and icons remain its author's, and no licence to
+reuse this repository is given here.

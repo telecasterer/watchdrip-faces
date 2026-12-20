@@ -2,14 +2,14 @@
   "configVersion": "v2",
   "app": {
     "appId": 1142865,
-    "appName": "Aura PR",
+    "appName": "PR Aura",
     "appType": "watchface",
     "version": {
       "code": 1,
       "name": "2.0.1"
     },
-    "vender": "nimrod100",
-    "description": "Aura PR",
+    "vender": "paulr",
+    "description": "PR Aura",
     "icon": "images/preview.png",
     "cover": [
       "images/preview.png"
@@ -61,7 +61,7 @@
   },
   "i18n": {
     "en-US": {
-      "name": "Aura PR"
+      "name": "PR Aura"
     }
   },
   "defaultLanguage": "en-US",

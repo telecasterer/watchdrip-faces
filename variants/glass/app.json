@@ -1,15 +1,15 @@
 {
   "configVersion": "v2",
   "app": {
-    "appId": 1990469,
-    "appName": "Glass PR",
+    "appId": 1142887,
+    "appName": "PR Glass",
     "appType": "watchface",
     "version": {
       "code": 1,
       "name": "2.0.1"
     },
-    "vender": "nimrod100",
-    "description": "Glass PR",
+    "vender": "paulr",
+    "description": "PR Glass",
     "icon": "images/preview.png",
     "cover": [
       "images/preview.png"
@@ -61,7 +61,7 @@
   },
   "i18n": {
     "en-US": {
-      "name": "Glass PR"
+      "name": "PR Glass"
     }
   },
   "defaultLanguage": "en-US",

@@ -13,7 +13,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 VARIANTS = Path(__file__).resolve().parent.parent
 REPO = VARIANTS.parent
-ICONS = REPO / "assets" / "gtr-4" / "images" / "weather"
+ICONS = REPO / "variants" / "common" / "weather"
 FONT = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
 S = 3
 W = 466 * S
@@ -62,7 +62,7 @@ def zones(**rects):
 # arcs are [centre x, centre y, radius, start, end, width], 0 degrees at 12 o'clock.
 LAYOUTS = {
     "chrono": dict(
-        title="Chrono PR", appId=1990468,
+        title="PR Chrono", appId=1142888,
         fonts=dict(time=(88, "Regular"), bg=92, small=24, pct=24), timeFaded=False,
         time=dict(centre=74, themed=True), date=[178, 129, 170, 26], dateAccent=False, longDate=False,
         weather=[263, 112], weatherSize=34, temperature=[329, 129, 72],
@@ -79,7 +79,7 @@ LAYOUTS = {
                     colour=[188, 342, 90, 90], heart=[300, 330, 76, 74], battery=[28, 196, 56, 80]),
     ),
     "glass": dict(
-        title="Glass PR", appId=1990469,
+        title="PR Glass", appId=1142887,
         fonts=dict(time=(80, "Bold"), bg=88, small=28, pct=26), timeFaded=True,
         time=dict(centre=90, themed=True), date=[188, 137, 170, 24], dateAccent=False, longDate=False,
         weather=[281, 119], weatherSize=34, temperature=[346, 137, 64],
@@ -96,7 +96,7 @@ LAYOUTS = {
                     heart=[298, 352, 108, 46], colour=[190, 350, 86, 88], battery=[130, 22, 92, 36]),
     ),
     "aura": dict(
-        title="Aura PR", appId=1142865,
+        title="PR Aura", appId=1142865,
         fonts=dict(time=(80, "Regular"), bg=112, small=28, pct=25), timeFaded=False,
         time=dict(centre=88, themed=True), date=[180, 143, 170, 26], dateAccent=False, longDate=False,
         weather=[258, 125], weatherSize=34, temperature=[328, 143, 72],
@@ -370,8 +370,19 @@ def build(name, L):
         'import {LAYOUT} from "./layout";\n\n'
         "startFace(LAYOUT);\n")
 
-    app = json.loads((REPO / "app.json").read_text())
-    platforms = [p for p in app["targets"]["gtr-4"]["platforms"] if p["name"].startswith("Active3premium")]
+    app = {
+        "configVersion": "v2",
+        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 1, "name": "2.0.1"},
+                "vender": "paulr", "description": "", "icon": "", "cover": []},
+        "permissions": ["gps"],
+        "runtime": {"apiVersion": {"compatible": "1.0.0", "target": "1.0.0", "minVersion": "1.0.0"}},
+        "targets": {},
+        "i18n": {},
+        "defaultLanguage": "en-US",
+        "debug": False,
+    }
+    platforms = [{"name": f"Active3premium_{i}", "deviceSource": source}
+                 for i, source in enumerate((10948867, 10944771, 10944769, 10944768), 1)]
     app["app"].update(appId=L["appId"], appName=L["title"], description=L["title"],
                       icon="images/preview.png", cover=["images/preview.png"])
     app["targets"] = {"gtr-4": {

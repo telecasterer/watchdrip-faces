@@ -1,0 +1,38 @@
+// Runs a face with stand-in Zepp OS widgets and prints what it put on screen.
+// Usage: node run.mjs <assembled face folder> <face name>
+import {register} from 'node:module';
+import fs from 'node:fs';
+register('./hooks.mjs', import.meta.url);
+const [root, name] = process.argv.slice(2);
+const deep = (n) => new Proxy({}, {get: (t, k) => k in t ? t[k] : `${n}.${String(k)}`});
+let widgets = [], screen, face;
+const make = (type, props) => { const w = {type, props: {...props}, visible: true, events: {},
+  setProperty(k, v) { if (k === 'prop.VISIBLE') this.visible = v; else if (k === 'prop.MORE') Object.assign(this.props, v); else this.props[k.slice(5).toLowerCase()] = v; },
+  addEventListener(e, fn) { this.events[e] = fn; } }; widgets.push(w); return w; };
+globalThis.hmUI = {createWidget: make, deleteWidget(w) { const i = widgets.indexOf(w); if (i < 0) throw new Error('deleted twice'); widgets.splice(i, 1); }, widget: deep('widget'), prop: deep('prop'), data_type: deep('data'), event: deep('event'), align: deep('align'), show_level: {ONLY_NORMAL: 1, ONAL_AOD: 2}};
+globalThis.hmSetting = {getScreenType: () => screen, screen_type: {WATCHFACE: 1, AOD: 2}, getDeviceInfo: () => ({width: 466, height: 466}), getSystemInfo: () => ({osVersion: 5})};
+globalThis.hmSensor = {id: {TIME: 1}, createSensor: () => ({day: 20, month: 12, week: 7})};
+globalThis.hmApp = {startApp() {}};
+const files = {}, fds = [];
+globalThis.hmFS = {O_CREAT: 1, O_RDWR: 2, O_TRUNC: 4, O_RDONLY: 0, SEEK_SET: 0, open: (p) => fds.push(p) - 1, close() {}, seek() {},
+  write: (fd, b) => { files[fds[fd]] = Buffer.from(b); }, read: (fd, b) => new Uint8Array(b).set(files[fds[fd]]),
+  stat: (p) => files[p] ? [{size: files[p].length}, 0] : [null, 1], stat_asset: () => [null, 1], remove() {}};
+globalThis.DeviceRuntimeCore = {HmLogger: {getLogger: () => ({log() {}})}};
+globalThis.px = (v) => v; globalThis.Page = () => {}; globalThis.WatchFace = (o) => { face = o; };
+const {getGlobal} = await import(`${root}/shared/global.js`);
+const reading = {isHasData: () => true, isLow: false, isHigh: false, getBGVal: () => '112', delta: '-4', tir: '88', trend: 'FortyFiveUp', time: 1};
+const data = {getPump: () => ({}), getTreatment: () => ({}), getBg: () => reading,
+  getStatus: () => ({bat: 73}), getTimeAgo: () => '1 min', isBgStale: () => false};
+await import(`${root}/watchface/${name}/index.js`);
+screen = 1;
+face.build();
+const wd = getGlobal().watchdrip;
+const later = [];
+getGlobal().setTimeout = (f) => later.push(f);
+getGlobal().clearTimeout = () => {};
+wd.value(data);
+wd.times(data);
+wd.drawGraph();
+later.splice(0).forEach((f) => f());
+const shown = widgets.filter((w) => w.visible).map((w) => ({...w.props, data: w.props.type, type: w.type.slice(7)}));
+process.stdout.write(JSON.stringify(shown), () => process.exit(0));

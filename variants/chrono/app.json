@@ -1,15 +1,15 @@
 {
   "configVersion": "v2",
   "app": {
-    "appId": 1990468,
-    "appName": "Chrono PR",
+    "appId": 1142888,
+    "appName": "PR Chrono",
     "appType": "watchface",
     "version": {
       "code": 1,
       "name": "2.0.1"
     },
-    "vender": "nimrod100",
-    "description": "Chrono PR",
+    "vender": "paulr",
+    "description": "PR Chrono",
     "icon": "images/preview.png",
     "cover": [
       "images/preview.png"
@@ -61,7 +61,7 @@
   },
   "i18n": {
     "en-US": {
-      "name": "Chrono PR"
+      "name": "PR Chrono"
     }
   },
   "defaultLanguage": "en-US",

@@ -6,16 +6,8 @@ yarn-debug.log*
 yarn-error.log*
 yarn.lock
 package-lock.json
-selenium-debug.log
 .idea
 .vscode
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-/assets/band7/images/preview.psd
-/assets/band7/images/mask/select-wide.psd
-/assets/band7/images/mask/text_tag.psd
 
 build/
 qr/
