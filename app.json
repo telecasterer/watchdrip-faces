@@ -1,8 +1,8 @@
 {
   "configVersion": "v2",
   "app": {
-    "appId": 1033773,
-    "appName": "Color WD",
+    "appId": 1990466,
+    "appName": "Color WD PR",
     "appType": "watchface",
     "version": {
       "code": 1,
@@ -554,7 +554,7 @@
   },
   "i18n": {
     "en-US": {
-      "name": "Color WD"
+      "name": "Color WD PR"
     }
   },
   "defaultLanguage": "en-US",
