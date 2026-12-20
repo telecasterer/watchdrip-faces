@@ -10,7 +10,7 @@ import {Chart} from "./chart";
 
 const IMG = "images/";
 const CHART_STYLES = 3;  // filled, line only, dots
-const WHITE = 0xf6fafa, GREY = 0x8ca0a4, DIM = 0x8a8a8a, WARN = 0xf06c7a, PHONE = 0x82b9fa;
+const WHITE = 0xf6fafa, GREY = 0x8ca0a4, DIM = 0x8a8a8a, WARN = 0xf06c7a, HIGH = 0xf0b864, PHONE = 0x82b9fa;
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const LONG_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST",
@@ -42,7 +42,7 @@ export function startFace(L) {
     const setSrc = (widget, src) => widget.setProperty(hmUI.prop.SRC, src);
 
     let watchdrip, chart, timeSensor;
-    let background, values, noData, arrow, tirRings, zoneWidgets = [];
+    let background, noData, arrow, tirRings, zoneWidgets = [];
     let themeSets = [], labels = [], trend = "None", today = "", iobShown = false;
 
     function image(x, y, src, show_level = NORMAL) {
@@ -92,9 +92,12 @@ export function startFace(L) {
         return props;
     }
 
-    // Glucose value in three colours: in range, low, high.
+    // The glucose value, drawn in one of four ways: in range, low, high, or
+    // greyed when it is old. Words such as HIGH and LOW, which have no digit
+    // images, are shown as text. Returns show(value, state, old), where state
+    // is -1 (no reading), 0 (in range), 1 (low) or 2 (high).
     function glucose(y, folders, show_level) {
-        return folders.map((folder) => {
+        const widgets = folders.map((folder) => {
             const widget = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
                 x: px(L.bg.x - 130), y: px(y), w: px(260), h_space: 0, align_h: hmUI.align.CENTER_H,
                 font_array: digits(folder), dot_image: `${IMG}${folder}/dot.png`, show_level,
@@ -102,7 +105,25 @@ export function startFace(L) {
             widget.setProperty(hmUI.prop.VISIBLE, false);
             return widget;
         });
+        let tint = WHITE;
+        const word = label([L.bg.x, L.bg.y + L.bg.height / 2, 260, 60], () => tint, show_level);
+        return (value, state, old) => {
+            const text = String(value ?? "");
+            const figure = text.replace(",", ".");
+            const numeric = /^\d+(\.\d+)?$/.test(figure);
+            const chosen = state >= 0 && numeric ? (old ? 3 : state) : -1;
+            widgets.forEach((widget, i) => {
+                if (i === chosen) widget.setProperty(hmUI.prop.TEXT, figure);
+                widget.setProperty(hmUI.prop.VISIBLE, i === chosen);
+            });
+            tint = old ? GREY : state === 1 ? WARN : state === 2 ? HIGH : WHITE;
+            word.text = state >= 0 && !numeric ? text : "";
+            word.repaint();
+        };
     }
+
+    // The age of the reading; one too old to have an age says so.
+    const ageText = (data, old) => String(data.getTimeAgo(data.getBg().time) || (old ? "old" : ""));
 
     // Steps, heart rate and temperature: figures the watch keeps up to date.
     function figure(spec, type, extra = {}) {
@@ -166,7 +187,8 @@ export function startFace(L) {
             negative_image: `${IMG}small/minus.png`, unit_sc: degree, unit_tc: degree, unit_en: degree,
         });
 
-        values = glucose(L.bg.y, ["bg", "bg_low", "bg_high"], NORMAL);
+        const showGlucose = glucose(L.bg.y, ["bg", "bg_low", "bg_high", "bg_old"], NORMAL);
+        let value = "", state = -1;
         noData = label([L.bg.x, L.bg.y + L.bg.height / 2, 220, 40], WHITE);
         arrow = image(L.arrow[0] - L.arrowSize / 2, L.arrow[1] - L.arrowSize / 2, `${IMG}${dir()}arrow/None.png`);
         const delta = label(L.delta, WHITE);
@@ -197,38 +219,48 @@ export function startFace(L) {
             });
         }
 
+        // Insulin on board has no age of its own, so it goes when the reading is old.
+        const showInsulin = (data) => {
+            const iob = state < 0 || data.isBgStale() ? "" : insulinOnBoard(data);
+            iobTitle.set(iob && "IOB");
+            iobValue.set(iob);
+            showIob(!!iob);
+        };
+
         return {
             values(data, shown) {
                 const bg = data.getBg();
+                value = bg.getBGVal();
+                state = shown;
+                showGlucose(value, state, !!data.isBgStale());
                 delta.set(bg.delta);
-                const iob = shown < 0 ? "" : insulinOnBoard(data);
-                iobTitle.set(iob && "IOB");
-                iobValue.set(iob);
-                showIob(!!iob);
+                showInsulin(data);
                 noData.set(shown < 0 ? "No data" : "");
-                if (bg.tir !== null && bg.tir !== undefined) {
-                    const percent = parseInt(bg.tir, 10) || 0;
-                    tir.set(`${L.tirPrefix}${percent}%`);
-                    tirRings.forEach((widget) => widget.setProperty(hmUI.prop.LEVEL, percent));
-                }
-                const battery = data.getStatus().bat;
-                if (shown >= 0 && battery !== null && battery !== undefined) {
-                    phone.set(`${parseInt(battery, 10)}%`);
-                    if (phoneRing) phoneRing.setProperty(hmUI.prop.LEVEL, parseInt(battery, 10) || 0);
+                const inRange = parseInt(bg.tir, 10);
+                const percent = Number.isNaN(inRange) ? 0 : inRange;
+                tir.set(`${L.tirPrefix}${Number.isNaN(inRange) ? "--" : `${percent}%`}`);
+                tirRings.forEach((widget) => widget.setProperty(hmUI.prop.LEVEL, percent));
+                const battery = parseInt(data.getStatus().bat, 10);
+                if (shown >= 0 && !Number.isNaN(battery)) {
+                    phone.set(`${battery}%`);
+                    if (phoneRing) phoneRing.setProperty(hmUI.prop.LEVEL, battery);
                 }
             },
             times(data) {
                 showDate();
-                const text = data.getTimeAgo(data.getBg().time);
                 const old = !!data.isBgStale();
+                const text = ageText(data, old);
                 if (old !== stale) {
                     stale = old;
-                    age.text = String(text);
+                    age.text = text;
                     age.repaint();
+                    showGlucose(value, state, old);
+                    showInsulin(data);
                 } else if (text !== age.text) {
                     age.set(text);
                 }
             },
+            minute: showDate,
         };
     }
 
@@ -249,16 +281,25 @@ export function startFace(L) {
     function aodView() {
         const clockProps = clock(L.time.y, () => "aod/", AOD);
         hmUI.createWidget(hmUI.widget.IMG_TIME, clockProps("aod/time"));
-        values = glucose(L.bg.y, ["bg_aod", "bg_low", "bg_high"], AOD);
+        const showGlucose = glucose(L.bg.y, ["bg_aod", "bg_low", "bg_high", "bg_aod_old"], AOD);
+        let value = "", state = -1, stale = false;
         arrow = image(L.arrow[0] - L.arrowSize / 2, L.arrow[1] - L.arrowSize / 2, `${IMG}aod/arrow/None.png`, AOD);
         const delta = label(L.delta, DIM, AOD);
         const age = label(L.age, DIM, AOD);
         return {
-            values(data) {
+            values(data, shown) {
+                value = data.getBg().getBGVal();
+                state = shown;
+                showGlucose(value, state, !!data.isBgStale());
                 delta.set(data.getBg().delta);
             },
             times(data) {
-                age.set(data.getTimeAgo(data.getBg().time));
+                const old = !!data.isBgStale();
+                age.set(ageText(data, old));
+                if (old !== stale) {
+                    stale = old;
+                    showGlucose(value, state, old);
+                }
             },
         };
     }
@@ -297,6 +338,10 @@ export function startFace(L) {
             timeSensor = hmSensor.createSensor(hmSensor.id.TIME);
             const aod = screenType === hmSetting.screen_type.AOD;
             const view = aod ? aodView() : normalView();
+            // The data code reports only changes, so the date has its own tick.
+            if (view.minute && timeSensor.addEventListener) {
+                timeSensor.addEventListener(timeSensor.event.MINUTEEND, view.minute);
+            }
 
             let version3 = false;
             try {
@@ -311,10 +356,6 @@ export function startFace(L) {
                 if (!data) return;
                 const bg = data.getBg();
                 const shown = bg.isHasData() ? (bg.isLow ? 1 : bg.isHigh ? 2 : 0) : -1;
-                values.forEach((widget, i) => {
-                    if (i === shown) widget.setProperty(hmUI.prop.TEXT, String(bg.getBGVal()));
-                    widget.setProperty(hmUI.prop.VISIBLE, i === shown);
-                });
                 trend = bg.trend || "None";
                 showArrow();
                 view.values(data, shown);

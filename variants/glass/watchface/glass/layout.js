@@ -98,7 +98,7 @@ export const LAYOUT = {
     "watchText": [
         188,
         42,
-        72
+        76
     ],
     "phoneText": [
         310,

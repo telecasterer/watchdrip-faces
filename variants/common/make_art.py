@@ -88,7 +88,7 @@ LAYOUTS = {
         chart=dict(x=50, y=254, w=366, h=84, clip=232), iob=dict(x=96, y=296, chartX=144, chartW=272),
         watchArc=[233, 233, 225, 286, 324, 7], phoneArc=[233, 233, 225, 74, 36, 7],
         tirArc=[233, 394, 38, 0, 360, 6], stepRing=None, heartRing=None,
-        steps=[133, 375, 90], heart=[378, 375, 56], watchText=[188, 42, 72], phoneText=[310, 42, 72, 26],
+        steps=[133, 375, 90], heart=[378, 375, 56], watchText=[188, 42, 76], phoneText=[310, 42, 72, 26],
         tirText=[233, 388, 72, 27], tirPrefix="", tirAccent=False, secondHand=226,
         zones=zones(alarm=[120, 60, 108, 62], countdown=[238, 60, 108, 62], calendar=[96, 124, 184, 28],
                     weather=[282, 123, 86, 30], sunrise=[56, 158, 88, 78], bike=[150, 158, 160, 78],
@@ -139,7 +139,7 @@ LAYOUTS = {
         chart=dict(x=110, y=170, w=246, h=74, clip=200), iob=dict(x=136, y=208, chartX=180, chartW=176),
         watchArc=[233, 222, 176, 286, 318, 5], phoneArc=[233, 222, 176, 74, 42, 5],
         tirArc=[233, 222, 150, 232, 128, 4], stepRing=None, heartRing=None,
-        steps=[63, 304, 72], heart=[414, 304, 56], watchText=[48, 196, 66], phoneText=[418, 196, 66, 23],
+        steps=[61, 304, 80], heart=[414, 304, 56], watchText=[48, 196, 66], phoneText=[418, 196, 66, 23],
         tirText=[233, 338, 170, 25], tirPrefix="TIR ", tirAccent=True, secondHand=229,
         zones=zones(alarm=[137, 386, 96, 58], countdown=[233, 386, 96, 58], calendar=[108, 30, 148, 46],
                     weather=[258, 30, 100, 46], bike=[148, 82, 170, 76], sunrise=[120, 260, 76, 54],
@@ -461,7 +461,8 @@ def build(name, L):
     glyphs(images / "aod" / "time", time_size, (160, 160, 160), weight=weight)
     colon(images / "aod", time_size, (160, 160, 160), weight)
     arrows(images / "aod" / "arrow", L["arrowSize"], (150, 150, 150))
-    for folder, colour in (("bg", WHITE), ("bg_low", LOW), ("bg_high", HIGH), ("bg_aod", (170, 170, 170))):
+    for folder, colour in (("bg", WHITE), ("bg_low", LOW), ("bg_high", HIGH), ("bg_aod", (170, 170, 170)),
+                          ("bg_old", (116, 128, 132)), ("bg_aod_old", (88, 88, 88))):
         _, bg_h = glyphs(images / folder, sizes["bg"], colour, weight="Bold", chars=digits + ["."], names=digits + ["dot"])
     _, small_h = glyphs(images / "small", sizes["small"], WHITE, chars=digits + ["°", "-"], names=digits + ["degree", "minus"])
     weather_icons(images / "weather", L["weatherSize"])
@@ -498,7 +499,7 @@ def build(name, L):
         "configVersion": "v2",
         "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 1, "name": "2.0.1"},
                 "vender": "paulr", "description": "", "icon": "", "cover": []},
-        "permissions": ["gps"],
+        "permissions": [],
         "runtime": {"apiVersion": {"compatible": "1.0.0", "target": "1.0.0", "minVersion": "1.0.0"}},
         "targets": {},
         "i18n": {},

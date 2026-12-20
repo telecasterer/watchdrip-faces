@@ -144,6 +144,10 @@ export class WatchdripV3 {
 
     /*Callback which is called  when watchface deactivating (not visible)*/
     widgetDelegateCallbackPauseCall() {
+        if (this.intervalTimerForce !== null) {
+            this.globalNS.clearInterval(this.intervalTimerForce);
+            this.intervalTimerForce = null;
+        }
         this.resumeCall = false;
         this.updatingData = false;
         this.updateFinish();
@@ -464,7 +468,17 @@ export class WatchdripV3 {
 		}        
     }
 
+    // A file caught half written is skipped: the next tick reads it again.
     readValueInfo() {
+        try {
+            return this.loadValueInfo();
+        } catch (error) {
+            console.log("Exception reading info file " + error);
+            return false;
+        }
+    }
+
+    loadValueInfo() {
 
         if(this.isServiceStarted())
         {

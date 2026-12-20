@@ -15,9 +15,7 @@
       "images/preview.png"
     ]
   },
-  "permissions": [
-    "gps"
-  ],
+  "permissions": [],
   "runtime": {
     "apiVersion": {
       "compatible": "1.0.0",

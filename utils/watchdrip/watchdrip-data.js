@@ -35,40 +35,16 @@ export class WatchdripData {
         }
     }
 
+    // Each section is read into a new object, so that a field left out of a
+    // message does not keep the value an earlier one had.
     setData(data) {
-        if (data['bg'] === undefined) {
-            this.bg = BgData.createEmpty();
-        } else {
-            this.bg = Object.assign(BgData.prototype, data['bg']);
-        }
-
-        if (data['status'] === undefined) {
-            this.status = StatusData.createEmpty();
-        } else {
-            this.status = Object.assign(StatusData.prototype, data['status']);
-        }
-        if (data['treatment'] === undefined) {
-            this.treatment = TreatmentData.createEmpty();
-        } else {
-            this.treatment = Object.assign(TreatmentData.prototype, data['treatment']);
-        }
-        if (data['pump'] === undefined) {
-            this.pump = PumpData.createEmpty();
-        } else {
-            this.pump = Object.assign(PumpData.prototype, data['pump']);
-        }
-
-        if (data['graph'] === undefined) {
-            this.graph = GraphData.createEmpty();
-        } else {
-            this.graph = Object.assign(GraphData.prototype, data['graph']);
-        }
-
-        if (data['external'] === undefined) {
-            this.external = ExternalData.createEmpty();
-        } else {
-            this.external = Object.assign(ExternalData.prototype, data['external']);
-        }
+        // createEmpty() marks a reading as stale, which one that arrives is not.
+        this.bg = Object.assign(BgData.createEmpty(), data['bg'] && {isStale: false}, data['bg']);
+        this.status = Object.assign(StatusData.createEmpty(), data['status']);
+        this.treatment = Object.assign(TreatmentData.createEmpty(), data['treatment']);
+        this.pump = Object.assign(PumpData.createEmpty(), data['pump']);
+        this.graph = Object.assign(GraphData.createEmpty(), data['graph']);
+        this.external = Object.assign(ExternalData.createEmpty(), data['external']);
     }
 
     /** @return BgData $object */

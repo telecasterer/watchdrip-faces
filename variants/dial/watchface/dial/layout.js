@@ -86,9 +86,9 @@ export const LAYOUT = {
     "stepRing": null,
     "heartRing": null,
     "steps": [
-        63,
+        61,
         304,
-        72
+        80
     ],
     "heart": [
         414,

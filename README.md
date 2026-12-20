@@ -53,8 +53,11 @@ and each tick along the bottom is an hour back from the latest reading.
 it appears at the left end of the chart, which narrows to make room. Without one the chart is full width. WatchDrip+ can send a zero when there is
 no insulin data, so zeros are shown only after the face has had a value above zero.
 
+**Old readings.** A reading over 13 minutes old turns grey, its age turns red and IOB is hidden. One too
+old to have an age is marked "old".
+
 **Always-on display.** Time, glucose, change, age and arrow, where they are on the full face, in grey
-(high and low glucose values keep their colours).
+(high and low glucose values keep their colours, and old readings are darker).
 
 ## Installing
 
