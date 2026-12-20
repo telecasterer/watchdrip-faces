@@ -16,3 +16,5 @@ selenium-debug.log
 /assets/band7/images/preview.psd
 /assets/band7/images/mask/select-wide.psd
 /assets/band7/images/mask/text_tag.psd
+
+build/
