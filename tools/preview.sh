@@ -3,7 +3,7 @@
 # Usage: tools/preview.sh [face ...]    (no faces given: all of them)
 set -u
 tools=$(cd "$(dirname "$0")" && pwd)
-[ $# -gt 0 ] || set -- chrono glass aura
+[ $# -gt 0 ] || set -- chrono glass aura curves dial
 failed=""
 for face in "$@"; do
     echo "== $face"

@@ -1,4 +1,4 @@
-"""Draw the three faces' thumbnails and docs/faces.png from the watchface code.
+"""Draw the faces' thumbnails and docs/faces.png from the watchface code.
 
 Run by tools/draw-faces.sh after it has assembled each face in build/.
 """
@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[2]
-NAMES = ("chrono", "glass", "aura")
+NAMES = ("chrono", "glass", "aura", "curves", "dial")
 SAMPLE = {"data.STEP": "6214", "data.HEART": "68", "data.BATTERY": "72", "data.WEATHER_CURRENT": "16"}
 F = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
 S = 3  # drawn three times over, then reduced
@@ -76,8 +76,13 @@ faces = [draw(n) for n in NAMES]
 for name, face in zip(NAMES, faces):
     face.resize((314, 314), Image.LANCZOS).save(
         REPO / "variants" / name / "assets" / "gtr-4" / "images" / "preview.png")
-sheet = Image.new("RGBA", (len(faces) * (466 + GAP) + GAP, 466 + 2 * GAP), (62, 62, 66, 255))
-for i, face in enumerate(faces):
-    sheet.alpha_composite(face, (GAP + i * (466 + GAP), GAP))
+# three across, the rest centred underneath
+CELL, ACROSS = 466 + GAP, 3
+rows = [faces[i:i + ACROSS] for i in range(0, len(faces), ACROSS)]
+sheet = Image.new("RGBA", (ACROSS * CELL + GAP, len(rows) * CELL + GAP), (62, 62, 66, 255))
+for y, row in enumerate(rows):
+    left = GAP + (ACROSS - len(row)) * CELL // 2
+    for x, face in enumerate(row):
+        sheet.alpha_composite(face, (left + x * CELL, GAP + y * CELL))
 sheet.convert("RGB").save(REPO / "docs" / "faces.png")
 print("drew", ", ".join(NAMES), "and docs/faces.png")

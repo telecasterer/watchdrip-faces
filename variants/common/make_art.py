@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the Chronograph, Glass and Aura faces' artwork, layouts and app files.
+"""Make the Chronograph, Glass, Aura, Curves and Dial faces' artwork, layouts and app files.
 
 Each design's positions are set out once, here, and written to
 variants/<name>/watchface/<name>/layout.js for the face code.
@@ -112,6 +112,40 @@ LAYOUTS = {
                     bike=[116, 162, 218, 80], music=[350, 160, 72, 74], chart=[60, 244, 346, 106],
                     steps=[84, 354, 130, 32], heart=[280, 354, 108, 32], battery=[136, 389, 196, 36]),
     ),
+    "curves": dict(
+        title="PR Curves", appId=1142897,
+        fonts=dict(time=(80, "Light"), bg=88, small=28, pct=23), timeFaded=False,
+        time=dict(centre=66, themed=False), date=[188, 118, 170, 24], dateAccent=False, longDate=False,
+        weather=[265, 99], weatherSize=32, temperature=[330, 118, 64],
+        bg=dict(x=236, centre=205), arrow=[374, 208], arrowSize=48,
+        delta=[96, 190, 90, 36], age=[96, 221, 96, 23], ageAccent=False,
+        chart=dict(x=62, y=246, w=342, h=64, clip=230), iob=dict(x=100, y=281, chartX=146, chartW=258),
+        watchArc=None, phoneArc=None,
+        tirArc=[233, 392, 44, 0, 360, 4], stepRing=None, heartRing=None,
+        steps=[134, 368, 90], heart=[378, 368, 56], watchText=[154, 409, 72], phoneText=[349, 409, 72, 23],
+        tirText=[233, 386, 80, 28], tirPrefix="", tirAccent=False, secondHand=229,
+        zones=zones(alarm=[120, 32, 108, 64], countdown=[238, 32, 108, 64], calendar=[110, 104, 140, 30],
+                    weather=[260, 100, 90, 34], sunrise=[52, 170, 90, 74], bike=[146, 168, 182, 76],
+                    music=[340, 172, 68, 72], chart=[58, 244, 350, 80], steps=[66, 346, 108, 42],
+                    heart=[298, 346, 108, 42], colour=[186, 346, 94, 92], battery=[92, 390, 92, 38]),
+    ),
+    "dial": dict(
+        title="PR Dial", appId=1142898,
+        fonts=dict(time=(66, "Light"), bg=86, small=24, pct=23), timeFaded=False,
+        time=dict(centre=414, themed=False), date=[186, 52, 160, 24], dateAccent=False, longDate=False,
+        weather=[262, 35], weatherSize=32, temperature=[326, 52, 60],
+        bg=dict(x=233, centre=121), arrow=[233, 286], arrowSize=46,
+        delta=[160, 286, 90, 38], age=[310, 286, 96, 24], ageAccent=False,
+        chart=dict(x=110, y=170, w=246, h=74, clip=200), iob=dict(x=136, y=208, chartX=180, chartW=176),
+        watchArc=[233, 222, 176, 286, 318, 5], phoneArc=[233, 222, 176, 74, 42, 5],
+        tirArc=[233, 222, 150, 232, 128, 4], stepRing=None, heartRing=None,
+        steps=[63, 304, 72], heart=[414, 304, 56], watchText=[48, 196, 66], phoneText=[418, 196, 66, 23],
+        tirText=[233, 338, 170, 25], tirPrefix="TIR ", tirAccent=True, secondHand=229,
+        zones=zones(alarm=[137, 386, 96, 58], countdown=[233, 386, 96, 58], calendar=[108, 30, 148, 46],
+                    weather=[258, 30, 100, 46], bike=[148, 82, 170, 76], sunrise=[120, 260, 76, 54],
+                    music=[204, 258, 58, 58], chart=[104, 166, 258, 84], steps=[28, 254, 72, 68],
+                    heart=[380, 254, 68, 68], colour=[168, 322, 130, 44], battery=[20, 144, 62, 70]),
+    ),
 }
 
 
@@ -200,9 +234,99 @@ class Canvas:
         self.im.resize((self.im.width // S, self.im.height // S), Image.LANCZOS).save(path)
 
 
+# Curves: softly raised and sunken shapes, cut from circles.
+def shape(draw):
+    m = Image.new("L", (W, W), 0)
+    draw(ImageDraw.Draw(m))
+    return m
+
+
+def circle(cx, cy, r):
+    return shape(lambda d: d.ellipse([(cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S], fill=255))
+
+
+def soften(m, r):
+    """Round every corner of a shape."""
+    return m.filter(ImageFilter.GaussianBlur(r * S / 2)).point(lambda v: max(0, min(255, (v - 128) * 8 + 128)))
+
+
+def shifted(m, dy):
+    out = Image.new("L", m.size, 0)
+    out.paste(m, (0, int(dy * S)))
+    return out
+
+
+def tint(im, colour, m, strength):
+    im.paste(colour + (255,), (0, 0), m.point(lambda v: int(v * strength)))
+
+
+def gradient(im, top, bottom, m):
+    box = m.getbbox()
+    ramp = Image.linear_gradient("L").resize((W, box[3] - box[1]))
+    g = Image.new("L", (W, W), 0)
+    g.paste(ramp, (0, box[1]))
+    im.paste(Image.composite(Image.new("RGBA", (W, W), bottom + (255,)), Image.new("RGBA", (W, W), top + (255,)), g),
+             (0, 0), m)
+
+
+def raised(im, m, top, bottom):
+    tint(im, (0, 0, 0), shifted(m, 4).filter(ImageFilter.GaussianBlur(6 * S)), 0.6)
+    gradient(im, top, bottom, m)
+    tint(im, (190, 215, 225), ImageChops.subtract(m, shifted(m, 1.2)), 0.34)
+    tint(im, (0, 0, 0), ImageChops.subtract(m, shifted(m, -1.2)), 0.5)
+
+
+def sunken(im, m, top, bottom):
+    gradient(im, top, bottom, m)
+    inner = ImageChops.subtract(m, shifted(m, 7)).filter(ImageFilter.GaussianBlur(4 * S))
+    tint(im, (0, 0, 0), ImageChops.multiply(m, inner), 0.9)
+    tint(im, (170, 205, 215), ImageChops.subtract(shifted(m, 1.2), m), 0.28)
+
+
+def well_colours(t):
+    return blend((5, 10, 13), t["inner"], 0.15), blend((12, 22, 26), t["inner"], 0.3)
+
+
+def curves_background(c, t):
+    c.im.paste((7, 10, 13, 255), (0, 0, W, W))
+    outer = circle(233, 233, 228)
+    panel = blend((36, 45, 53), t["top"], 0.22), blend((19, 25, 31), t["bottom"], 0.3)
+    for cap in (circle(233, -330, 475), circle(233, 797, 475)):
+        raised(c.im, soften(ImageChops.multiply(outer, cap), 12), *panel)
+    middle = ImageChops.subtract(ImageChops.subtract(outer, circle(233, -330, 483)), circle(233, 797, 483))
+    sunken(c.im, soften(middle, 12), *well_colours(t))
+    sunken(c.im, circle(233, 392, 50), *well_colours(t))
+    c.arc(233, 392, 44, 0, 360, 4, DIM)
+    c.text(233, 413, "TIR", 16, t["accent"])
+    for x, y, kind, size, colour in ((84, 366, "steps", 20, t["accent"]), (344, 366, "heart", 20, HR),
+                                     (117, 408, "watch", 20, t["accent"]), (311, 408, "phone", 20, PHONE)):
+        c.icon(kind, x, y, size, colour)
+
+
+def dial_background(c, t):
+    c.im.paste((7, 10, 13, 255), (0, 0, W, W))
+    ring = ImageChops.subtract(circle(233, 233, 228), circle(233, 222, 164))
+    plain = blend((36, 45, 53), t["top"], 0.22), blend((19, 25, 31), t["bottom"], 0.3)
+    for box, colours in (((0, 0, 466, 80), (blend((42, 52, 61), t["top"], 0.3), plain[1])),
+                         ((0, 88, 229, 366), plain), ((237, 88, 466, 366), plain), ((0, 374, 466, 466), plain)):
+        part = shape(lambda d: d.rectangle([v * S for v in box], fill=255))
+        raised(c.im, soften(ImageChops.multiply(ring, part), 7), *colours)
+    sunken(c.im, circle(233, 222, 157), *well_colours(t))
+    c.arc(233, 222, 176, 286, 318, 5, DIM)
+    c.arc(233, 222, 176, 42, 74, 5, DIM)
+    c.arc(233, 222, 150, 128, 232, 4, DIM)
+    for x, y, kind, size, colour in ((46, 164, "watch", 22, t["accent"]), (420, 164, "phone", 22, PHONE),
+                                     (60, 272, "steps", 20, t["accent"]), (414, 271, "heart", 20, HR)):
+        c.icon(kind, x, y, size, colour)
+
+
 def background(name, t, path):
     c = Canvas(colour=(0, 0, 0, 255))
-    if name == "chrono":
+    if name == "curves":
+        curves_background(c, t)
+    elif name == "dial":
+        dial_background(c, t)
+    elif name == "chrono":
         c.radial(blend(t["inner"], (0, 0, 0), 0.5), (0, 0, 0))
         for i in range(60):
             a, long = i * 6, i % 5 == 0
@@ -358,7 +482,7 @@ def build(name, L):
                              # Aura's ring goes all the way round, so it is deeper than the accent
                              ring=number(blend(t["mid"], (0, 0, 0), 0.3) if name == "aura" else t["accent"]),
                              line=number(blend(t["accent"], t["mid"], 0.25)),
-                             backdrop=number(chart_backdrop(t) if name == "glass" else blend(t["inner"], (0, 0, 0), 0.7)))
+                             backdrop=number(well_colours(t)[1] if name in ("curves", "dial") else chart_backdrop(t) if name == "glass" else blend(t["inner"], (0, 0, 0), 0.7)))
                         for t in THEMES]
     code = root / "watchface" / name
     code.mkdir(parents=True, exist_ok=True)

@@ -1,14 +1,14 @@
-# Chronograph, Glass and Aura: WatchDrip+ watchfaces for the Amazfit Active 3 Premium
+# Chronograph, Glass, Aura, Curves and Dial: WatchDrip+ watchfaces for the Amazfit Active 3 Premium
 
-Three watchfaces for the 466×466 round Active 3 Premium (Zepp OS), showing data from WatchDrip+. On the watch they are
-listed as PR Chrono, PR Glass and PR Aura.
+Five watchfaces for the 466×466 round Active 3 Premium (Zepp OS), showing data from WatchDrip+. On the watch they are
+listed as PR Chrono, PR Glass, PR Aura, PR Curves and PR Dial.
 
-![Chronograph, Glass and Aura](docs/faces.png)
+![The five faces](docs/faces.png)
 
 *Drawn on a computer from the watchface code, with made-up readings in mg/dL.
 mmol/L works too.*
 
-All three show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
+All of them show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
 chart, time in range, watch and phone battery, steps and heart rate.
 
 | Face | Look | Seconds |
@@ -16,6 +16,8 @@ chart, time in range, watch and phone battery, steps and heart rate.
 | Chronograph (`chrono`) | Outer tick marks, battery arcs at the sides, three round dials | Dot on the ticks |
 | Glass (`glass`) | Panels for glucose and chart, battery arcs at the top | Dot round the edge |
 | Aura (`aura`) | Large glucose, wide chart, outer ring for time in range | Dot on the ring |
+| Curves (`curves`) | Softly shaded panels divided by curves, widest chart layout | Dot round the edge |
+| Dial (`dial`) | Shaded central dial with chart, time along the bottom | Dot round the edge |
 
 **These faces are not a medical device.** Readings can be late, missing or wrong. Do not make treatment
 decisions from the watch: check your CGM app or meter. They come with no warranty. They have been tried
@@ -32,13 +34,13 @@ only on the Active 3 Premium.
 | Date | Calendar |
 | Weather | Weather |
 | Glucose | Cycling workout |
-| Change and age | Sunrise and sunset |
+| Change and age (on Dial, the change only) | Sunrise and sunset |
 | Trend arrow | Music |
 | Steps | Steps |
 | Heart rate | Heart rate |
 | Watch battery | Battery |
 | Chart | Next chart style: filled, line, dots |
-| Time in range (the dial on Chronograph, the ring on Glass, the "TIR" text on Aura) | Next colour theme |
+| Time in range (the ring on Chronograph, Glass and Curves; the "TIR" text on Aura and Dial) | Next colour theme |
 
 There are six colour themes (teal is the default). The theme and chart style are remembered.
 
@@ -60,12 +62,12 @@ You need WatchDrip+ and WatchDrip+ Service working on the phone and watch, Node.
 (`zeus`, logged in), with Developer Mode on in the Zepp app. Changing the artwork also needs Python with Pillow and the
 Ubuntu font.
 
-    tools/build-variant.sh aura            # build (or chrono, glass)
+    tools/build-variant.sh aura            # build (or chrono, glass, curves, dial)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
 
-To make fresh codes for all three, or for some, when the old ones have expired:
+To make fresh codes for every face, or for some, when the old ones have expired:
 
-    tools/preview.sh               # all three
+    tools/preview.sh               # all of them
     tools/preview.sh glass aura    # just these
 
 Each preview also saves its QR code as `qr/<face>.png` (needs Python with Pillow), valid for a week.
@@ -80,11 +82,11 @@ Each face is a separate app, so they can be installed side by side.
 - Then `tools/draw-faces.sh` redraws the thumbnails and the picture above from the watchface code
   (needs Node.js, not `zeus`).
 - Face behaviour: `variants/common/watchface/common/face.js`; chart: `chart.js` beside it.
-- `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura}/` are generated: do not edit them.
+- `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura,curves,dial}/` are generated: do not edit them.
 
 ## Credits and permissions
 
-The layouts, artwork and chart of Chronograph, Glass and Aura are new. They are built on others' work:
+The layouts, artwork and chart of these faces are new. They are built on others' work, with thanks to:
 
 - **[nimrod100 (miguelavh)](https://github.com/miguelavh)**: the WatchDrip+ data handling, phone-side
   service, shared code and weather icons come from
@@ -93,6 +95,8 @@ The layouts, artwork and chart of Chronograph, Glass and Aura are new. They are 
   watchdrip.org. No code or artwork of theirs is used.
 - **WatchDrip+** (bigdigital) provides the data the faces show.
 - The digits and labels in the artwork are drawn with the Ubuntu font.
+
+Thank you all: these faces would not exist without your work and ideas.
 
 WD-Color-Watchface has no licence file, so its code and icons remain its author's, and no licence to
 reuse this repository is given here.
