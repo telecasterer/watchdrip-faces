@@ -1,4 +1,4 @@
-"""Draw the faces' thumbnails and docs/faces.png from the watchface code.
+"""Draw the faces' thumbnails and the pictures in docs/ from the watchface code.
 
 Run by tools/draw-faces.sh after it has assembled each face in build/.
 """
@@ -73,6 +73,9 @@ def draw(name):
 
 
 faces = [draw(n) for n in NAMES]
+(REPO / "docs" / "img").mkdir(exist_ok=True)
+for name, face in zip(NAMES, faces):
+    face.save(REPO / "docs" / "img" / f"{name}.png")
 for name, face in zip(NAMES, faces):
     face.resize((314, 314), Image.LANCZOS).save(
         REPO / "variants" / name / "assets" / "gtr-4" / "images" / "preview.png")

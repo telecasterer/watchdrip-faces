@@ -23,6 +23,9 @@ chart, time in range, watch and phone battery, steps and heart rate.
 decisions from the watch: check your CGM app or meter. They come with no warranty. They have been tried
 only on the Active 3 Premium.
 
+To install without building, use the codes on the
+[web page](https://telecasterer.github.io/watchdrip-faces/).
+
 ## Using them
 
 **Taps**
@@ -77,6 +80,11 @@ Each preview also saves its QR code as `qr/<face>.png` (needs Python with Pillow
 Those pictures link to your own upload, so they are kept out of git.
 
 Each face is a separate app, so they can be installed side by side.
+
+**The web page.** `tools/draw-faces.sh` redraws its pictures and `tools/release.py` rebuilds its packages
+(`docs/packages/`) and QR codes (`docs/codes/`), set not to expire. If you fork this, change `SITE` in the
+script. GitHub Pages serves the page from the `docs` folder of `main`. The packaging method is that of
+[zeppos-release-action](https://github.com/nailujx86/zeppos-release-action).
 
 ## Changing them
 

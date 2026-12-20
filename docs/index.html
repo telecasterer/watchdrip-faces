@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR watchfaces for WatchDrip+ on the Amazfit Active 3 Premium</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d1215; color: #e8eef0; font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 62rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { line-height: 1.2; }
+  a { color: #9fe8db; }
+  .warning { border: 2px solid #f0b864; border-radius: .75rem; padding: .25rem 1rem; }
+  .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+  article { background: #172026; border-radius: 1rem; padding: 0 1rem 1rem; }
+  img { max-width: 100%; height: auto; }
+  .face { display: block; margin: 0 auto; }
+  .code { display: block; margin: .75rem auto 0; width: 15rem; image-rendering: pixelated; }
+  summary { cursor: pointer; color: #9fe8db; min-height: 2rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid #2b383f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>WatchDrip+ watchfaces for the Amazfit Active 3 Premium</h1>
+  <p>Five faces showing glucose with trend, change and age, a glucose chart, time in range, the time and date,
+  weather, both batteries, steps and heart rate. The pictures use made-up readings in mg/dL; mmol/L works too.</p>
+
+  <div class="warning">
+    <p><strong>These faces are not a medical device.</strong> Readings can be late, missing or wrong. Do not make
+    treatment decisions from the watch: check your CGM app or meter. They come with no warranty, and have been
+    tried only on the Amazfit Active 3 Premium.</p>
+  </div>
+
+  <h2>Before you start</h2>
+  <ul>
+    <li>WatchDrip+ working on your phone, and WatchDrip+ Service on your watch
+    (see <a href="https://watchdrip.org/">watchdrip.org</a>).</li>
+    <li><a href="https://docs.zepp.com/docs/guides/tools/zepp-app/">Developer Mode turned on in the Zepp app</a>.</li>
+  </ul>
+
+  <h2>Install</h2>
+  <ol>
+    <li>Open this page on a computer or a second screen.</li>
+    <li>In the Zepp app, go to Profile, your watch, Developer Mode, and choose to scan.</li>
+    <li>Show the code under the face you want, and scan it.</li>
+  </ol>
+  <p>Show one code at a time, so the camera reads the right one. Each face is separate, so you can install several.</p>
+
+  <h2>The faces</h2>
+  <div class="faces">
+    <article>
+      <h3>Chronograph</h3>
+      <img class="face" src="img/chrono.png" width="466" height="466" alt="The Chronograph watchface">
+      <p>Outer tick marks, battery arcs at the sides and three round dials. Listed on the watch as <strong>PR Chrono</strong>.</p>
+      <details>
+        <summary>Show the install code for Chronograph</summary>
+        <img class="code" src="codes/chrono.png" alt="QR code that installs PR Chrono when scanned with the Zepp app">
+      </details>
+    </article>
+    <article>
+      <h3>Glass</h3>
+      <img class="face" src="img/glass.png" width="466" height="466" alt="The Glass watchface">
+      <p>Panels for glucose and chart, with battery arcs at the top. Listed on the watch as <strong>PR Glass</strong>.</p>
+      <details>
+        <summary>Show the install code for Glass</summary>
+        <img class="code" src="codes/glass.png" alt="QR code that installs PR Glass when scanned with the Zepp app">
+      </details>
+    </article>
+    <article>
+      <h3>Aura</h3>
+      <img class="face" src="img/aura.png" width="466" height="466" alt="The Aura watchface">
+      <p>Large glucose, a wide chart and an outer ring for time in range. Listed on the watch as <strong>PR Aura</strong>.</p>
+      <details>
+        <summary>Show the install code for Aura</summary>
+        <img class="code" src="codes/aura.png" alt="QR code that installs PR Aura when scanned with the Zepp app">
+      </details>
+    </article>
+    <article>
+      <h3>Curves</h3>
+      <img class="face" src="img/curves.png" width="466" height="466" alt="The Curves watchface">
+      <p>Softly shaded panels divided by curves. Listed on the watch as <strong>PR Curves</strong>.</p>
+      <details>
+        <summary>Show the install code for Curves</summary>
+        <img class="code" src="codes/curves.png" alt="QR code that installs PR Curves when scanned with the Zepp app">
+      </details>
+    </article>
+    <article>
+      <h3>Dial</h3>
+      <img class="face" src="img/dial.png" width="466" height="466" alt="The Dial watchface">
+      <p>A shaded central dial, with the time along the bottom. Listed on the watch as <strong>PR Dial</strong>.</p>
+      <details>
+        <summary>Show the install code for Dial</summary>
+        <img class="code" src="codes/dial.png" alt="QR code that installs PR Dial when scanned with the Zepp app">
+      </details>
+    </article>
+  </div>
+
+  <h2>Taps</h2>
+  <table>
+    <thead><tr><th scope="col">Tap</th><th scope="col">Opens or does</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Hours</th><td>Alarm</td></tr>
+      <tr><th scope="row">Minutes</th><td>Countdown timer</td></tr>
+      <tr><th scope="row">Date</th><td>Calendar</td></tr>
+      <tr><th scope="row">Weather</th><td>Weather</td></tr>
+      <tr><th scope="row">Glucose</th><td>Cycling workout</td></tr>
+      <tr><th scope="row">Change and age (on Dial, the change only)</th><td>Sunrise and sunset</td></tr>
+      <tr><th scope="row">Trend arrow</th><td>Music</td></tr>
+      <tr><th scope="row">Steps</th><td>Steps</td></tr>
+      <tr><th scope="row">Heart rate</th><td>Heart rate</td></tr>
+      <tr><th scope="row">Watch battery</th><td>Battery</td></tr>
+      <tr><th scope="row">Chart</th><td>Next chart style: filled, line or dots</td></tr>
+      <tr><th scope="row">Time in range (the ring on Chronograph, Glass and Curves; the “TIR” text on Aura and Dial)</th><td>Next colour theme</td></tr>
+    </tbody>
+  </table>
+  <p>There are six colour themes, with teal first. The face remembers your theme and chart style.</p>
+
+  <h2>Reading the face</h2>
+  <ul>
+    <li>Chart readings above your high limit are orange and below your low limit red, using the limits
+    WatchDrip+ sends.</li>
+    <li>A reading over 13 minutes old turns grey and its age turns red. One too old to have an age is marked “old”.</li>
+    <li>Insulin on board appears beside the chart when WatchDrip+ sends it, and is hidden when the reading is old.</li>
+  </ul>
+
+  <h2>Source and credits</h2>
+  <p>The source is on <a href="https://github.com/telecasterer/watchdrip-faces">GitHub</a>, a fork of
+  <a href="https://github.com/miguelavh/WD-Color-Watchface">WD-Color-Watchface</a>. With many thanks to:</p>
+  <ul>
+    <li><strong>nimrod100 (miguelavh)</strong> for the WatchDrip+ data handling, shared code and weather icons.</li>
+    <li><strong>Joselekis</strong>, whose “Jlx Colors BG” face inspired the tap actions and tap-to-change colours.</li>
+    <li><strong>bigdigital</strong> for WatchDrip+, which provides the data.</li>
+  </ul>
+</main>
+</body>
+</html>
