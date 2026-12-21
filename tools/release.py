@@ -23,7 +23,7 @@ from pathlib import Path
 from PIL import Image
 
 REPO = Path(__file__).resolve().parent.parent
-FACES = ("chrono", "glass", "aura", "curves", "dial")
+FACES = ("chrono", "glass", "aura", "curves", "dial", "winter")
 SITE = "telecasterer.github.io/watchdrip-faces"  # change this if you fork
 NEVER = 2147483647
 # zeus builds one package for each processor. The GTR 4 has its own.

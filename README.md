@@ -1,19 +1,19 @@
-# Chronograph, Glass, Aura, Curves and Dial: WatchDrip+ watchfaces for 466×466 round Amazfit watches
+# Chronograph, Glass, Aura, Curves, Dial and Winter: WatchDrip+ watchfaces for 466×466 round Amazfit watches
 
-Five watchfaces for 466×466 round Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
-listed as PR Chrono, PR Glass, PR Aura, PR Curves and PR Dial.
+Six watchfaces for 466×466 round Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
+listed as PR Chrono, PR Glass, PR Aura, PR Curves, PR Dial and PR Winter.
 
-![The five faces](docs/faces.png)
+![The six faces](docs/faces.png)
 
 *Drawn on a computer from the watchface code, with made-up readings in mg/dL.
 mmol/L works too.*
 
-![The five faces cycling through the six colour themes](docs/faces-themes.gif)
+![The faces cycling through their colour themes, and Winter through its five skies](docs/faces-themes.gif)
 
-*The same faces stepping through the six colour themes. Tapping the time in range changes the theme.*
+*The same faces stepping through the six colour themes. Tapping the time in range changes the theme. Winter has no colour to tap: its sky follows the time of day, so the picture steps through night, dawn, day, golden hour and evening.*
 
-All of them show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
-chart, time in range, watch and phone battery, steps and heart rate.
+The first five show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
+chart, time in range, watch and phone battery, steps and heart rate. Winter is a lighter, seasonal face with the main readings only (see below).
 
 | Face | Look | Seconds |
 |---|---|---|
@@ -22,6 +22,9 @@ chart, time in range, watch and phone battery, steps and heart rate.
 | Aura (`aura`) | Large glucose, wide chart, outer ring for time in range | Dot on the ring |
 | Curves (`curves`) | Softly shaded panels divided by curves, widest chart layout | Dot round the edge |
 | Dial (`dial`) | Shaded central dial with chart, time along the bottom | Dot round the edge |
+| Winter (`winter`) | Skiing and winter holidays: a sky that follows the time of day, a skier as the trend arrow, the chart as a snowy slope with a string of lights | None |
+
+**Winter.** It shows the time and date, glucose with change and reading age, the chart, and both batteries: a campfire for the watch and a mug of cocoa for the phone, each filling with the charge. It leaves out weather, steps, heart rate, time in range and insulin on board. The skier shows the trend: level, climbing (more effort when rising fast), skiing down, a low tuck with more speed lines for a fast fall, and sleeping when there is no reading. The lights along the ridge are dark blue in range, orange above the high limit and red below the low limit. The sky changes on the hour: night from 21:00, dawn from 05:00, day from 08:00, golden hour from 16:00 and evening from 19:00 (fixed times, not real sunrise and sunset). Taps on the time, date, glucose, trend arrow (the skier), chart and batteries work as in the table below, except that Winter has no steps, heart rate, weather, sunrise or colour-theme taps.
 
 **These faces are not a medical device.** Readings can be late, missing or wrong. Do not make treatment
 decisions from the watch: check your CGM app or meter. They come with no warranty.
@@ -73,7 +76,7 @@ You need WatchDrip+ and WatchDrip+ Service working on the phone and watch, Node.
 (`zeus`, logged in), with Developer Mode on in the Zepp app. Changing the artwork also needs Python with Pillow and the
 Ubuntu font.
 
-    tools/build-variant.sh aura            # build (or chrono, glass, curves, dial)
+    tools/build-variant.sh aura            # build (or chrono, glass, curves, dial, winter)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
 
 To make fresh codes for every face, or for some, when the old ones have expired:
@@ -100,7 +103,7 @@ Zepp app shows each face's picture. The expiry method is that of
 - Then `tools/draw-faces.sh` redraws the thumbnails and the picture above from the watchface code
   (needs Node.js, not `zeus`).
 - Face behaviour: `variants/common/watchface/common/face.js`; chart: `chart.js` beside it.
-- `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura,curves,dial}/` are generated: do not edit them.
+- `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura,curves,dial,winter}/` are generated: do not edit them.
 
 ## Credits and permissions
 

@@ -1,3 +1,4 @@
+import os
 """Draw the faces' thumbnails and the pictures in docs/ from the watchface code.
 
 Run by tools/draw-faces.sh after it has assembled each face in build/.
@@ -7,17 +8,19 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[2]
-NAMES = ("chrono", "glass", "aura", "curves", "dial")
+NAMES = ("chrono", "glass", "aura", "curves", "dial", "winter")
+THEMES = {"winter": 5}  # skies; the others have six colours
 SAMPLE = {"data.STEP": "6214", "data.HEART": "68", "data.BATTERY": "72", "data.WEATHER_CURRENT": "16"}
 F = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
 S = 3  # drawn three times over, then reduced
 GAP = 10
 
 
-def draw(name, theme=0):
+def draw(name, theme=0, trend=None):
     A = REPO / "build" / name / "assets" / "gtr-4"
     shown = subprocess.run(["node", str(REPO / "tools" / "draw" / "run.mjs"), str(A.parents[1]), name, str(theme)],
-                           capture_output=True, text=True, check=True, timeout=60).stdout
+                           capture_output=True, text=True, check=True, timeout=60,
+                           env={**os.environ, **({"TREND": trend} if trend else {})}).stdout
     widgets = json.loads(shown)
 
     def img(p):
@@ -60,7 +63,9 @@ def draw(name, theme=0):
         elif t == "IMG_TIME":
             row([w["hour_array"][c] for c in (1, 5)], w["hour_startX"], w["hour_startY"])
             row([w["minute_array"][c] for c in (3, 9)], w["minute_startX"], w["minute_startY"])
-        elif t == "IMG_LEVEL": put(img(w["image_array"][1]), x, y)
+        elif t == "IMG_LEVEL":
+            frames = w["image_array"]  # a battery picture shows the sample level; the weather icon, the second
+            put(img(frames[min(len(frames) - 1, int(int(SAMPLE["data.BATTERY"]) * len(frames) / 100))] if w.get("data") == "data.BATTERY" else frames[1]), x, y)
         elif t == "TIME_POINTER":
             hand = Image.new("RGBA", (466 * S, 466 * S)); src = img(w["second_path"])
             hand.alpha_composite(src.resize((src.width * S, src.height * S)), ((w["second_centerX"] - w["second_posX"]) * S, (w["second_centerY"] - w["second_posY"]) * S))
@@ -130,15 +135,21 @@ def make_gifs(themes=6, size=480, ms=1500):
         out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0,
                     transparency=255, disposal=2, optimize=False)
     for n in NAMES:
-        save(REPO / "docs" / "img" / f"{n}-themes.gif", frames(lambda t, n=n: with_hand(draw(n, t), n)))
-    allf = [[with_hand(draw(n, t), n) for n in NAMES] for t in range(themes)]
+        count = THEMES.get(n, themes)
+        # the colour is changed by tapping, except on Winter, whose sky follows the time
+        shot = lambda t, n=n: with_hand(draw(n, t), n) if n in TAP else draw(n, t)
+        shots = [draw(n, t, "FortyFiveDown") if n == "winter" else shot(t) for t in range(count)]
+        if n == "winter":  # then the skier's poses, in the daytime sky
+            shots += [draw(n, 2, trend) for trend in ("Flat", "FortyFiveUp", "DoubleUp", "FortyFiveDown", "DoubleDown", "None")]
+        save(REPO / "docs" / "img" / f"{n}-themes.gif", [f.resize((size, size), Image.LANCZOS) for f in shots])
+    allf = [[(with_hand(draw(n, t % THEMES.get(n, themes)), n) if n in TAP else draw(n, t % THEMES.get(n, themes))) for n in NAMES] for t in range(themes)]
     sheets = [sheet_of(a).resize((960, 640 if False else int(960 * sheet_of(a).height / sheet_of(a).width)), Image.LANCZOS) for a in allf]
     sheets = [s.convert("RGBA") for s in sheets]
     for s in sheets: s.putalpha(255)
     save(REPO / "docs" / "faces-themes.gif", sheets)
 
 
-faces = [draw(n) for n in NAMES]
+faces = [draw(n, 2 if n == "winter" else 0) for n in NAMES]  # Winter: the daytime sky
 (REPO / "docs" / "img").mkdir(exist_ok=True)
 for name, face in zip(NAMES, faces):
     face.save(REPO / "docs" / "img" / f"{name}.png")

@@ -42,8 +42,8 @@ export function startFace(L) {
     const setSrc = (widget, src) => widget.setProperty(hmUI.prop.SRC, src);
 
     let watchdrip, chart, timeSensor;
-    let background, noData, arrow, tirRings, zoneWidgets = [];
-    let themeSets = [], labels = [], trend = "None", today = "", iobShown = false;
+    let background, noData, arrow, tirRings = [], zoneWidgets = [], phoneArt;
+    let themeSets = [], labels = [], trend = "None", today = "", iobShown = false, sky = -1;
 
     function image(x, y, src, show_level = NORMAL) {
         return hmUI.createWidget(hmUI.widget.IMG, {x: px(x), y: px(y), src, show_level});
@@ -153,9 +153,11 @@ export function startFace(L) {
         }
         const phoneRing = L.phoneArc &&
             hmUI.createWidget(hmUI.widget.ARC_PROGRESS, ring(L.phoneArc, {color: PHONE, level: 0}));
-        tirRings = createThemeCopies(hmUI.widget.ARC_PROGRESS, themes.length,
-            (i) => ring(L.tirArc, {color: themes[i].ring, level: 0}));
-        themeSets.push(tirRings);
+        if (L.tirArc) {
+            tirRings = createThemeCopies(hmUI.widget.ARC_PROGRESS, themes.length,
+                (i) => ring(L.tirArc, {color: themes[i].ring, level: 0}));
+            themeSets.push(tirRings);
+        }
         if (L.stepRing) {
             themed(hmUI.widget.ARC_PROGRESS, (i) => ring(L.stepRing, {color: themes[i].mid, type: hmUI.data_type.STEP}));
             hmUI.createWidget(hmUI.widget.ARC_PROGRESS, ring(L.heartRing, {color: WARN, type: hmUI.data_type.HEART}));
@@ -177,15 +179,17 @@ export function startFace(L) {
         };
         showDate();
 
-        const [wx, wy] = L.weather;
-        hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
-            x: px(wx), y: px(wy), image_array: Array.from({length: 29}, (_, i) => `${IMG}weather/${i}.png`),
-            image_length: 29, type: hmUI.data_type.WEATHER, show_level: NORMAL,
-        });
-        const degree = `${IMG}small/degree.png`;
-        figure(L.temperature, hmUI.data_type.WEATHER_CURRENT, {
-            negative_image: `${IMG}small/minus.png`, unit_sc: degree, unit_tc: degree, unit_en: degree,
-        });
+        if (L.weather) {
+            const [wx, wy] = L.weather;
+            hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
+                x: px(wx), y: px(wy), image_array: Array.from({length: 29}, (_, i) => `${IMG}weather/${i}.png`),
+                image_length: 29, type: hmUI.data_type.WEATHER, show_level: NORMAL,
+            });
+            const degree = `${IMG}small/degree.png`;
+            figure(L.temperature, hmUI.data_type.WEATHER_CURRENT, {
+                negative_image: `${IMG}small/minus.png`, unit_sc: degree, unit_tc: degree, unit_en: degree,
+            });
+        }
 
         const showGlucose = glucose(L.bg.y, ["bg", "bg_low", "bg_high", "bg_old"], NORMAL);
         let value = "", state = -1;
@@ -195,8 +199,8 @@ export function startFace(L) {
         let stale = false;
         const age = label(L.age, () => stale ? WARN : L.ageAccent ? theme().accent : GREY);
 
-        figure(L.steps, hmUI.data_type.STEP);
-        figure(L.heart, hmUI.data_type.HEART);
+        if (L.steps) figure(L.steps, hmUI.data_type.STEP);
+        if (L.heart) figure(L.heart, hmUI.data_type.HEART);
         themed(hmUI.widget.TEXT_IMG, (i) => {
             const percent = `${IMG}${dir(i)}pct/percent.png`;
             const [x, y, w] = L.watchText;
@@ -206,11 +210,22 @@ export function startFace(L) {
                 type: hmUI.data_type.BATTERY, show_level: NORMAL,
             };
         });
-        const phone = label(L.phoneText, PHONE);
-        const tir = label(L.tirText, () => L.tirAccent ? theme().accent : WHITE);
+        const phone = label(L.phoneText, () => L.phoneInk ? theme().ink : PHONE);
+        const tir = L.tirText ? label(L.tirText, () => L.tirAccent ? theme().accent : WHITE) : {set() {}};
         tir.set(`${L.tirPrefix}--`);
-        const iobTitle = label([L.iob.x, L.iob.y - 18, 84, 21], GREY);
-        const iobValue = label([L.iob.x, L.iob.y + 13, 92, 30], WHITE);
+        const iobTitle = L.iob ? label([L.iob.x, L.iob.y - 18, 84, 21], GREY) : {set() {}};
+        const iobValue = L.iob ? label([L.iob.x, L.iob.y + 13, 92, 30], WHITE) : {set() {}};
+
+        // Pictures that show the battery levels: the watch's follows the system, the phone's is set below.
+        if (L.batteryArt) {
+            const art = L.batteryArt;
+            const frames = (kind) => Array.from({length: art.frames}, (_, i) => `${IMG}battery/${kind}/${i}.png`);
+            hmUI.createWidget(hmUI.widget.IMG_LEVEL, {
+                x: px(art.watch[0]), y: px(art.watch[1]), image_array: frames("fire"), image_length: art.frames,
+                type: hmUI.data_type.BATTERY, show_level: NORMAL,
+            });
+            phoneArt = image(art.phone[0], art.phone[1], `${IMG}battery/cocoa/0.png`);
+        }
 
         if (L.secondHand) {
             hmUI.createWidget(hmUI.widget.TIME_POINTER, {
@@ -221,6 +236,7 @@ export function startFace(L) {
 
         // Insulin on board has no age of its own, so it goes when the reading is old.
         const showInsulin = (data) => {
+            if (!L.iob) return;
             const iob = state < 0 || data.isBgStale() ? "" : insulinOnBoard(data);
             iobTitle.set(iob && "IOB");
             iobValue.set(iob);
@@ -244,6 +260,10 @@ export function startFace(L) {
                 if (shown >= 0 && !Number.isNaN(battery)) {
                     phone.set(`${battery}%`);
                     if (phoneRing) phoneRing.setProperty(hmUI.prop.LEVEL, battery);
+                    if (phoneArt) {
+                        const frame = Math.min(L.batteryArt.frames - 1, Math.floor(Math.max(0, battery) * L.batteryArt.frames / 100));
+                        setSrc(phoneArt, `${IMG}battery/cocoa/${frame}.png`);
+                    }
                 }
             },
             times(data) {
@@ -260,13 +280,16 @@ export function startFace(L) {
                     age.set(text);
                 }
             },
-            minute: showDate,
+            minute() {
+                showDate();
+                checkSky();
+            },
         };
     }
 
     // The chart gives up its left end while there is an IOB figure to show.
     function chartBox(iob) {
-        return iob ? {...L.chart, x: L.iob.chartX, w: L.iob.chartW} : L.chart;
+        return iob && L.iob ? {...L.chart, x: L.iob.chartX, w: L.iob.chartW} : L.chart;
     }
 
     function showIob(shown) {
@@ -309,14 +332,37 @@ export function startFace(L) {
         setSrc(arrow, `${IMG}${folder}arrow/${trend}.png`);
     }
 
-    function nextTheme() {
-        style.theme = (style.theme + 1) % themes.length;
+    function applyTheme() {
         setSrc(background, `${IMG}${dir()}background.png`);
         themeSets.forEach(showThemeCopy);
         labels.forEach((entry) => entry.repaint());
         showArrow();
         if (chart) chart.draw();
+    }
+
+    function nextTheme() {
+        style.theme = (style.theme + 1) % themes.length;
+        applyTheme();
         saveStyle();
+    }
+
+    // A face with L.sky has a theme for each part of the day: [hour it starts, theme].
+    // The theme before the first hour is number 0.
+    function skyAt(hour) {
+        let chosen = 0;
+        L.sky.forEach(([from, theme]) => {
+            if (hour >= from) chosen = theme;
+        });
+        return chosen;
+    }
+
+    function checkSky() {
+        if (!L.sky || screenType !== hmSetting.screen_type.WATCHFACE || !background) return;
+        const wanted = skyAt(Number(timeSensor.hour) || 0);
+        if (wanted === sky) return;
+        sky = wanted;
+        style.theme = wanted;
+        applyTheme();
     }
 
     function nextChartStyle() {
@@ -332,10 +378,15 @@ export function startFace(L) {
             zoneWidgets = [];
             today = "";
             iobShown = false;
+            sky = -1;
             chart = null;
             screenType = hmSetting.getScreenType();
             loadStyle(themes.length, CHART_STYLES);
             timeSensor = hmSensor.createSensor(hmSensor.id.TIME);
+            if (L.sky) {
+                sky = skyAt(Number(timeSensor.hour) || 0);
+                style.theme = sky;
+            }
             const aod = screenType === hmSetting.screen_type.AOD;
             const view = aod ? aodView() : normalView();
             // The data code reports only changes, so the date has its own tick.
@@ -378,6 +429,7 @@ export function startFace(L) {
                 chart = watchdrip.graph = new Chart(chartBox(iobShown),
                     () => ({
                     line: theme().line, backdrop: theme().backdrop, style: style.graph,
+                    snow: L.sky ? theme().snow : undefined, lights: !!L.lights, limits: L.limits !== false,
                     // The phone sends reading times divided by this many milliseconds.
                     msPerUnit: Number(watchdrip.watchdripData?.getGraph()?.fuzzer) || 0,
                 }), buildZones);

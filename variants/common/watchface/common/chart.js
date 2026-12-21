@@ -7,6 +7,7 @@ import {getGlobal} from "../../shared/global";
 const BANDS = 2;
 const COLUMN = 10;    // spacing of the shaded columns
 const DOT_STEP = 4;   // spacing of the dots that make the line
+const LIGHT_STEP = 9; // spacing of the lights, on a face whose line is a string of lights
 const HOUR_MS = 3600000;
 
 function blend(a, b, t) {
@@ -112,7 +113,7 @@ export class Chart {
         this.next = [];
         const {viewport, lines, box} = this;
         if (!viewport || !lines) return;
-        const {line, backdrop, style, msPerUnit} = this.look();
+        const {line, backdrop, style, msPerUnit, snow, lights, limits} = this.look();
         const full = viewport.top;  // 18 mmol/L in the reading's own unit
         const low = full * 2 / 18;
         const limit = (name, fallback) => lines[name] && lines[name].points.length ? lines[name].points[0][1] : full * fallback / 18;
@@ -157,10 +158,17 @@ export class Chart {
         if (style === 0) {
             runs.forEach((run) => {
                 let k = 0;
-                for (let x = X(run[0][0]); x < X(run[run.length - 1][0]); x += COLUMN) {
+                // Snow carries on to the chart's left edge at the first reading's height, not as a wall.
+                const from = snow !== undefined && run === runs[0] ? box.x : X(run[0][0]);
+                for (let x = from; x < X(run[run.length - 1][0]); x += COLUMN) {
                     let v;
                     [v, k] = along(run, x + 4, k);
                     const top = Y(v), height = floor(x + 4) - top;
+                    if (snow !== undefined) {
+                        // Snow: one solid column under the line, with no gaps.
+                        if (height > 2) this.rect(x, top, COLUMN + 1, height, snow);
+                        continue;
+                    }
                     for (let i = 0; i < BANDS; i++) {
                         if (height > 4) {
                             this.rect(x, top + height * i / BANDS, COLUMN - 1, height / BANDS + 1,
@@ -171,8 +179,10 @@ export class Chart {
             });
         }
 
-        this.rect(box.x, Y(upper), box.w, 1, 0x6e5638);
-        this.rect(box.x, Y(lower), box.w, 1, 0x6e3a42);
+        if (limits !== false) {
+            this.rect(box.x, Y(upper), box.w, 1, 0x6e5638);
+            this.rect(box.x, Y(lower), box.w, 1, 0x6e3a42);
+        }
 
         // A tick for each hour back from the latest reading, and the total.
         this.span = "";
@@ -196,10 +206,11 @@ export class Chart {
                 return;
             }
             let k = 0;
-            for (let x = X(run[0][0]); x <= X(run[run.length - 1][0]); x += DOT_STEP) {
+            const step = lights ? LIGHT_STEP : DOT_STEP;
+            for (let x = X(run[0][0]); x <= X(run[run.length - 1][0]); x += step) {
                 let v;
                 [v, k] = along(run, x, k);
-                this.dot(x, Y(v), 6, colour(v));
+                this.dot(x, Y(v), lights ? 8 : 6, colour(v));
             }
         });
 

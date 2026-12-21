@@ -11,7 +11,9 @@ const make = (type, props) => { const w = {type, props: {...props}, visible: tru
   addEventListener(e, fn) { this.events[e] = fn; } }; widgets.push(w); return w; };
 globalThis.hmUI = {createWidget: make, deleteWidget(w) { const i = widgets.indexOf(w); if (i < 0) throw new Error('deleted twice'); widgets.splice(i, 1); }, widget: deep('widget'), prop: deep('prop'), data_type: deep('data'), event: deep('event'), align: deep('align'), show_level: {ONLY_NORMAL: 1, ONAL_AOD: 2}};
 globalThis.hmSetting = {getScreenType: () => screen, screen_type: {WATCHFACE: 1, AOD: 2}, getDeviceInfo: () => ({width: 466, height: 466}), getSystemInfo: () => ({osVersion: 5})};
-globalThis.hmSensor = {id: {TIME: 1}, createSensor: () => ({day: 20, month: 12, week: 7})};
+// The Winter face has a sky for each part of the day; its theme number stands for an hour here.
+const hour = name === 'winter' ? [2, 6, 12, 17, 20][+theme] : 12;
+globalThis.hmSensor = {id: {TIME: 1}, createSensor: () => ({day: 20, month: 12, week: 7, hour})};
 globalThis.hmApp = {startApp() {}};
 const files = {'face_style.json': Buffer.from(Uint16Array.from(JSON.stringify({theme: +theme, graph: 0, iob: false}), (c) => c.charCodeAt(0)).buffer)}, fds = [];
 globalThis.hmFS = {O_CREAT: 1, O_RDWR: 2, O_TRUNC: 4, O_RDONLY: 0, SEEK_SET: 0, open: (p) => fds.push(p) - 1, close() {}, seek() {},
@@ -20,7 +22,7 @@ globalThis.hmFS = {O_CREAT: 1, O_RDWR: 2, O_TRUNC: 4, O_RDONLY: 0, SEEK_SET: 0, 
 globalThis.DeviceRuntimeCore = {HmLogger: {getLogger: () => ({log() {}})}};
 globalThis.px = (v) => v; globalThis.Page = () => {}; globalThis.WatchFace = (o) => { face = o; };
 const {getGlobal} = await import(`${root}/shared/global.js`);
-const reading = {isHasData: () => true, isLow: false, isHigh: false, getBGVal: () => '112', delta: '-4', tir: '88', trend: 'FortyFiveDown', time: 1};
+const reading = {isHasData: () => true, isLow: false, isHigh: false, getBGVal: () => String(globalThis.__bg ?? 112), delta: '-4', tir: '88', trend: process.env.TREND || 'FortyFiveDown', time: 1};
 const data = {getPump: () => ({}), getTreatment: () => ({}), getBg: () => reading,
   getStatus: () => ({bat: 73}), getTimeAgo: () => '1 min', isBgStale: () => false};
 await import(`${root}/watchface/${name}/index.js`);
@@ -33,6 +35,10 @@ getGlobal().clearTimeout = () => {};
 wd.value(data);
 wd.times(data);
 wd.drawGraph();
+// the reading follows the last point of the chart
+if (process.env.TREND) reading.delta = {Flat: '0', FortyFiveUp: '+4', SingleUp: '+7', DoubleUp: '+11', FortyFiveDown: '-4', SingleDown: '-7', DoubleDown: '-12', None: '--'}[process.env.TREND || 'FortyFiveDown'];
+reading.isLow = globalThis.__bg < 70; reading.isHigh = globalThis.__bg > 180;
+wd.value(data);
 later.splice(0).forEach((f) => f());
 const shown = widgets.filter((w) => w.visible).map((w) => ({...w.props, data: w.props.type, type: w.type.slice(7)}));
 process.stdout.write(JSON.stringify(shown), () => process.exit(0));
