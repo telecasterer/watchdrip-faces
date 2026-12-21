@@ -1,9 +1,9 @@
 // Runs a face with stand-in Zepp OS widgets and prints what it put on screen.
-// Usage: node run.mjs <assembled face folder> <face name>
+// Usage: node run.mjs <assembled face folder> <face name> [theme number]
 import {register} from 'node:module';
 import fs from 'node:fs';
 register('./hooks.mjs', import.meta.url);
-const [root, name] = process.argv.slice(2);
+const [root, name, theme = '0'] = process.argv.slice(2);
 const deep = (n) => new Proxy({}, {get: (t, k) => k in t ? t[k] : `${n}.${String(k)}`});
 let widgets = [], screen, face;
 const make = (type, props) => { const w = {type, props: {...props}, visible: true, events: {},
@@ -13,14 +13,14 @@ globalThis.hmUI = {createWidget: make, deleteWidget(w) { const i = widgets.index
 globalThis.hmSetting = {getScreenType: () => screen, screen_type: {WATCHFACE: 1, AOD: 2}, getDeviceInfo: () => ({width: 466, height: 466}), getSystemInfo: () => ({osVersion: 5})};
 globalThis.hmSensor = {id: {TIME: 1}, createSensor: () => ({day: 20, month: 12, week: 7})};
 globalThis.hmApp = {startApp() {}};
-const files = {}, fds = [];
+const files = {'face_style.json': Buffer.from(Uint16Array.from(JSON.stringify({theme: +theme, graph: 0, iob: false}), (c) => c.charCodeAt(0)).buffer)}, fds = [];
 globalThis.hmFS = {O_CREAT: 1, O_RDWR: 2, O_TRUNC: 4, O_RDONLY: 0, SEEK_SET: 0, open: (p) => fds.push(p) - 1, close() {}, seek() {},
   write: (fd, b) => { files[fds[fd]] = Buffer.from(b); }, read: (fd, b) => new Uint8Array(b).set(files[fds[fd]]),
   stat: (p) => files[p] ? [{size: files[p].length}, 0] : [null, 1], stat_asset: () => [null, 1], remove() {}};
 globalThis.DeviceRuntimeCore = {HmLogger: {getLogger: () => ({log() {}})}};
 globalThis.px = (v) => v; globalThis.Page = () => {}; globalThis.WatchFace = (o) => { face = o; };
 const {getGlobal} = await import(`${root}/shared/global.js`);
-const reading = {isHasData: () => true, isLow: false, isHigh: false, getBGVal: () => '112', delta: '-4', tir: '88', trend: 'FortyFiveUp', time: 1};
+const reading = {isHasData: () => true, isLow: false, isHigh: false, getBGVal: () => '112', delta: '-4', tir: '88', trend: 'FortyFiveDown', time: 1};
 const data = {getPump: () => ({}), getTreatment: () => ({}), getBg: () => reading,
   getStatus: () => ({bat: 73}), getTimeAgo: () => '1 min', isBgStale: () => false};
 await import(`${root}/watchface/${name}/index.js`);

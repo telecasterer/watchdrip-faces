@@ -14,9 +14,9 @@ S = 3  # drawn three times over, then reduced
 GAP = 10
 
 
-def draw(name):
+def draw(name, theme=0):
     A = REPO / "build" / name / "assets" / "gtr-4"
-    shown = subprocess.run(["node", str(REPO / "tools" / "draw" / "run.mjs"), str(A.parents[1]), name],
+    shown = subprocess.run(["node", str(REPO / "tools" / "draw" / "run.mjs"), str(A.parents[1]), name, str(theme)],
                            capture_output=True, text=True, check=True, timeout=60).stdout
     widgets = json.loads(shown)
 
@@ -72,6 +72,72 @@ def draw(name):
     return face
 
 
+# Where a tap changes the colour theme: the centre of the time-in-range ring or text.
+TAP = {"chrono": (233, 386), "glass": (233, 394), "aura": (233, 47), "curves": (233, 392), "dial": (233, 350)}
+_hand = None
+
+
+def with_hand(face, name, size=50):
+    """A copy of the face with a pointing hand and a tap ring where the colour theme is changed."""
+    global _hand
+    if _hand is None:
+        emoji = Image.new("RGBA", (136, 128), (0, 0, 0, 0))
+        ImageDraw.Draw(emoji).text((0, 0), "\U0001F446", font=ImageFont.truetype(
+            "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109), embedded_color=True)
+        _hand = emoji.crop(emoji.getbbox())
+    x, y = TAP[name]
+    out = face.copy()
+    ring = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    ImageDraw.Draw(ring).ellipse([x - 20, y - 20, x + 20, y + 20], outline=(255, 255, 255, 200), width=3)
+    out.alpha_composite(ring)
+    h = _hand.resize((size, round(size * _hand.height / _hand.width)), Image.LANCZOS)
+    # tilt it so that it points up and to the left, like a finger coming in from the lower right
+    pad = Image.new("RGBA", (h.width * 2, h.height * 2), (0, 0, 0, 0)); pad.alpha_composite(h, (h.width // 2, h.height // 2))
+    pad = pad.rotate(25, resample=Image.BICUBIC, center=(pad.width / 2, pad.height / 2))
+    pad.putalpha(pad.getchannel("A").point(lambda a: a * 85 // 100))
+    # fingertip of the rotated hand
+    fx, fy = pad.width / 2 - 0.3 * h.width * 0.0 - 0.17 * h.width, pad.height / 2 - h.height / 2 + 0.02 * h.height
+    out.alpha_composite(pad, (round(x - fx), round(y - fy)))
+    return out
+
+
+def sheet_of(faces):
+    CELL, ACROSS = 466 + GAP, 3
+    rows = [faces[i:i + ACROSS] for i in range(0, len(faces), ACROSS)]
+    sheet = Image.new("RGBA", (ACROSS * CELL + GAP, len(rows) * CELL + GAP), (62, 62, 66, 255))
+    for y, row in enumerate(rows):
+        left = GAP + (ACROSS - len(row)) * CELL // 2
+        for x, face in enumerate(row):
+            sheet.alpha_composite(face, (left + x * CELL, GAP + y * CELL))
+    return sheet.convert("RGB")
+
+
+def make_gifs(themes=6, size=480, ms=1500):
+    """One GIF per face cycling through the colour themes, plus one of all five together."""
+    def frames(f):
+        return [f(t).resize((size, size), Image.LANCZOS) for t in range(themes)]
+    def save(path, fr):
+        # flatten on black and share nothing between frames; pixels outside the round face
+        # (alpha under half) become the one transparent colour, so the corners show the page
+        out = []
+        for im in fr:
+            bg = Image.new("RGB", im.size, (0, 0, 0)); bg.paste(im, mask=im.getchannel("A"))
+            q = bg.quantize(255, dither=Image.Dither.NONE)
+            outside = im.getchannel("A").point(lambda a: 255 if a < 128 else 0)
+            pal = q.getpalette()[:765]; q.putpalette(pal + [0] * (768 - len(pal)))
+            q.paste(255, mask=outside)
+            out.append(q)
+        out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0,
+                    transparency=255, disposal=2, optimize=False)
+    for n in NAMES:
+        save(REPO / "docs" / "img" / f"{n}-themes.gif", frames(lambda t, n=n: with_hand(draw(n, t), n)))
+    allf = [[with_hand(draw(n, t), n) for n in NAMES] for t in range(themes)]
+    sheets = [sheet_of(a).resize((960, 640 if False else int(960 * sheet_of(a).height / sheet_of(a).width)), Image.LANCZOS) for a in allf]
+    sheets = [s.convert("RGBA") for s in sheets]
+    for s in sheets: s.putalpha(255)
+    save(REPO / "docs" / "faces-themes.gif", sheets)
+
+
 faces = [draw(n) for n in NAMES]
 (REPO / "docs" / "img").mkdir(exist_ok=True)
 for name, face in zip(NAMES, faces):
@@ -80,12 +146,6 @@ for name, face in zip(NAMES, faces):
     face.resize((314, 314), Image.LANCZOS).save(
         REPO / "variants" / name / "assets" / "gtr-4" / "images" / "preview.png")
 # three across, the rest centred underneath
-CELL, ACROSS = 466 + GAP, 3
-rows = [faces[i:i + ACROSS] for i in range(0, len(faces), ACROSS)]
-sheet = Image.new("RGBA", (ACROSS * CELL + GAP, len(rows) * CELL + GAP), (62, 62, 66, 255))
-for y, row in enumerate(rows):
-    left = GAP + (ACROSS - len(row)) * CELL // 2
-    for x, face in enumerate(row):
-        sheet.alpha_composite(face, (left + x * CELL, GAP + y * CELL))
-sheet.convert("RGB").save(REPO / "docs" / "faces.png")
-print("drew", ", ".join(NAMES), "and docs/faces.png")
+sheet_of(faces).save(REPO / "docs" / "faces.png")
+make_gifs()
+print("drew", ", ".join(NAMES), "docs/faces.png and the theme GIFs")

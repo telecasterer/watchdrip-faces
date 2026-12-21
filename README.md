@@ -8,6 +8,10 @@ listed as PR Chrono, PR Glass, PR Aura, PR Curves and PR Dial.
 *Drawn on a computer from the watchface code, with made-up readings in mg/dL.
 mmol/L works too.*
 
+![The five faces cycling through the six colour themes](docs/faces-themes.gif)
+
+*The same faces stepping through the six colour themes. Tapping the time in range changes the theme.*
+
 All of them show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
 chart, time in range, watch and phone battery, steps and heart rate.
 
