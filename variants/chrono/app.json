@@ -5,8 +5,8 @@
     "appName": "PR Chrono",
     "appType": "watchface",
     "version": {
-      "code": 1,
-      "name": "2.0.1"
+      "code": 2,
+      "name": "2.0.2"
     },
     "vender": "paulr",
     "description": "PR Chrono",

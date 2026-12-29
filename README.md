@@ -73,7 +73,8 @@ old to have an age is marked "old".
 ## Installing
 
 You need WatchDrip+ and WatchDrip+ Service working on the phone and watch, Node.js and the Zepp CLI
-(`zeus`, logged in), with Developer Mode on in the Zepp app. Changing the artwork also needs Python with Pillow and the
+(`zeus`, logged in), with Developer Mode on in the Zepp app. Service 2.2.1 or newer is recommended, as the
+faces can then restart it if it stops. Changing the artwork also needs Python with Pillow and the
 Ubuntu font.
 
     tools/build-variant.sh aura            # build (or chrono, glass, curves, dial, winter)
