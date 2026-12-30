@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools" / "draw"))
 import render  # noqa: E402
 
-FACES = ("chrono", "glass", "aura", "curves", "dial", "winter", "radar")
+FACES = ("chrono", "glass", "aura", "curves", "dial", "winter", "radar", "skeleton")
 TAP_MUST, TAP_AIM, TAPS_MOST = 64, 88, 8   # pixels, pixels, areas besides the edge
 TEXT_LEAST, FIGURE_LEAST = 22, 15          # font size; height of a drawn figure
 CONTRAST_MUST, CONTRAST_AIM = 3, 4.5

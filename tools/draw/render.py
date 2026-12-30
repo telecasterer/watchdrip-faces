@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[2]
-NAMES = ("chrono", "glass", "aura", "curves", "dial", "radar", "winter")
+NAMES = ("chrono", "glass", "aura", "curves", "dial", "radar", "skeleton", "winter")
 THEMES = {"winter": 5}  # skies; the others have six colours
 SAMPLE = {"data.STEP": "6214", "data.HEART": "68", "data.BATTERY": "72", "data.WEATHER_CURRENT": "16"}
 F = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
@@ -37,6 +37,10 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None):
     def row(chars, x, y, space=0):
         for c in chars:
             g = img(c); put(g, x, y); x += g.width + space
+    def turn(src, cx, cy, px_, py_, angle):  # a hand turned about the point (px_, py_) in its picture
+        hand = Image.new("RGBA", im.size); g = img(src)
+        hand.alpha_composite(g.resize((g.width * S, g.height * S)), ((cx - px_) * S, (cy - py_) * S))
+        im.alpha_composite(hand.rotate(-angle, center=((cx + .5) * S, (cy + .5) * S) if (g.width % 2) else (cx * S, cy * S), resample=Image.BICUBIC))
     for w in widgets:
         t = w["type"]; x, y = w.get("x", 0), w.get("y", 0)
         if t == "IMG" and "angle" in w:  # turned about a point, as the radar beam is
@@ -76,10 +80,13 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None):
         elif t == "IMG_LEVEL":
             frames = w["image_array"]  # a battery picture shows the sample level; the weather icon, the second
             put(img(frames[min(len(frames) - 1, int(int(SAMPLE["data.BATTERY"]) * len(frames) / 100))] if w.get("data") == "data.BATTERY" else frames[1]), x, y)
-        elif t == "TIME_POINTER":
-            hand = Image.new("RGBA", (466 * S, 466 * S)); src = img(w["second_path"])
-            hand.alpha_composite(src.resize((src.width * S, src.height * S)), ((w["second_centerX"] - w["second_posX"]) * S, (w["second_centerY"] - w["second_posY"]) * S))
-            im.alpha_composite(hand.rotate(-128, center=(w["second_centerX"] * S, w["second_centerY"] * S), resample=Image.BICUBIC))
+        elif t == "TIME_POINTER":  # the same time as the figures on the other faces, 15:39
+            for part, angle in (("hour", 109.5), ("minute", 234), ("second", 128)):
+                if part + "_path" in w:
+                    turn(w[part + "_path"], w[part + "_centerX"], w[part + "_centerY"], w[part + "_posX"], w[part + "_posY"], angle)
+        elif t == "IMG_POINTER":
+            level = int(SAMPLE[w["data"]]) / 100
+            turn(w["src"], w["center_x"], w["center_y"], w["x"], w["y"], w["start_angle"] + (w["end_angle"] - w["start_angle"]) * level)
     mask = Image.new("L", im.size, 0)
     ImageDraw.Draw(mask).ellipse([0, 0, im.width - 1, im.height - 1], fill=255)
     face = im.resize((466, 466), Image.LANCZOS)
@@ -88,9 +95,11 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None):
 
 
 # Where a tap changes the colour theme: the middle of the chart's left half.
-TAP = {"chrono": (158, 278), "glass": (141, 296), "aura": (142, 297), "curves": (145, 288), "dial": (168, 210), "radar": (168, 350)}
+TAP = {"chrono": (158, 278), "glass": (141, 296), "aura": (142, 297), "curves": (145, 288), "dial": (168, 210), "radar": (168, 350), "skeleton": (175, 352)}
 CHART_MIDDLE = (233, 312)  # Winter's whole chart is one tap
-START = {"radar": 2}  # the chart style a face starts with, if not the first
+ARROW = ((96, 190, 255), (70, 138, 186))  # the blue of Skeleton's phone needle
+SECONDS = ("radar", "skeleton")  # drawn with their seconds pointers on
+START = {"radar": 2, "skeleton": 2}  # the chart style a face starts with, if not the first
 _hand = None
 
 
@@ -151,8 +160,8 @@ def sheet_of(faces):
     return sheet.convert("RGB")
 
 
-def save_gif(path, fr, ms):
-    """ms is how long each frame lasts: one number, or one for each."""
+def save_gif(path, fr, ms, reserve=()):
+    """ms is how long each frame lasts: one number, or one for each. reserve lists colours too small to be kept otherwise."""
     # flatten on black and share nothing between frames; pixels outside the round face
     # (alpha under half) become the one transparent colour, so the corners show the page
     out = []
@@ -162,7 +171,9 @@ def save_gif(path, fr, ms):
         vivid = bg.convert("HSV").split(); keep = ImageChops.multiply(vivid[1], vivid[2]).point(lambda v: 255 if v > 110 else 0)
         patches = Image.new("RGB", (bg.width, bg.height * 4)); patches.paste(bg, (0, 0))
         for i in range(1, 4): patches.paste(bg, (0, i * bg.height), keep)
-        q = bg.quantize(palette=patches.quantize(255, dither=Image.Dither.NONE), dither=Image.Dither.NONE)
+        palette = patches.quantize(255 - len(reserve), dither=Image.Dither.NONE)
+        palette.putpalette(palette.getpalette()[:3 * (255 - len(reserve))] + [v for c in reserve for v in c])
+        q = bg.quantize(palette=palette, dither=Image.Dither.NONE)
         outside = im.getchannel("A").point(lambda a: 255 if a < 128 else 0)
         pal = q.getpalette()[:765]; q.putpalette(pal + [0] * (768 - len(pal)))
         q.paste(255, mask=outside)
@@ -171,18 +182,19 @@ def save_gif(path, fr, ms):
                 transparency=255, disposal=2, optimize=False)
 
 
-def make_radar_gif(size=480):
-    """Radar in real time, a second a frame: a tap on the outer ring starts the beam, which moves on
-    through the taps for the colours and charts, until another tap on the ring stops it."""
-    ring, (x, y) = (45, 330), TAP["radar"]
-    off = draw("radar", second="off")
+def make_seconds_gif(name, size=480):
+    """Radar or Skeleton in real time, a second a frame: a tap on the outer ring starts the seconds, which move on
+    through the taps for the colours and charts, until another tap on the ring stops them."""
+    ring, (x, y) = (45, 330), TAP[name]
+    off = draw(name, second="off")
     steps = [({}, None)] * 2 + [(dict(theme=t % 6), (x, y)) for t in range(1, 7)]
     steps += [(dict(graph=g), (466 - x, y)) for g in (0, 1, 2)] + [({}, None), ({}, ring)]
     shots = [off, with_hand(off, ring)]
     for second, (look, tap) in enumerate(steps, 5):
-        face = draw("radar", second=second, **look)
+        face = draw(name, second=second, **look)
         shots.append(with_hand(face, tap) if tap else face)
-    save_gif(REPO / "docs" / "img" / "radar-themes.gif", [f.resize((size, size), Image.LANCZOS) for f in shots], 1000)
+    save_gif(REPO / "docs" / "img" / f"{name}-themes.gif", [f.resize((size, size), Image.LANCZOS) for f in shots], 1000,
+             (*ARROW, (240, 184, 100)) if name == "skeleton" else ())  # and the orange of high readings
 
 
 def make_gifs(themes=6, size=480, ms=1500):
@@ -190,8 +202,8 @@ def make_gifs(themes=6, size=480, ms=1500):
     def frames(f):
         return [f(t).resize((size, size), Image.LANCZOS) for t in range(themes)]
     save = functools.partial(save_gif, ms=ms)
-    def beam(n, frame):  # Radar's beam moves on a second with each frame
-        return 5 + frame if n == "radar" else None
+    def beam(n, frame):  # the seconds move on by one with each frame
+        return 5 + frame if n in SECONDS else None
     def colours(n, t):  # a tap on the left half; Winter's sky follows the time instead
         return with_hand(draw(n, t % THEMES.get(n, themes), second=beam(n, t)), TAP[n]) if n in TAP else draw(n, t % THEMES.get(n, themes))
     def charts(n, step):  # a tap on the right half: the style the face starts with, then the next two
@@ -199,8 +211,8 @@ def make_gifs(themes=6, size=480, ms=1500):
         tap = (466 - x, y) if n in TAP else (x, y)
         return with_hand(draw(n, 0 if n in TAP else 2, graph=(START.get(n, 0) + step) % 3, second=beam(n, themes + step)), tap)
     for n in NAMES:
-        if n == "radar":
-            continue  # it has its own, with the beam moving
+        if n in SECONDS:
+            continue  # they have their own, with the seconds moving
         shots = [colours(n, t) for t in range(THEMES.get(n, themes))]
         if n == "winter":  # then the skier's poses, in the daytime sky
             shots += [draw(n, 2, trend) for trend in ("Flat", "FortyFiveUp", "DoubleUp", "FortyFiveDown", "DoubleDown", "None")]
@@ -211,7 +223,7 @@ def make_gifs(themes=6, size=480, ms=1500):
     sheets = [s.resize((1200, int(1200 * s.height / s.width)), Image.LANCZOS) for s in sheets]
     sheets = [s.convert("RGBA") for s in sheets]
     for s in sheets: s.putalpha(255)
-    save_gif(REPO / "docs" / "faces-themes.gif", sheets, 1000)
+    save_gif(REPO / "docs" / "faces-themes.gif", sheets, 1000, ARROW)
 
 
 if __name__ == "__main__":
@@ -229,5 +241,6 @@ if __name__ == "__main__":
         edit.save(REPO / "docs" / "img" / f"{name}-edit.png")
     sheet_of(edits).save(REPO / "docs" / "edit-zones.png")
     make_gifs()
-    make_radar_gif()
+    for name in SECONDS:
+        make_seconds_gif(name)
     print("drew", ", ".join(NAMES), "docs/faces.png and the theme GIFs")

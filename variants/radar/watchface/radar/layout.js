@@ -57,42 +57,31 @@ export const LAYOUT = {
         ]
     },
     "chart": {
-        "x": 105,
-        "y": 311,
-        "w": 256,
-        "h": 90,
+        "x": 112,
+        "y": 307,
+        "w": 219,
+        "h": 83,
         "clip": 199
     },
-    "scale": [
-        2.2222222222222223,
-        16.666666666666668
-    ],
     "plainChart": true,
-    "limits": false,
     "chartStyle": 2,
     "scaleText": [
         {
             "spec": [
-                233,
-                353,
+                336,
+                330,
                 40,
-                19
-            ],
-            "text": [
-                "180",
-                "10"
+                19,
+                "left"
             ]
         },
         {
             "spec": [
-                233,
-                391,
+                336,
+                390,
                 40,
-                19
-            ],
-            "text": [
-                "70",
-                "3.9"
+                19,
+                "left"
             ]
         }
     ],
@@ -134,6 +123,11 @@ export const LAYOUT = {
         40,
         88
     ],
+    "secondsHub": [
+        233,
+        233,
+        27
+    ],
     "letters": {
         "date": [
             "soft",
@@ -161,7 +155,7 @@ export const LAYOUT = {
         ],
         "scale": [
             "scale",
-            3
+            4
         ],
         "aodDelta": [
             "aodWhite",
@@ -174,6 +168,10 @@ export const LAYOUT = {
         "bg": [
             "bg",
             5
+        ],
+        "seconds": [
+            "seconds",
+            2
         ]
     },
     "zones": [
@@ -181,7 +179,7 @@ export const LAYOUT = {
             "rect": [
                 104,
                 306,
-                129,
+                113,
                 88
             ],
             "action": {
@@ -190,9 +188,9 @@ export const LAYOUT = {
         },
         {
             "rect": [
-                233,
+                217,
                 306,
-                129,
+                145,
                 88
             ],
             "action": {
@@ -670,6 +668,25 @@ export const LAYOUT = {
                 "?": 17.8,
                 "/": 15.4,
                 " ": 9.0
+            }
+        },
+        "seconds": {
+            "folder": "letters/seconds",
+            "width": 23,
+            "height": 49,
+            "pad": 0,
+            "middle": 23.3,
+            "widths": {
+                "0": 20.4,
+                "1": 12.7,
+                "2": 18.7,
+                "3": 19.3,
+                "4": 20.6,
+                "5": 19.2,
+                "6": 19.9,
+                "7": 16.4,
+                "8": 20.6,
+                "9": 19.9
             }
         },
         "scale": {

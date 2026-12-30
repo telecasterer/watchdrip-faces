@@ -1,19 +1,19 @@
-# Chronograph, Glass, Aura, Curves, Dial, Radar and Winter: WatchDrip+ watchfaces for 466×466 round Amazfit watches
+# Chronograph, Glass, Aura, Curves, Dial, Radar, Skeleton and Winter: WatchDrip+ watchfaces for 466×466 round Amazfit watches
 
-Seven watchfaces for 466×466 round Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
-listed as PR Chrono, PR Glass, PR Aura, PR Curves, PR Dial, PR Radar and PR Winter.
+Eight watchfaces for 466×466 round Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
+listed as PR Chrono, PR Glass, PR Aura, PR Curves, PR Dial, PR Radar, PR Skeleton and PR Winter.
 
-![The seven faces](docs/faces.png)
+![The eight faces](docs/faces.png)
 
 *Drawn on a computer from the watchface code, with made-up readings in mg/dL.
-mmol/L works too. Radar is shown with its seconds sweep switched on.*
+mmol/L works too. Radar and Skeleton are shown with their seconds switched on.*
 
 ![The faces cycling through their colour themes, Winter through its five skies, and then all through the chart styles](docs/faces-themes.gif)
 
-*The same faces stepping through the six colour themes, then the three chart styles. Tapping the left half of the chart changes the theme, and the right half the chart style. Radar's beam moves on with the seconds. Winter has no colour to tap: its sky follows the time of day, so the picture steps through night, dawn, day, golden hour and evening. Its whole chart changes the chart style.*
+*The same faces stepping through the six colour themes, then the three chart styles. Tapping the left half of the chart changes the theme, and the right half the chart style. Radar's beam and Skeleton's pointer move on with the seconds. Winter has no colour to tap: its sky follows the time of day, so the picture steps through night, dawn, day, golden hour and evening. Its whole chart changes the chart style.*
 
 The first five show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
-chart, time in range, watch and phone battery, steps and heart rate. Radar leaves out weather, steps and heart rate. Winter
+chart, time in range, watch and phone battery, steps and heart rate. Radar and Skeleton leave out weather, steps and heart rate. Winter
 is a lighter, seasonal face with the main readings only (see below).
 
 | Face | Look | Seconds |
@@ -23,12 +23,17 @@ is a lighter, seasonal face with the main readings only (see below).
 | Aura (`aura`) | Large glucose, wide chart, outer ring for time in range | Dot on the ring |
 | Curves (`curves`) | Softly shaded panels divided by curves, widest chart layout | Dot round the edge |
 | Dial (`dial`) | Shaded central dial with chart, time along the bottom | Dot round the edge |
-| Radar (`radar`) | A radar screen: glucose in a target ring, change and age in a side panel, the chart as dots across the rings | Sweeping beam, on request for two minutes |
+| Radar (`radar`) | A radar screen: glucose in a target ring, change and age in a side panel, the chart as dots across the rings | Sweeping beam and figures, on request for two minutes |
+| Skeleton (`skeleton`) | A mechanical watch with its gears on show: hands on their own dial, glucose under smoked glass, the chart in a window | Pointer on the rim, on request for two minutes |
 | Winter (`winter`) | Skiing and winter holidays: a sky that follows the time of day, a skier as the trend arrow, the chart as a snowy slope with a string of lights | None |
 
-**Radar.** The beam points to the seconds. It is off until you tap the outer ring, and goes off again by itself after two
-minutes to save battery, carrying on meanwhile if the screen goes off. The two rings through the chart are at 180 and
-70 mg/dL (10 and 3.9 mmol/L).
+**Radar.** The beam points to the seconds, which also show in figures at its centre. It is off until you tap the outer ring, and goes off again by itself after two
+minutes to save battery, carrying on meanwhile if the screen goes off. The high and low limits are
+written at the right-hand end of their lines on the chart.
+
+**Skeleton.** The hands have a dial of their own, so they never cross a reading. On the gauge the pale needle is the
+watch's battery and the blue arrow the phone's, from empty at the left to full at the right. The seconds pointer works like
+Radar's beam: tap the outer ring to start or stop it. Two of its six themes turn the metal bronze.
 
 **Winter.** It shows the time and date, weather, glucose with change and reading age, the chart, and both batteries: a campfire for the watch and a mug of cocoa for the phone, each filling with the charge. It leaves out steps, heart rate, time in range and insulin on board. The skier shows the trend: level, climbing (more effort when rising fast), skiing down, a low tuck with more speed lines for a fast fall, and sleeping when there is no reading. The lights along the ridge are dark blue in range, orange above the high limit and red below the low limit. The sky changes on the hour: night from 21:00, dawn from 05:00, day from 08:00, golden hour from 16:00 and evening from 19:00 (fixed times, not real sunrise and sunset). It has no colour theme or seconds to tap.
 
@@ -52,6 +57,7 @@ To install without building, use the codes on the
 | Curves | Hours: calendar. Minutes: weather. Glucose row: alarm. Steps and heart rate: their own screens |
 | Dial | Hours: alarm. Minutes: timer. Steps and heart rate: their own screens |
 | Radar | Time: timer. Glucose: cycling workout. Centre of the rings: compass. Side panel: barometer |
+| Skeleton | Clock: timer. Gauge: battery. Glucose: compass. Gears below the clock: cycling workout |
 | Winter | Hours: alarm. Minutes: timer. Skier: weather. Campfire and watch battery: battery |
 
 These are the same on every face, apart from Winter:
@@ -80,19 +86,24 @@ open the weather if you like. The chart and outer edge taps stay as they are. No
 
 The chart styles are filled, line and dots.
 
-There are six colour themes (teal is the default). The theme, the chart style and whether
+There are six colour themes (teal is the default, or green on Skeleton). The theme, the chart style and whether
 the seconds dot is on are remembered. Turning the dot off may save a little battery.
 
 **Missing figures.** Steps, heart rate and temperature show `--` when the watch has no figure to give.
 
 **Chart.** Readings above the high limit are orange and below the low limit red, using the limits
-WatchDrip+ sends. The scale starts at 36 mg/dL (2 mmol/L) and its top follows the readings, between
-198 and 288 mg/dL (11 and 16 mmol/L); higher readings sit at the top edge. The label at the top left gives the hours covered,
-and each tick along the bottom is an hour back from the latest reading. Radar's scale is fixed, at 40 to 300 mg/dL
-(2.2 to 16.7 mmol/L), and has no label or ticks.
+WatchDrip+ sends. Thin lines mark the limits, except on Winter. The scale fits the limits and
+the readings, up to 396 mg/dL (22 mmol/L), so that the line uses the full height of the chart. On Winter it is steadier, to
+suit the landscape: it starts at 36 mg/dL (2 mmol/L) and its top is between 198 and 288 mg/dL (11 and 16 mmol/L). Higher
+readings sit at the top edge. The label at the top left gives the hours covered, and each tick along the bottom is an hour
+back from the latest reading. Radar has no label or ticks, and Skeleton has the ticks but no label.
+
+The glucose value turns orange or red when WatchDrip+ marks the reading as high or low. Some apps that feed WatchDrip+ use
+different limits for that than for the chart (GlucoDataHandler uses its alarm limits for the value and its target range for
+the chart), so the two can differ.
 
 **Insulin on board.** When WatchDrip+ sends an IOB value (the pump's, else the phone app's prediction),
-it appears at the left end of the chart, which narrows to make room. Without one the chart is full width. On Radar it goes in the side panel, and Winter does not show it. WatchDrip+ can send a zero when there is
+it appears at the left end of the chart, which narrows to make room. Without one the chart is full width. On Radar it goes in the side panel, on Skeleton above the chart (where the date shortens to its number), and Winter does not show it. WatchDrip+ can send a zero when there is
 no insulin data, so zeros are shown only after the face has had a value above zero.
 
 **Old readings.** A reading over 13 minutes old turns grey, its age turns red and IOB is hidden. One too
@@ -108,7 +119,7 @@ You need WatchDrip+ and WatchDrip+ Service working on the phone and watch, Node.
 faces can then restart it if it stops. Changing the artwork also needs Python with Pillow and the
 Ubuntu font.
 
-    tools/build-variant.sh aura            # build (or chrono, glass, curves, dial, radar, winter)
+    tools/build-variant.sh aura            # build (or chrono, glass, curves, dial, radar, skeleton, winter)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
 
 To make fresh codes for every face, or for some, when the old ones have expired:
@@ -132,13 +143,13 @@ Zepp app shows each face's picture. The expiry method is that of
 
 - Positions, sizes, colour themes and tap zones: `variants/common/make_art.py`. Then run
   `python3 variants/common/make_art.py` to redraw the images and layouts (needs the Ubuntu font).
-- Radar and Winter have scripts of their own beside it, `make_radar.py` and `make_winter.py`. After changing `make_art.py`,
-  run all three.
+- Radar, Skeleton and Winter have scripts of their own beside it, `make_radar.py`, `make_skeleton.py` and `make_winter.py`.
+  After changing `make_art.py`, run it first and then all three. Skeleton's dial and hands are pictures, in `variants/common/art/skeleton/`.
 - `python3 tools/check_faces.py` checks the faces against [DESIGN.md](DESIGN.md), our guide to sizes, taps and contrast.
 - Then `tools/draw-faces.sh` redraws the thumbnails and the picture above from the watchface code
   (needs Node.js, not `zeus`).
 - Face behaviour: `variants/common/watchface/common/face.js`; chart: `chart.js` beside it.
-- `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura,curves,dial,radar,winter}/` are generated: do not edit them.
+- `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura,curves,dial,radar,skeleton,winter}/` are generated: do not edit them.
 
 ## Credits and permissions
 
@@ -150,8 +161,9 @@ The layouts, artwork and chart of these faces are new. They are built on others'
 - **Joselekis**: the choice of tap actions and tap-to-change colours follow the "Jlx Colors BG" face on
   watchdrip.org. No code or artwork of theirs is used.
 - **WatchDrip+** (bigdigital) provides the data the faces show.
-- The digits and labels in the artwork are drawn with the Ubuntu font, and on Radar with
+- The digits and labels in the artwork are drawn with the Ubuntu font, and on Radar and Skeleton with
   [Rajdhani](variants/common/fonts/rajdhani/) by the Indian Type Foundry (SIL Open Font License).
+- Skeleton's dial and hands were made with Google's Nano Banana image generator, to our design.
 
 Thank you all: these faces would not exist without your work and ideas.
 

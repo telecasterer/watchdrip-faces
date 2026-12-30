@@ -8,8 +8,9 @@ import {style, saveStyle} from "./theme";
 const LASTS_MS = 120000;
 
 // beam is {w, h, x, y}: the picture's size, and the point in it that sits on the
-// centre of the screen. src() is the current picture.
-export function createSweep(beam, src, timeSensor) {
+// centre of the screen. src() is the current picture. onSecond(n) hears each second the beam
+// shows, and null when it goes off.
+export function createSweep(beam, src, timeSensor, onSecond) {
     let ticking = null;
     const props = () => ({
         x: 0, y: 0, w: px(466), h: px(466), pos_x: px(233 - beam.x), pos_y: px(233 - beam.y),
@@ -33,9 +34,11 @@ export function createSweep(beam, src, timeSensor) {
     function tick() {
         if (isOn()) {
             widget.setProperty(hmUI.prop.MORE, props());
+            onSecond(Number(timeSensor.second) || 0);
         } else {
             pause();
             widget.setProperty(hmUI.prop.VISIBLE, false);
+            onSecond(null);
         }
     }
 
@@ -48,6 +51,7 @@ export function createSweep(beam, src, timeSensor) {
             if (getGlobal().setInterval) ticking = getGlobal().setInterval(tick, 1000);
         }
         widget.setProperty(hmUI.prop.VISIBLE, on);
+        onSecond(on ? Number(timeSensor.second) || 0 : null);
     }
 
     return {

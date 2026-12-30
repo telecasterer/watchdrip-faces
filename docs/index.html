@@ -24,7 +24,7 @@
 <body>
 <main>
   <h1>WatchDrip+ watchfaces for 466×466 round Amazfit watches</h1>
-  <p>Seven faces showing glucose with trend, change and age, a glucose chart, the time and date and both batteries.
+  <p>Eight faces showing glucose with trend, change and age, a glucose chart, the time and date and both batteries.
   Most also show time in range, weather, steps and heart rate. The pictures use made-up readings in mg/dL; mmol/L works too.</p>
 
   <div class="warning">
@@ -145,7 +145,7 @@
     <article>
       <h3>Radar</h3>
       <img class="face" src="img/radar-themes.gif" width="466" height="466" alt="The Radar watchface: a tap on the outer ring starts its seconds beam, which moves on through the six colour themes and three chart styles">
-      <p>A radar screen, with glucose in a target ring. Tap the outer ring for a beam that sweeps the seconds for two minutes. It leaves out weather, steps and heart rate. Listed on the watch as <strong>PR Radar</strong>.</p>
+      <p>A radar screen, with glucose in a target ring. Tap the outer ring for a beam that sweeps the seconds, with figures at its centre, for two minutes. It leaves out weather, steps and heart rate. Listed on the watch as <strong>PR Radar</strong>.</p>
       <p><strong>Taps to start with.</strong> Time: timer. Glucose: cycling workout. Centre of the rings: compass. Side panel: barometer.</p>
       <details>
         <summary>Radar taps you can change</summary>
@@ -158,6 +158,24 @@
       <details>
         <summary>Radar code for GTR 4</summary>
         <img class="code" src="codes/radar-gtr4.png" alt="QR code that installs PR Radar on GTR 4 when scanned with the Zepp app">
+      </details>
+    </article>
+    <article>
+      <h3>Skeleton</h3>
+      <img class="face" src="img/skeleton-themes.gif" width="466" height="466" alt="The Skeleton watchface: a tap on the outer ring starts its seconds pointer, which moves on through the six colour themes and three chart styles">
+      <p>A mechanical watch with its gears on show. The hands have their own dial, so they never cross a reading, and a gauge shows the watch battery (pale needle) and phone battery (blue arrow). Tap the outer ring for a pointer that counts the seconds for two minutes. It leaves out weather, steps and heart rate. Listed on the watch as <strong>PR Skeleton</strong>.</p>
+      <p><strong>Taps to start with.</strong> Clock: timer. Gauge: battery. Glucose: compass. Gears below the clock: cycling workout.</p>
+      <details>
+        <summary>Skeleton taps you can change</summary>
+        <img class="face" src="img/skeleton-edit.png" width="466" height="466" loading="lazy" alt="The Skeleton edit screen: outlined areas show what each tap opens to start with">
+      </details>
+      <details>
+        <summary>Skeleton code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
+        <img class="code" src="codes/skeleton.png" alt="QR code that installs PR Skeleton on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+      </details>
+      <details>
+        <summary>Skeleton code for GTR 4</summary>
+        <img class="code" src="codes/skeleton-gtr4.png" alt="QR code that installs PR Skeleton on GTR 4 when scanned with the Zepp app">
       </details>
     </article>
     <article>
@@ -207,9 +225,11 @@
   <h2>Reading the face</h2>
   <ul>
     <li>Chart readings above your high limit are orange and below your low limit red, using the limits
-    WatchDrip+ sends.</li>
+    WatchDrip+ sends. Thin lines mark the limits, except on Winter.</li>
+    <li>The glucose value turns orange or red when WatchDrip+ marks it as high or low. With some apps, such as GlucoDataHandler,
+    that uses different limits from the chart, so the two can differ.</li>
     <li>A reading over 13 minutes old turns grey and its age turns red. One too old to have an age is marked “old”.</li>
-    <li>Insulin on board appears beside the chart (in the side panel on Radar) when WatchDrip+ sends it, and is hidden when
+    <li>Insulin on board appears beside the chart (in the side panel on Radar, above it on Skeleton) when WatchDrip+ sends it, and is hidden when
     the reading is old. Winter does not show it.</li>
     <li>Steps, heart rate and temperature show “--” when the watch has no figure to give.</li>
   </ul>

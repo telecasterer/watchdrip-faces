@@ -85,6 +85,7 @@ is one, as its sky sets the colours.
 | Dial | Health at a glance | heart rate, steps, alarm, timer, chart style, colour |
 | Winter | Days out in the cold | weather, alarm, timer, battery, chart style |
 | Radar | Outdoors | compass, barometer, cycling, timer, chart style, colour |
+| Skeleton | A mechanical watch to look at | timer, battery, compass, cycling, chart style, colour |
 
 ## 6. Zepp versions
 

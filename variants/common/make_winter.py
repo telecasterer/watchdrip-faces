@@ -140,7 +140,7 @@ def sky_background(i, p, path):
         x = lambda v: (233 + sign * (233 - v)) * S
         md.polygon([(x(0), 316 * S), (x(34), 326 * S), (x(78), 346 * S), (x(118), (SNOW_TOP + 1) * S), (x(0), (SNOW_TOP + 1) * S)], fill=255)
     c.im.paste(ground, (0, 0), mask)
-    for x, y, h in ((52, 372, 52), (92, 392, 36), (418, 376, 56), (397, 394, 34)):
+    for x, y, h in ((92, 392, 28), (392, 392, 27)):  # wholly below SNOW_TOP, or the chart's snow cuts them
         pine(c, x, y, h, mix((18, 60, 54), p["hz"], .12), snow)
     ink = p["ink_ui"]
     c.icon("watch", 164, 404, 20, ink)

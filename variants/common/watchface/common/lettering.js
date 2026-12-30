@@ -6,7 +6,7 @@
 // All the widgets are made at the start: any made later would cover the tap zones.
 
 // use is [font name, most characters]. spec is [x, y, width, size, align]: y is the middle of a figure, and x the centre
-// or, when align is "left", the left end. fallback() makes a line of ordinary
+// or the left or right end, as align says. fallback() makes a line of ordinary
 // text, used if there is ever a character without a picture.
 export function createLettering(fonts, [fontName, most], spec, show_level, fallback) {
     const [x, , , , align] = spec;
@@ -26,7 +26,7 @@ export function createLettering(fonts, [fontName, most], spec, show_level, fallb
         if (plain) plain.set(drawable ? "" : text);
         const shown = drawable ? letters : [];
         const total = shown.reduce((sum, c) => sum + font.widths[c], 0);
-        let at = align === "left" ? x : x - total / 2;
+        let at = align === "left" ? x : align === "right" ? x - total : x - total / 2;
         shown.forEach((c, i) => {
             cells[i].setProperty(hmUI.prop.MORE, {
                 x: px(Math.round(at - font.pad)), y: px(Math.round(y - font.middle)), w: px(font.width), h: px(font.height),

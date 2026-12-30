@@ -9,6 +9,7 @@ const COLUMN = 10;    // spacing of the shaded columns
 const DOT_STEP = 4;   // spacing of the dots that make the line
 const LIGHT_STEP = 9; // spacing of the lights, on a face whose line is a string of lights
 const HOUR_MS = 3600000;
+const HIGH_LINE = 0xba8e4e, LOW_LINE = 0xc45a68;  // the limits: bright enough to see, dimmer than the readings
 
 function blend(a, b, t) {
     const mix = (shift) => {
@@ -22,8 +23,10 @@ export class Chart {
     // box: {x, y, w, h, clip}. clip is a radius about the screen
     // centre below which the chart may not reach. look() gives the current
     // {line, backdrop, style, msPerUnit}; onDrawn runs after the widgets are made.
-    // look() may also give scale, a fixed [bottom, top] in mmol/L, and plain, which
-    // leaves out the hours label, the hour ticks and the white dot on the latest reading.
+    // look() may also give snow, which fills the chart and keeps the scale steady so that it suits the
+    // landscape (otherwise the scale fits the limits and the readings), and plain, which
+    // leaves out the hours label, the hour ticks and the white dot on the latest reading. hours
+    // set to false leaves out only the label.
     constructor(box, look, onDrawn) {
         this.box = box;
         this.look = look;
@@ -87,7 +90,7 @@ export class Chart {
             this.clear();
             this.widgets = next.map((s) => hmUI.createWidget(hmUI.widget.FILL_RECT,
                 {...s, show_level: hmUI.show_level.ONLY_NORMAL}));
-            if (!this.plain) this.tag = hmUI.createWidget(hmUI.widget.TEXT, {
+            if (!this.untagged) this.tag = hmUI.createWidget(hmUI.widget.TEXT, {
                 ...this.tagBox(), text_size: 22, color: this.tagColour, text: this.span,
                 align_h: hmUI.align.LEFT, align_v: hmUI.align.CENTER_V, show_level: hmUI.show_level.ONLY_NORMAL,
             });
@@ -119,11 +122,11 @@ export class Chart {
         this.next = [];
         const {viewport, lines, box} = this;
         if (!viewport || !lines) return;
-        const {line, backdrop, style, msPerUnit, snow, lights, limits, scale, plain, tag} = this.look();
+        const {line, backdrop, style, msPerUnit, snow, lights, limits, plain, hours: labelled, tag} = this.look();
         this.tagColour = tag === undefined ? 0x8ca0a4 : tag;
-        this.plain = plain;
+        this.untagged = plain || labelled === false;
         const full = viewport.top;  // 18 mmol/L in the reading's own unit
-        const low = full * (scale ? scale[0] : 2) / 18;
+        let low = full * 2 / 18;
         const limit = (name, fallback) => lines[name] && lines[name].points.length ? lines[name].points[0][1] : full * fallback / 18;
         const upper = limit("lineHigh", 10), lower = limit("lineLow", 3.9);
         const span = viewport.right - viewport.left;
@@ -144,7 +147,15 @@ export class Chart {
         const shown = points.filter((p) => p[0] >= viewport.left && p[0] <= viewport.right);
 
         const peak = shown.reduce((top, p) => Math.max(top, p[1]), upper);
-        high = scale ? full * scale[1] / 18 : Math.min(full * 16 / 18, Math.max(full * 11 / 18, peak + full * 0.6 / 18));
+        const margin = full * 0.6 / 18;
+        if (snow === undefined) {
+            // From just under the lowest of the readings and limits to just over the highest, but never
+            // so close that small changes look large.
+            low = Math.max(0, shown.reduce((least, p) => Math.min(least, p[1]), lower) - margin);
+            high = Math.min(full * 22 / 18, Math.max(peak + margin, low + full * 6 / 18));
+        } else {
+            high = Math.min(full * 16 / 18, Math.max(full * 11 / 18, peak + margin));
+        }
 
         // A break in the readings much longer than usual is left empty.
         const gaps = shown.slice(1).map((p, i) => p[0] - shown[i][0]).sort((a, b) => a - b);
@@ -164,15 +175,17 @@ export class Chart {
         };
 
         if (style === 0) {
-            runs.forEach((run) => {
+            // Snow carries on to both edges of the screen and across breaks in the readings, so that it
+            // never ends in a cliff. The lights along it show only real readings.
+            const snowy = snow !== undefined;
+            (snowy && shown.length ? [shown] : runs).forEach((run) => {
                 let k = 0;
-                // Snow carries on to the chart's left edge at the first reading's height, not as a wall.
-                const from = snow !== undefined && run === runs[0] ? box.x : X(run[0][0]);
-                for (let x = from; x < X(run[run.length - 1][0]); x += COLUMN) {
+                const from = snowy ? 0 : X(run[0][0]), to = snowy ? 466 : X(run[run.length - 1][0]);
+                for (let x = from; x < to; x += COLUMN) {
                     let v;
                     [v, k] = along(run, x + 4, k);
-                    const top = Y(v), height = floor(x + 4) - top;
-                    if (snow !== undefined) {
+                    const top = Y(v), height = (snowy ? box.y + box.h : floor(x + 4)) - top;
+                    if (snowy) {
                         // Snow: one solid column under the line, with no gaps.
                         if (height > 2) this.rect(x, top, COLUMN + 1, height, snow);
                         continue;
@@ -187,9 +200,10 @@ export class Chart {
             });
         }
 
+        this.limits = [[upper, Y(upper)], [lower, Y(lower)]];  // each limit and its height on the screen
         if (limits !== false) {
-            this.rect(box.x, Y(upper), box.w, 1, 0x6e5638);
-            this.rect(box.x, Y(lower), box.w, 1, 0x6e3a42);
+            this.rect(box.x, Y(upper), box.w, 1, HIGH_LINE);
+            this.rect(box.x, Y(lower), box.w, 1, LOW_LINE);
         }
 
         // A tick for each hour back from the latest reading, and the total.

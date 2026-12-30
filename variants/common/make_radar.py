@@ -23,18 +23,11 @@ GREEN, SOFT, CYAN, WHITE = (52, 226, 132), (142, 178, 182), (62, 208, 236), ma.W
 CX, CY, R = 131, 228, 75           # the glucose dial
 PANEL = (184, 284, 64)             # top, bottom, and the radius its left side follows
 FRONT = (40, 88, 400, 230)         # the part of the screen the front layer covers: x, y, w, h
+HUB = 27                           # radius of the disc that holds the seconds
 BEAM = dict(w=218, h=214, x=202, y=204)
-# The chart's scale is fixed, 40 to 300 mg/dL, so that these two rings sit at 180 and 70.
-CHART = dict(x=105, y=311, w=256, h=90, clip=199)
-SCALE = (40, 300)
+CHART = dict(x=112, y=307, w=219, h=83, clip=199)
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%+-.,:/ "
 
-
-def ring_at(mgdl):
-    return CHART["y"] + CHART["h"] * (1 - (mgdl - SCALE[0]) / (SCALE[1] - SCALE[0])) - 233
-
-
-HIGH_RING, LOW_RING = ring_at(180), ring_at(70)
 
 LAYOUT = dict(
     title="PR Radar", appId=1145322,
@@ -42,16 +35,15 @@ LAYOUT = dict(
     bg=dict(x=CX, centre=CY - 9), wordSize=36, noDataSize=24, arrow=[CX, CY + 36], arrowSize=30, moodArrows=True,
     delta=[309, 218, 100, 36, "left"], age=[309, 253, 112, 25, "left"], ageAccent=False,
     panel=dict(x=309, two=[218, 253], three=[205, 235, 265]),
-    chart=CHART, scale=[v / 18 for v in SCALE], plainChart=True, limits=False, chartStyle=2,
-    scaleText=[dict(spec=[233, round(233 + HIGH_RING), 40, 19], text=["180", "10"]),
-               dict(spec=[233, round(233 + LOW_RING), 40, 19], text=["70", "3.9"])],
+    chart=CHART, plainChart=True, chartStyle=2,
+    scaleText=[dict(spec=[336, y, 40, 19, "left"]) for y in (330, 390)],  # the limits; each moves to its own line
     iob=None, watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None, steps=None, heart=None,
     watchText=[98, 137, 70], phoneText=[370, 137, 60, 24], tirText=[361, 166, 110, 24], tirPrefix="TIR ", tirAccent=False,
-    secondHand=None, beam=BEAM, front=FRONT[:2],
+    secondHand=None, beam=BEAM, front=FRONT[:2], secondsHub=[233, 233, HUB],
     # which font each line uses, and the most characters it can hold
     letters=dict(date=["soft", 10], age=["soft", 9], phone=["soft", 4], tir=["soft", 8], delta=["white", 6],
-                 iob=["cyan", 10], scale=["scale", 3], aodDelta=["aodWhite", 6], aodAge=["aodSoft", 9], bg=["bg", 5]),
-    zones=ma.chart_halves(104, 306, 258, 88),
+                 iob=["cyan", 10], scale=["scale", 4], aodDelta=["aodWhite", 6], aodAge=["aodSoft", 9], bg=["bg", 5], seconds=["seconds", 2]),
+    zones=ma.zones(colour=[104, 306, 113, 88], chart=[217, 306, 145, 88]),
     slots=ma.slots(timer=[142, 54, 176, 100], cycling=[54, 156, 148, 150], compass=[202, 158, 88, 148],
                    barometer=[290, 156, 136, 150]),
 )
@@ -119,10 +111,8 @@ def background(c, path):
     im, d = layer()
     im.paste((0, 0, 0, 255), (0, 0, W, W))
     d.ellipse(circle(232), fill=c(6, 22, 31)), d.ellipse(circle(200), fill=c(3, 14, 22))
-    # Range rings; the two on the chart's scale are broken for their labels.
-    for r in (48, 84, HIGH_RING, LOW_RING):
-        gap = math.degrees(20 / r) if r >= HIGH_RING else 0
-        d.arc(circle(r), 90 + gap, 450 - gap, fill=c(28, 58, 66), width=round(1.2 * S))
+    for r in (48, 84, 120, 158):  # range rings
+        d.arc(circle(r), 0, 360, fill=c(28, 58, 66), width=round(1.2 * S))
     # The bezel: ticks between two circles, more inside, a target at each quarter.
     tick, edge = c(66, 102, 112), c(78, 116, 126)
     d.ellipse(circle(232), outline=c(58, 90, 100), width=round(2.2 * S))
@@ -192,6 +182,13 @@ def front(c, path):
     shrink(im, FRONT).save(path)
 
 
+def hub(c, path):
+    """The disc over the start of the beam, which holds the seconds in figures."""
+    im, d = layer()
+    d.ellipse(circle(HUB - 1), fill=c(4, 24, 30) + (255,), outline=c(92, 188, 184) + (255,), width=round(1.8 * S))
+    shrink(im, (233 - HUB, 233 - HUB, 2 * HUB, 2 * HUB)).save(path)
+
+
 def letters(folder, size, colour, chars=LETTERS, weight="SemiBold", glow=0):
     """Pictures of letters, all one size with the letter at the left, for lettering.js."""
     f, pad = rajdhani(size, weight), glow * 2
@@ -233,6 +230,7 @@ def build():
         background(c, folder / "background.png")
         beam(c, folder / "beam.png")
         front(c, folder / "front.png")
+        hub(c, folder / "hub.png")
         _, pct_h = glyphs(folder / "pct", 28, SOFT, chars=digits + ["%"], names=digits + ["percent"])
     ma.edit_pictures(images / "edit", Image.open(images / "t0" / "background.png"), LAYOUT, GREEN, SOFT)
     for i, colour in enumerate((GREEN, ma.LOW, ma.HIGH, old)):
@@ -246,6 +244,7 @@ def build():
         "soft": letters(images / "letters" / "soft", 29, SOFT), "warn": letters(images / "letters" / "warn", 29, ma.LOW),
         "cyan": letters(images / "letters" / "cyan", 27, CYAN, "IOB0123456789.,-u "),
         "white": letters(images / "letters" / "white", 38, WHITE, figures),
+        "seconds": letters(images / "letters" / "seconds", 38, WHITE, "0123456789", "Bold"),
         "scale": letters(images / "letters" / "scale", 24, (112, 146, 150), "0123456789."),
         "aodSoft": letters(images / "letters" / "aodSoft", 26, (138, 138, 138)),
         "aodWhite": letters(images / "letters" / "aodWhite", 38, (138, 138, 138), figures),

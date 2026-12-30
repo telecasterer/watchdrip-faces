@@ -5,8 +5,8 @@
     "appName": "PR Dial",
     "appType": "watchface",
     "version": {
-      "code": 3,
-      "name": "2.1.0"
+      "code": 4,
+      "name": "2.2.0"
     },
     "vender": "paulr",
     "description": "PR Dial",

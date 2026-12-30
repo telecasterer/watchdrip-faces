@@ -1,11 +1,11 @@
 #!/bin/sh
 # Assemble a face with the shared code and run zeus on it.
-# Usage: tools/build-variant.sh chrono|glass|aura|curves|dial|winter|radar [build|preview|assemble]
+# Usage: tools/build-variant.sh chrono|glass|aura|curves|dial|winter|radar|skeleton [build|preview|assemble]
 # preview also saves its QR code as qr/<face>.png; assemble only gathers the
 # files in build/<face>, for tools/draw-faces.sh.
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
-name=${1:?face name: chrono, glass, aura, curves, dial, winter or radar}
+name=${1:?face name: chrono, glass, aura, curves, dial, winter, radar or skeleton}
 command=${2:-build}
 [ -d "$repo/variants/$name" ] || { echo "no such variant: $name" >&2; exit 1; }
 out="$repo/build/$name"
