@@ -10,7 +10,7 @@ mmol/L works too. Radar is shown with its seconds sweep switched on.*
 
 ![The faces cycling through their colour themes, Winter through its five skies, and then all through the chart styles](docs/faces-themes.gif)
 
-*The same faces stepping through the six colour themes, then the three chart styles. Tapping the left half of the chart changes the theme, and the right half the chart style. Winter has no colour to tap: its sky follows the time of day, so the picture steps through night, dawn, day, golden hour and evening. Its whole chart changes the chart style.*
+*The same faces stepping through the six colour themes, then the three chart styles. Tapping the left half of the chart changes the theme, and the right half the chart style. Radar's beam moves on with the seconds. Winter has no colour to tap: its sky follows the time of day, so the picture steps through night, dawn, day, golden hour and evening. Its whole chart changes the chart style.*
 
 The first five show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
 chart, time in range, watch and phone battery, steps and heart rate. Radar leaves out weather, steps and heart rate. Winter

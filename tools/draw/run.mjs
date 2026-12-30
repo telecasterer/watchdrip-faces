@@ -1,6 +1,7 @@
 // Runs a face with stand-in Zepp OS widgets and prints what it put on screen.
 // Usage: node run.mjs <assembled face folder> <face name> [theme number]
 // With AOD=1 in the environment it runs the always-on display instead; GRAPH=0, 1 or 2 sets the chart style.
+// SECOND=0 to 59 turns Radar's beam to that second; SECOND=off hides it.
 import {register} from 'node:module';
 import fs from 'node:fs';
 register('./hooks.mjs', import.meta.url);
@@ -15,10 +16,10 @@ globalThis.hmUI = {createWidget: make, deleteWidget(w) { const i = widgets.index
 globalThis.hmSetting = {getScreenType: () => screen, screen_type: {WATCHFACE: 1, AOD: 2}, getDeviceInfo: () => ({width: 466, height: 466}), getSystemInfo: () => ({osVersion: 5})};
 // The Winter face has a sky for each part of the day; its theme number stands for an hour here.
 const hour = name === 'winter' ? [2, 6, 12, 17, 20][+theme] : 12;
-globalThis.hmSensor = {id: {TIME: 1}, createSensor: () => ({day: 20, month: 12, week: 7, hour, second: 8, utc: 1000})};
+globalThis.hmSensor = {id: {TIME: 1}, createSensor: () => ({day: 20, month: 12, week: 7, hour, second: +(process.env.SECOND || 8), utc: 1000})};
 globalThis.hmApp = {startApp() {}};
 // Radar starts with dots on its chart, and is drawn with its seconds sweep switched on.
-const saved = {theme: +theme, graph: +(process.env.GRAPH ?? (name === 'radar' ? 2 : 0)), iob: false, ...(name === 'radar' ? {sweepUntil: 121000} : {})};
+const saved = {theme: +theme, graph: +(process.env.GRAPH ?? (name === 'radar' ? 2 : 0)), iob: false, ...(name === 'radar' && process.env.SECOND !== 'off' ? {sweepUntil: 121000} : {})};
 const files = {'face_style.json': Buffer.from(Uint16Array.from(JSON.stringify(saved), (c) => c.charCodeAt(0)).buffer)}, fds = [];
 globalThis.hmFS = {O_CREAT: 1, O_RDWR: 2, O_TRUNC: 4, O_RDONLY: 0, SEEK_SET: 0, open: (p) => fds.push(p) - 1, close() {}, seek() {},
   write: (fd, b) => { files[fds[fd]] = Buffer.from(b); }, read: (fd, b) => new Uint8Array(b).set(files[fds[fd]]),

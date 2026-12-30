@@ -17,11 +17,12 @@ GAP = 10
 
 
 @functools.lru_cache(maxsize=None)  # the pictures share many of their frames
-def draw(name, theme=0, trend=None, aod=False, graph=None):
+def draw(name, theme=0, trend=None, aod=False, graph=None, second=None):
     A = REPO / "build" / name / "assets" / "gtr-4"
     shown = subprocess.run(["node", str(REPO / "tools" / "draw" / "run.mjs"), str(A.parents[1]), name, str(theme)],
                            capture_output=True, text=True, check=True, timeout=60,
-                           env={**os.environ, **({"TREND": trend} if trend else {}), **({"AOD": "1"} if aod else {}), **({"GRAPH": str(graph)} if graph is not None else {})}).stdout
+                           env={**os.environ, **({"TREND": trend} if trend else {}), **({"AOD": "1"} if aod else {}), **({"GRAPH": str(graph)} if graph is not None else {}),
+                                **({"SECOND": str(second)} if second is not None else {})}).stdout
     widgets = json.loads(shown)
 
     def img(p):
@@ -150,34 +151,56 @@ def sheet_of(faces):
     return sheet.convert("RGB")
 
 
+def save_gif(path, fr, ms):
+    """ms is how long each frame lasts: one number, or one for each."""
+    # flatten on black and share nothing between frames; pixels outside the round face
+    # (alpha under half) become the one transparent colour, so the corners show the page
+    out = []
+    for im in fr:
+        bg = Image.new("RGB", im.size, (0, 0, 0)); bg.paste(im, mask=im.getchannel("A"))
+        # small bright patches, such as the red heart, count for more when the colours are chosen
+        vivid = bg.convert("HSV").split(); keep = ImageChops.multiply(vivid[1], vivid[2]).point(lambda v: 255 if v > 110 else 0)
+        patches = Image.new("RGB", (bg.width, bg.height * 4)); patches.paste(bg, (0, 0))
+        for i in range(1, 4): patches.paste(bg, (0, i * bg.height), keep)
+        q = bg.quantize(palette=patches.quantize(255, dither=Image.Dither.NONE), dither=Image.Dither.NONE)
+        outside = im.getchannel("A").point(lambda a: 255 if a < 128 else 0)
+        pal = q.getpalette()[:765]; q.putpalette(pal + [0] * (768 - len(pal)))
+        q.paste(255, mask=outside)
+        out.append(q)
+    out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0,
+                transparency=255, disposal=2, optimize=False)
+
+
+def make_radar_gif(size=480):
+    """Radar in real time, a second a frame: a tap on the outer ring starts the beam, which moves on
+    through the taps for the colours and charts, until another tap on the ring stops it."""
+    ring, (x, y) = (45, 330), TAP["radar"]
+    off = draw("radar", second="off")
+    steps = [({}, None)] * 2 + [(dict(theme=t % 6), (x, y)) for t in range(1, 7)]
+    steps += [(dict(graph=g), (466 - x, y)) for g in (0, 1, 2)] + [({}, None), ({}, ring)]
+    shots = [off, with_hand(off, ring)]
+    for second, (look, tap) in enumerate(steps, 5):
+        face = draw("radar", second=second, **look)
+        shots.append(with_hand(face, tap) if tap else face)
+    save_gif(REPO / "docs" / "img" / "radar-themes.gif", [f.resize((size, size), Image.LANCZOS) for f in shots], 1000)
+
+
 def make_gifs(themes=6, size=480, ms=1500):
     """One GIF per face cycling through the colour themes, then the chart styles, plus one of all of them together."""
     def frames(f):
         return [f(t).resize((size, size), Image.LANCZOS) for t in range(themes)]
-    def save(path, fr):
-        # flatten on black and share nothing between frames; pixels outside the round face
-        # (alpha under half) become the one transparent colour, so the corners show the page
-        out = []
-        for im in fr:
-            bg = Image.new("RGB", im.size, (0, 0, 0)); bg.paste(im, mask=im.getchannel("A"))
-            # small bright patches, such as the red heart, count for more when the colours are chosen
-            vivid = bg.convert("HSV").split(); keep = ImageChops.multiply(vivid[1], vivid[2]).point(lambda v: 255 if v > 110 else 0)
-            patches = Image.new("RGB", (bg.width, bg.height * 4)); patches.paste(bg, (0, 0))
-            for i in range(1, 4): patches.paste(bg, (0, i * bg.height), keep)
-            q = bg.quantize(palette=patches.quantize(255, dither=Image.Dither.NONE), dither=Image.Dither.NONE)
-            outside = im.getchannel("A").point(lambda a: 255 if a < 128 else 0)
-            pal = q.getpalette()[:765]; q.putpalette(pal + [0] * (768 - len(pal)))
-            q.paste(255, mask=outside)
-            out.append(q)
-        out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0,
-                    transparency=255, disposal=2, optimize=False)
+    save = functools.partial(save_gif, ms=ms)
+    def beam(n, frame):  # Radar's beam moves on a second with each frame
+        return 5 + frame if n == "radar" else None
     def colours(n, t):  # a tap on the left half; Winter's sky follows the time instead
-        return with_hand(draw(n, t % THEMES.get(n, themes)), TAP[n]) if n in TAP else draw(n, t % THEMES.get(n, themes))
+        return with_hand(draw(n, t % THEMES.get(n, themes), second=beam(n, t)), TAP[n]) if n in TAP else draw(n, t % THEMES.get(n, themes))
     def charts(n, step):  # a tap on the right half: the style the face starts with, then the next two
         x, y = TAP.get(n, CHART_MIDDLE)
         tap = (466 - x, y) if n in TAP else (x, y)
-        return with_hand(draw(n, 0 if n in TAP else 2, graph=(START.get(n, 0) + step) % 3), tap)
+        return with_hand(draw(n, 0 if n in TAP else 2, graph=(START.get(n, 0) + step) % 3, second=beam(n, themes + step)), tap)
     for n in NAMES:
+        if n == "radar":
+            continue  # it has its own, with the beam moving
         shots = [colours(n, t) for t in range(THEMES.get(n, themes))]
         if n == "winter":  # then the skier's poses, in the daytime sky
             shots += [draw(n, 2, trend) for trend in ("Flat", "FortyFiveUp", "DoubleUp", "FortyFiveDown", "DoubleDown", "None")]
@@ -188,7 +211,7 @@ def make_gifs(themes=6, size=480, ms=1500):
     sheets = [s.resize((1200, int(1200 * s.height / s.width)), Image.LANCZOS) for s in sheets]
     sheets = [s.convert("RGBA") for s in sheets]
     for s in sheets: s.putalpha(255)
-    save(REPO / "docs" / "faces-themes.gif", sheets)
+    save_gif(REPO / "docs" / "faces-themes.gif", sheets, 1000)
 
 
 if __name__ == "__main__":
@@ -206,4 +229,5 @@ if __name__ == "__main__":
         edit.save(REPO / "docs" / "img" / f"{name}-edit.png")
     sheet_of(edits).save(REPO / "docs" / "edit-zones.png")
     make_gifs()
+    make_radar_gif()
     print("drew", ", ".join(NAMES), "docs/faces.png and the theme GIFs")
