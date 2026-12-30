@@ -1,5 +1,6 @@
 // Runs a face with stand-in Zepp OS widgets and prints what it put on screen.
 // Usage: node run.mjs <assembled face folder> <face name> [theme number]
+// With AOD=1 in the environment it runs the always-on display instead; GRAPH=0, 1 or 2 sets the chart style.
 import {register} from 'node:module';
 import fs from 'node:fs';
 register('./hooks.mjs', import.meta.url);
@@ -8,14 +9,17 @@ const deep = (n) => new Proxy({}, {get: (t, k) => k in t ? t[k] : `${n}.${String
 let widgets = [], screen, face;
 const make = (type, props) => { const w = {type, props: {...props}, visible: true, events: {},
   setProperty(k, v) { if (k === 'prop.VISIBLE') this.visible = v; else if (k === 'prop.MORE') Object.assign(this.props, v); else this.props[k.slice(5).toLowerCase()] = v; },
-  addEventListener(e, fn) { this.events[e] = fn; } }; widgets.push(w); return w; };
-globalThis.hmUI = {createWidget: make, deleteWidget(w) { const i = widgets.indexOf(w); if (i < 0) throw new Error('deleted twice'); widgets.splice(i, 1); }, widget: deep('widget'), prop: deep('prop'), data_type: deep('data'), event: deep('event'), align: deep('align'), show_level: {ONLY_NORMAL: 1, ONAL_AOD: 2}};
+  addEventListener(e, fn) { this.events[e] = fn; },
+  getProperty() { return this.props.default_type; } }; widgets.push(w); return w; };
+globalThis.hmUI = {createWidget: make, deleteWidget(w) { const i = widgets.indexOf(w); if (i < 0) throw new Error('deleted twice'); widgets.splice(i, 1); }, widget: deep('widget'), prop: deep('prop'), data_type: deep('data'), event: deep('event'), align: deep('align'), show_level: {ONLY_NORMAL: 1, ONAL_AOD: 2, ONLY_EDIT: 4}};
 globalThis.hmSetting = {getScreenType: () => screen, screen_type: {WATCHFACE: 1, AOD: 2}, getDeviceInfo: () => ({width: 466, height: 466}), getSystemInfo: () => ({osVersion: 5})};
 // The Winter face has a sky for each part of the day; its theme number stands for an hour here.
 const hour = name === 'winter' ? [2, 6, 12, 17, 20][+theme] : 12;
-globalThis.hmSensor = {id: {TIME: 1}, createSensor: () => ({day: 20, month: 12, week: 7, hour})};
+globalThis.hmSensor = {id: {TIME: 1}, createSensor: () => ({day: 20, month: 12, week: 7, hour, second: 8, utc: 1000})};
 globalThis.hmApp = {startApp() {}};
-const files = {'face_style.json': Buffer.from(Uint16Array.from(JSON.stringify({theme: +theme, graph: 0, iob: false}), (c) => c.charCodeAt(0)).buffer)}, fds = [];
+// Radar starts with dots on its chart, and is drawn with its seconds sweep switched on.
+const saved = {theme: +theme, graph: +(process.env.GRAPH ?? (name === 'radar' ? 2 : 0)), iob: false, ...(name === 'radar' ? {sweepUntil: 121000} : {})};
+const files = {'face_style.json': Buffer.from(Uint16Array.from(JSON.stringify(saved), (c) => c.charCodeAt(0)).buffer)}, fds = [];
 globalThis.hmFS = {O_CREAT: 1, O_RDWR: 2, O_TRUNC: 4, O_RDONLY: 0, SEEK_SET: 0, open: (p) => fds.push(p) - 1, close() {}, seek() {},
   write: (fd, b) => { files[fds[fd]] = Buffer.from(b); }, read: (fd, b) => new Uint8Array(b).set(files[fds[fd]]),
   stat: (p) => files[p] ? [{size: files[p].length}, 0] : [null, 1], stat_asset: () => [null, 1], remove() {}};
@@ -26,7 +30,7 @@ const reading = {isHasData: () => true, isLow: false, isHigh: false, getBGVal: (
 const data = {getPump: () => ({}), getTreatment: () => ({}), getBg: () => reading,
   getStatus: () => ({bat: 73}), getTimeAgo: () => '1 min', isBgStale: () => false};
 await import(`${root}/watchface/${name}/index.js`);
-screen = 1;
+screen = process.env.AOD ? 2 : 1;
 face.build();
 const wd = getGlobal().watchdrip;
 const later = [];
@@ -34,11 +38,11 @@ getGlobal().setTimeout = (f) => later.push(f);
 getGlobal().clearTimeout = () => {};
 wd.value(data);
 wd.times(data);
-wd.drawGraph();
+if (screen === 1) wd.drawGraph();
 // the reading follows the last point of the chart
 if (process.env.TREND) reading.delta = {Flat: '0', FortyFiveUp: '+4', SingleUp: '+7', DoubleUp: '+11', FortyFiveDown: '-4', SingleDown: '-7', DoubleDown: '-12', None: '--'}[process.env.TREND || 'FortyFiveDown'];
 reading.isLow = globalThis.__bg < 70; reading.isHigh = globalThis.__bg > 180;
 wd.value(data);
 later.splice(0).forEach((f) => f());
-const shown = widgets.filter((w) => w.visible).map((w) => ({...w.props, data: w.props.type, type: w.type.slice(7)}));
+const shown = widgets.filter((w) => w.visible && w.props.show_level !== 4).map((w) => ({...w.props, data: w.props.type, type: w.type.slice(7)}));
 process.stdout.write(JSON.stringify(shown), () => process.exit(0));

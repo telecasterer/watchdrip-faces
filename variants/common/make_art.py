@@ -62,9 +62,54 @@ def zones(**rects):
         "bike": {"type": "OUTDOOR_CYCLING"}, "sunrise": {"type": "SUN_CURRENT"},
         "music": {"screen": "LocalMusicScreen"}, "chart": {"run": "nextChartStyle"},
         "colour": {"run": "nextTheme"}, "steps": {"type": "STEP"}, "heart": {"type": "HEART"},
-        "battery": {"type": "BATTERY"},
+        "battery": {"type": "BATTERY"}, "seconds": {"run": "toggleSeconds"},
+        "compass": {"screen": "CompassScreen"}, "barometer": {"type": "ALTIMETER"},
     }
     return [{"rect": rect, "action": actions[name]} for name, rect in rects.items()]
+
+
+def chart_halves(x, y, w, h):
+    """The two taps on a chart: its left half changes the colour, its right half the chart style."""
+    half = w // 2
+    return zones(colour=[x, y, half, h], chart=[x + half, y, w - half, h])
+
+
+# What the wearer can have a slot do, in the order the edit screen shows it: name, title, and the action in zones().
+# The ids are 100001 onwards: Zepp keeps those for a face's own choices. Add new ones at the end.
+CHOICES = [
+    dict(name=name, id=100001 + i, title=title, action=zones(**{action: []})[0]["action"] if action else None)
+    for i, (name, title, action) in enumerate((
+        ("compass", "Compass", "compass"), ("barometer", "Barometer", "barometer"), ("cycling", "Cycling", "bike"),
+        ("timer", "Timer", "countdown"), ("alarm", "Alarm", "alarm"), ("calendar", "Calendar", "calendar"),
+        ("weather", "Weather", "weather"), ("music", "Music", "music"), ("sunrise", "Sunrise", "sunrise"),
+        ("steps", "Steps", "steps"), ("heart", "Heart", "heart"), ("battery", "Battery", "battery"),
+        ("nothing", "Nothing", None)))]
+# The watch has no button on its edit screen, so the face says how to leave it.
+EDIT_HINT = ("Press a button on", "the right to save")
+
+
+def slots(**rects):
+    """Tap areas whose action the wearer can change, and what each starts as.
+
+    They are numbered in order. The watch files the choices under those numbers, so add new ones at the end."""
+    return [dict(id=101 + i, rect=rect, start=start, shift=inward(rect)) for i, (start, rect) in enumerate(rects.items())]
+
+
+def inward(rect):
+    """How far sideways a slot's picture and name must move for the name to clear the round edge."""
+    x, y, w, h = rect
+    middle, step = x + w / 2, 1 if x + w / 2 < 233 else -1
+    for shift in range(0, max(1, (w - 88) // 2 + 1)):
+        if math.hypot(233 - (middle + step * shift - step * 42), y + h - 8 - 233) <= 228:
+            break
+    return step * shift
+
+
+# The outer edge switches the seconds dot. These go all the way round and are listed first,
+# so that they lie beneath the face's other tap areas, which win wherever the two meet.
+EDGE = [zone for rect in ([130, 0, 206, 50], [336, 0, 130, 110], [406, 110, 60, 246], [336, 356, 130, 110],
+                          [130, 416, 206, 50], [0, 356, 130, 110], [0, 110, 60, 246], [0, 0, 130, 110])
+        for zone in zones(seconds=rect)]
 
 
 # Positions are screen pixels. Text entries are [centre x, centre y, width, size];
@@ -72,88 +117,83 @@ def zones(**rects):
 LAYOUTS = {
     "chrono": dict(
         title="PR Chrono", appId=1142888,
-        fonts=dict(time=(88, "Regular"), bg=92, small=24, pct=24), timeFaded=False,
-        time=dict(centre=74, themed=True), date=[178, 129, 170, 26], dateAccent=False, longDate=False,
-        weather=[263, 112], weatherSize=34, temperature=[329, 129, 72],
-        bg=dict(x=228, centre=190), arrow=[350, 190], arrowSize=40,
-        delta=[105, 177, 90, 34], age=[105, 210, 96, 24], ageAccent=False,
-        chart=dict(x=92, y=238, w=282, h=79, clip=212), iob=dict(x=138, y=278, chartX=182, chartW=192),
+        fonts=dict(time=(88, "Regular"), bg=88, small=26, pct=26), timeFaded=False,
+        time=dict(centre=74, themed=True), date=[174, 129, 180, 29], dateAccent=False, longDate=False,
+        weather=[265, 112], weatherSize=34, temperature=[332, 129, 72],
+        bg=dict(x=239, centre=192), arrow=[358, 192], arrowSize=40,
+        delta=[102, 175, 90, 32], age=[104, 210, 110, 28], ageAccent=False,
+        chart=dict(x=94, y=238, w=272, h=79, clip=212), iob=dict(x=138, y=278, chartX=182, chartW=184),
         watchArc=[233, 233, 214, 238, 302, 7], phoneArc=[233, 233, 214, 122, 58, 7],
-        tirArc=[233, 386, 45, 0, 360, 5], stepRing=[127, 365, 41, 0, 360, 5], heartRing=[339, 365, 41, 0, 360, 5],
-        steps=[127, 378, 80], heart=[339, 378, 60], watchText=[56, 252, 72], phoneText=[410, 252, 72, 24],
-        tirText=[233, 381, 90, 30], tirPrefix="", tirAccent=False, secondHand=234,
-        zones=zones(alarm=[113, 44, 108, 66], countdown=[243, 44, 110, 66], calendar=[124, 114, 128, 32],
-                    weather=[256, 112, 96, 36], bike=[152, 156, 154, 70], sunrise=[76, 160, 74, 64],
-                    music=[312, 159, 62, 62], chart=[84, 232, 298, 92], steps=[90, 330, 76, 74],
-                    colour=[188, 342, 90, 90], heart=[300, 330, 76, 74], battery=[28, 196, 56, 80]),
+        tirArc=[233, 386, 45, 0, 360, 5], stepRing=[126, 367, 44, 0, 360, 5], heartRing=[340, 367, 44, 0, 360, 5],
+        steps=[126, 380, 84], heart=[340, 380, 60], watchText=[57, 272, 76], phoneText=[411, 272, 76, 25],
+        tirText=[233, 379, 90, 30], tirPrefix="", tirAccent=False, secondHand=234,
+        zones=chart_halves(84, 232, 298, 92),
+        slots=slots(timer=[113, 40, 240, 100], cycling=[84, 140, 298, 92], steps=[84, 324, 100, 90],
+                    heart=[282, 324, 100, 90]),
     ),
     "glass": dict(
         title="PR Glass", appId=1142887,
-        fonts=dict(time=(80, "Bold"), bg=88, small=28, pct=26), timeFaded=True,
-        time=dict(centre=90, themed=True), date=[188, 137, 170, 24], dateAccent=False, longDate=False,
-        weather=[281, 119], weatherSize=34, temperature=[346, 137, 64],
-        bg=dict(x=233, centre=197), arrow=[364, 197], arrowSize=40,
-        delta=[100, 180, 92, 34], age=[100, 215, 96, 24], ageAccent=True,
+        fonts=dict(time=(80, "Bold"), bg=88, small=29, pct=28), timeFaded=True,
+        time=dict(centre=90, themed=True), date=[178, 137, 180, 28], dateAccent=False, longDate=False,
+        weather=[268, 119], weatherSize=34, temperature=[336, 137, 70],
+        bg=dict(x=243, centre=197), arrow=[372, 197], arrowSize=44,
+        delta=[104, 178, 92, 34], age=[104, 214, 110, 28], ageAccent=True,
         chart=dict(x=50, y=254, w=366, h=84, clip=232), iob=dict(x=96, y=296, chartX=144, chartW=272),
         watchArc=[233, 233, 225, 286, 324, 7], phoneArc=[233, 233, 225, 74, 36, 7],
         tirArc=[233, 394, 38, 0, 360, 6], stepRing=None, heartRing=None,
-        steps=[133, 375, 90], heart=[378, 375, 56], watchText=[188, 42, 76], phoneText=[310, 42, 72, 26],
-        tirText=[233, 388, 72, 27], tirPrefix="", tirAccent=False, secondHand=226,
-        zones=zones(alarm=[120, 60, 108, 62], countdown=[238, 60, 108, 62], calendar=[96, 124, 184, 28],
-                    weather=[282, 123, 86, 30], sunrise=[56, 158, 88, 78], bike=[150, 158, 160, 78],
-                    music=[332, 165, 62, 64], chart=[50, 247, 366, 98], steps=[60, 352, 108, 46],
-                    heart=[298, 352, 108, 46], colour=[190, 350, 86, 88], battery=[130, 22, 92, 36]),
+        steps=[133, 375, 90], heart=[378, 375, 56], watchText=[184, 40, 76], phoneText=[314, 40, 76, 28],
+        tirText=[233, 385, 72, 27], tirPrefix="", tirAccent=False, secondHand=226,
+        zones=chart_halves(50, 246, 366, 100),
+        slots=slots(alarm=[110, 56, 123, 98], weather=[233, 56, 123, 98], timer=[50, 154, 366, 92],
+                    steps=[60, 346, 124, 88], heart=[282, 346, 124, 88]),
     ),
     "aura": dict(
         title="PR Aura", appId=1142865,
-        fonts=dict(time=(80, "Regular"), bg=112, small=28, pct=25), timeFaded=False,
-        time=dict(centre=88, themed=True), date=[180, 143, 170, 26], dateAccent=False, longDate=False,
-        weather=[258, 125], weatherSize=34, temperature=[328, 143, 72],
-        bg=dict(x=224, centre=204), arrow=[385, 196], arrowSize=64,
-        delta=[78, 183, 92, 37], age=[78, 221, 96, 26], ageAccent=False,
+        fonts=dict(time=(80, "Regular"), bg=112, small=30, pct=28), timeFaded=False,
+        time=dict(centre=88, themed=True), date=[172, 143, 184, 29], dateAccent=False, longDate=False,
+        weather=[264, 125], weatherSize=34, temperature=[334, 143, 72],
+        bg=dict(x=238, centre=206), arrow=[388, 200], arrowSize=64,
+        delta=[80, 184, 92, 34], age=[80, 222, 112, 29], ageAccent=False,
         chart=dict(x=42, y=251, w=378, h=94, clip=212), iob=dict(x=88, y=297, chartX=134, chartW=286),
         watchArc=None, phoneArc=None,
         tirArc=[233, 233, 225, 0, 360, 9], stepRing=None, heartRing=None,
-        steps=[167, 370, 96], heart=[338, 370, 64], watchText=[190, 405, 84], phoneText=[307, 405, 84, 25],
-        tirText=[233, 35, 180, 25], tirPrefix="TIR ", tirAccent=True, secondHand=225,
-        zones=zones(colour=[170, 14, 126, 46], alarm=[130, 62, 96, 64], countdown=[240, 62, 96, 64],
-                    calendar=[100, 130, 134, 30], weather=[252, 128, 96, 32], sunrise=[38, 162, 72, 78],
-                    bike=[116, 162, 218, 80], music=[350, 160, 72, 74], chart=[60, 244, 346, 106],
-                    steps=[84, 354, 130, 32], heart=[280, 354, 108, 32], battery=[136, 389, 196, 36]),
+        steps=[165, 370, 100], heart=[338, 370, 64], watchText=[184, 406, 84], phoneText=[317, 406, 84, 28],
+        tirText=[233, 36, 180, 28], tirPrefix="TIR ", tirAccent=True, secondHand=225,
+        zones=chart_halves(52, 250, 362, 94),
+        slots=slots(alarm=[113, 58, 120, 98], timer=[233, 58, 120, 98], steps=[96, 344, 137, 90],
+                    heart=[233, 344, 137, 90]),
     ),
     "curves": dict(
         title="PR Curves", appId=1142897,
-        fonts=dict(time=(80, "Light"), bg=88, small=28, pct=23), timeFaded=False,
-        time=dict(centre=66, themed=False), date=[188, 118, 170, 24], dateAccent=False, longDate=False,
-        weather=[265, 99], weatherSize=32, temperature=[330, 118, 64],
-        bg=dict(x=236, centre=205), arrow=[374, 208], arrowSize=48,
-        delta=[96, 190, 90, 36], age=[96, 221, 96, 23], ageAccent=False,
+        fonts=dict(time=(80, "Light"), bg=88, small=29, pct=26), timeFaded=False,
+        time=dict(centre=64, themed=False), date=[178, 118, 180, 28], dateAccent=False, longDate=False,
+        weather=[268, 100], weatherSize=32, temperature=[334, 118, 70],
+        bg=dict(x=242, centre=202), arrow=[374, 208], arrowSize=48,
+        delta=[100, 184, 90, 36], age=[99, 220, 110, 28], ageAccent=False,
         chart=dict(x=62, y=246, w=342, h=64, clip=230), iob=dict(x=100, y=281, chartX=146, chartW=258),
         watchArc=None, phoneArc=None,
         tirArc=[233, 392, 44, 0, 360, 4], stepRing=None, heartRing=None,
-        steps=[134, 368, 90], heart=[378, 368, 56], watchText=[154, 409, 72], phoneText=[349, 409, 72, 23],
-        tirText=[233, 386, 80, 28], tirPrefix="", tirAccent=False, secondHand=229,
-        zones=zones(alarm=[120, 32, 108, 64], countdown=[238, 32, 108, 64], calendar=[110, 104, 140, 30],
-                    weather=[260, 100, 90, 34], sunrise=[52, 170, 90, 74], bike=[146, 168, 182, 76],
-                    music=[340, 172, 68, 72], chart=[58, 244, 350, 80], steps=[66, 346, 108, 42],
-                    heart=[298, 346, 108, 42], colour=[186, 346, 94, 92], battery=[92, 390, 92, 38]),
+        steps=[134, 368, 90], heart=[378, 368, 56], watchText=[149, 409, 72], phoneText=[340, 409, 72, 25],
+        tirText=[233, 384, 80, 28], tirPrefix="", tirAccent=False, secondHand=229,
+        zones=chart_halves(58, 244, 350, 88),
+        slots=slots(calendar=[113, 36, 120, 104], weather=[233, 36, 120, 104], alarm=[58, 144, 350, 100],
+                    steps=[68, 334, 114, 88], heart=[284, 334, 114, 88]),
     ),
     "dial": dict(
         title="PR Dial", appId=1142898,
-        fonts=dict(time=(66, "Light"), bg=86, small=24, pct=23), timeFaded=False,
-        time=dict(centre=414, themed=False), date=[186, 52, 160, 24], dateAccent=False, longDate=False,
-        weather=[262, 35], weatherSize=32, temperature=[326, 52, 60],
+        fonts=dict(time=(66, "Light"), bg=86, small=24, pct=24), timeFaded=False,
+        time=dict(centre=414, themed=False), date=[176, 52, 170, 28], dateAccent=False, longDate=False,
+        weather=[264, 35], weatherSize=32, temperature=[326, 52, 60],
         bg=dict(x=233, centre=121), arrow=[233, 286], arrowSize=46,
-        delta=[160, 286, 90, 38], age=[310, 286, 96, 24], ageAccent=False,
+        delta=[156, 286, 90, 38], age=[319, 286, 110, 28], ageAccent=False,
         chart=dict(x=110, y=170, w=246, h=74, clip=200), iob=dict(x=136, y=208, chartX=180, chartW=176),
         watchArc=[233, 222, 176, 286, 318, 5], phoneArc=[233, 222, 176, 74, 42, 5],
         tirArc=[233, 222, 150, 232, 128, 4], stepRing=None, heartRing=None,
-        steps=[61, 304, 80], heart=[414, 304, 56], watchText=[48, 196, 66], phoneText=[418, 196, 66, 23],
-        tirText=[233, 338, 170, 25], tirPrefix="TIR ", tirAccent=True, secondHand=229,
-        zones=zones(alarm=[137, 386, 96, 58], countdown=[233, 386, 96, 58], calendar=[108, 30, 148, 46],
-                    weather=[258, 30, 100, 46], bike=[148, 82, 170, 76], sunrise=[120, 260, 76, 54],
-                    music=[204, 258, 58, 58], chart=[104, 166, 258, 84], steps=[28, 254, 72, 68],
-                    heart=[380, 254, 68, 68], colour=[168, 322, 130, 44], battery=[20, 144, 62, 70]),
+        steps=[61, 304, 80], heart=[414, 304, 56], watchText=[48, 196, 66], phoneText=[418, 196, 66, 24],
+        tirText=[233, 336, 170, 29], tirPrefix="TIR ", tirAccent=True, secondHand=229,
+        zones=chart_halves(104, 166, 258, 88),
+        slots=slots(heart=[352, 254, 98, 88], steps=[16, 254, 98, 88], alarm=[121, 350, 112, 98],
+                    timer=[233, 350, 112, 98]),
     ),
 }
 
@@ -306,9 +346,9 @@ def curves_background(c, t):
     sunken(c.im, soften(middle, 12), *well_colours(t))
     sunken(c.im, circle(233, 392, 50), *well_colours(t))
     c.arc(233, 392, 44, 0, 360, 4, DIM)
-    c.text(233, 413, "TIR", 16, t["accent"])
+    c.text(233, 413, "TIR", 22, t["accent"])
     for x, y, kind, size, colour in ((84, 366, "steps", 20, t["accent"]), (344, 366, "heart", 20, HR),
-                                     (117, 408, "watch", 20, t["accent"]), (311, 408, "phone", 20, PHONE)):
+                                     (105, 407, "watch", 21, t["accent"]), (292, 407, "phone", 21, PHONE)):
         c.icon(kind, x, y, size, colour)
 
 
@@ -342,35 +382,35 @@ def background(name, t, path):
             c.arc(233, 233, 228 if long else 229.5, a - 0.35, a + 0.35, 9 if long else 5, GREY if long else DIM)
         c.arc(233, 233, 214, 238, 302, 7, DIM)
         c.arc(233, 233, 214, 58, 122, 7, DIM)
-        for cx, cy, r in ((127, 365, 41), (233, 386, 45), (339, 365, 41)):
+        for cx, cy, r in ((126, 367, 44), (233, 386, 45), (340, 367, 44)):
             c.dot(cx, cy, r + 3, (6, 16, 18))
             c.arc(cx, cy, r, 0, 360, 5, DIM)
-        c.icon("watch", 54, 221, 26, t["accent"])
-        c.icon("phone", 412, 221, 26, PHONE)
-        c.icon("steps", 127, 353, 18, t["mid"])
-        c.icon("heart", 339, 353, 18, HR)
-        c.text(233, 408, "TIR", 19, t["accent"])
-        c.arc(350, 190, 30, 0, 360, 2.5, t["deep"])
+        c.icon("watch", 54, 242, 26, t["accent"])
+        c.icon("phone", 412, 242, 26, PHONE)
+        c.icon("steps", 126, 351, 20, t["mid"])
+        c.icon("heart", 340, 351, 20, HR)
+        c.text(233, 410, "TIR", 22, t["accent"])
+        c.arc(358, 192, 30, 0, 360, 2.5, t["deep"])
     elif name == "glass":
         c.radial(t["inner"], blend(t["inner"], (0, 0, 0), 0.82))
         c.arc(233, 233, 225, 286, 324, 7, DIM)
         c.arc(233, 233, 225, 36, 74, 7, DIM)
-        c.icon("watch", 137, 41, 23, t["accent"])
-        c.icon("phone", 269, 41, 23, PHONE)
+        c.icon("watch", 134, 39, 24, t["accent"])
+        c.icon("phone", 263, 39, 24, PHONE)
         c.card(42, 156, 424, 238, 30, t["top"], t["bottom"], t["edge"])
-        c.dot(364, 197, 29, blend(t["bottom"], (0, 0, 0), 0.3))
+        c.dot(372, 197, 30, blend(t["bottom"], (0, 0, 0), 0.3))
         c.card(34, 245, 432, 347, 26, chart_backdrop(t), chart_backdrop(t), blend(t["edge"], (0, 0, 0), 0.4))
         for x0, x1, kind in ((56, 182, "steps"), (300, 404, "heart")):
             c.card(x0, 353, x1, 397, 22, t["top"], t["bottom"], t["edge"])
             c.icon(kind, x0 + 24, 375, 20, HR if kind == "heart" else t["accent"])
         c.dot(233, 394, 44, blend(t["bottom"], (0, 0, 0), 0.5))
         c.arc(233, 394, 38, 0, 360, 6, DIM)
-        c.text(233, 413, "TIR", 17, t["accent"])
+        c.text(233, 412, "TIR", 22, t["accent"])
     else:
         c.radial(t["inner"], (0, 0, 0))
         c.arc(233, 233, 225, 0, 360, 9, DIM)
         for x, y, kind, size, colour in ((108, 370, "steps", 20, t["accent"]), (295, 370, "heart", 20, HR),
-                                         (136, 405, "watch", 20, t["accent"]), (259, 405, "phone", 20, PHONE)):
+                                         (134, 406, "watch", 23, t["accent"]), (264, 406, "phone", 23, PHONE)):
             c.icon(kind, x, y, size, colour)
     c.save(path)
 
@@ -443,6 +483,90 @@ def weather_icons(folder, size):
         icon.save(folder / f"{i}.png")
 
 
+def choice_icon(name, colour):
+    """A 44 px line picture of a choice, for the edit screen."""
+    c = Canvas(44, 44)
+    if name in ("steps", "heart", "battery"):
+        c.icon({"battery": "watch"}.get(name, name), 22, 22, 34, colour)
+        return c.im
+    d = ImageDraw.Draw(c.im)
+    P = lambda *v: [x * S for x in v]
+    disc = lambda r, x, y: P(x - r, y - r, x + r, y + r)
+    polar = lambda r, a, x, y: (x + r * math.sin(math.radians(a)), y - r * math.cos(math.radians(a)))
+    line = dict(fill=colour + (255,), width=round(2.6 * S))
+    ring = lambda x, y, r: d.ellipse(disc(r, x, y), outline=colour + (255,), width=round(2.6 * S))
+    dot = lambda x, y, r: d.ellipse(disc(r, x, y), fill=colour + (255,))
+    if name == "compass":
+        ring(22, 22, 18), d.polygon(P(29, 11, 25, 25, 15, 33, 19, 19), fill=colour + (255,))
+    elif name == "barometer":
+        d.arc(disc(18, 22, 24), 150, 390, **line), d.line(P(22, 24, 31, 14), **line), dot(22, 24, 3.4)
+    elif name == "cycling":
+        ring(11, 29, 8), ring(33, 29, 8)
+        d.line(P(11, 29, 18, 16, 29, 16, 22, 29, 11, 29), joint="curve", **line), d.line(P(18, 16, 22, 29), **line)
+        d.line(P(33, 29, 28, 11, 33, 11), joint="curve", **line)
+    elif name == "timer":
+        ring(22, 25, 15), d.line(P(22, 25, 22, 16), **line), d.line(P(17, 5, 27, 5), **line), d.line(P(22, 5, 22, 10), **line)
+    elif name == "alarm":
+        ring(22, 24, 14), d.line(P(22, 16, 22, 24, 28, 27), joint="curve", **line)
+        d.line(P(5, 13, 13, 6), **line), d.line(P(39, 13, 31, 6), **line)
+    elif name == "calendar":
+        d.rounded_rectangle(P(5, 8, 39, 38), 4 * S, outline=colour + (255,), width=round(2.6 * S))
+        d.line(P(5, 17, 39, 17), **line)
+        for x in (14, 30):
+            d.line(P(x, 4, x, 11), **line)
+        for x, y in ((14, 24), (22, 24), (30, 24), (14, 31), (22, 31)):
+            dot(x, y, 2)
+    elif name == "weather":
+        for x, y, r in ((15, 27, 8), (24, 21, 10), (32, 28, 7)):
+            dot(x, y, r)
+        d.rectangle(P(15, 26, 32, 35), fill=colour + (255,))
+    elif name == "music":
+        dot(13, 33, 5.5), dot(31, 29, 5.5)
+        d.line(P(17, 33, 17, 11, 35, 7, 35, 29), joint="curve", **line)
+    elif name == "sunrise":
+        d.pieslice(disc(10, 22, 30), 180, 360, fill=colour + (255,)), d.line(P(4, 34, 40, 34), **line)
+        for a in (-60, -30, 0, 30, 60):
+            d.line(P(*polar(14, a, 22, 30), *polar(20, a, 22, 30)), **line)
+    else:  # nothing
+        ring(22, 22, 16), d.line(P(11, 33, 33, 11), **line)
+    return c.im
+
+
+def edit_pictures(folder, face, L, bright, soft):
+    """The edit screen: a dim face with a hint, and for each slot its two frames and a picture of every choice.
+
+    The pictures are as big as the slot, so that they sit the same whether the watch centres them or not.
+    The hint goes where the chart is, which no slot covers and which the edit screen leaves empty."""
+    folder.mkdir()
+    c = Canvas()
+    c.im = face.convert("RGB").point(lambda v: int(v * 0.45)).convert("RGBA").resize((W, W), Image.LANCZOS)
+    for slot in L["slots"]:  # so that the face's own icons do not show through the choices
+        x, y, w, h = slot["rect"]
+        box = [round(v * S) for v in (x + 2, y + 2, x + w - 2, y + h - 2)]
+        shade = Image.new("L", c.im.size, 0)
+        ImageDraw.Draw(shade).rounded_rectangle(box, 13 * S, fill=235)
+        c.im.paste((8, 14, 18, 255), (0, 0), shade)
+    halves = [z["rect"] for z in L["zones"] if z["action"].get("run") in ("nextChartStyle", "nextTheme")]
+    (x, y, _, h), w = halves[0], sum(rect[2] for rect in halves)
+    for line, dy in zip(EDIT_HINT, (-14, 14)):
+        c.text(x + w / 2, y + h / 2 + dy, line, 23, WHITE)
+    c.save(folder / "background.png")
+    Image.new("RGBA", (88, 28), (0, 0, 0, 0)).save(folder / "tip.png")
+    pictures = {choice["name"]: choice_icon(choice["name"], WHITE).resize((44, 44), Image.LANCZOS) for choice in CHOICES}
+    for slot in L["slots"]:
+        _, _, w, h = slot["rect"]
+        out = folder / str(slot["id"])
+        out.mkdir()
+        for state, colour, width in (("on", bright, 3), ("off", soft, 1.5)):
+            im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+            ImageDraw.Draw(im).rounded_rectangle([S, S, (w - 2) * S, (h - 2) * S], 14 * S, outline=colour + (255,), width=round(width * S))
+            im.resize((w, h), Image.LANCZOS).save(out / f"{state}.png")
+        for name, picture in pictures.items():
+            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            im.alpha_composite(picture, ((w - 44) // 2 + slot["shift"], (h - 44) // 2 - 12))
+            im.save(out / f"{name}.png")
+
+
 def build(name, L):
     root = VARIANTS / name
     images = root / "assets" / "gtr-4" / "images"
@@ -473,7 +597,7 @@ def build(name, L):
     for folder, colour in (("bg", WHITE), ("bg_low", LOW), ("bg_high", HIGH), ("bg_aod", (170, 170, 170)),
                           ("bg_old", (116, 128, 132)), ("bg_aod_old", (88, 88, 88))):
         _, bg_h = glyphs(images / folder, sizes["bg"], colour, weight="Bold", chars=digits + ["."], names=digits + ["dot"])
-    _, small_h = glyphs(images / "small", sizes["small"], WHITE, chars=digits + ["°", "-"], names=digits + ["degree", "minus"])
+    _, small_h = glyphs(images / "small", sizes["small"], WHITE, chars=digits + ["°", "-", "--"], names=digits + ["degree", "minus", "none"])
     weather_icons(images / "weather", L["weatherSize"])
     if L["secondHand"]:
         hand = Canvas(12, L["secondHand"] + 6)
@@ -484,10 +608,14 @@ def build(name, L):
             hand.dot(6, 6, 5.5, THEMES[0]["accent"])
         hand.save(images / "second.png")
 
+    edit_pictures(images / "edit", Image.open(images / "t0" / "background.png"), L, THEMES[0]["accent"], GREY)
+
     layout = {k: v for k, v in L.items() if k not in ("title", "appId", "fonts", "timeFaded", "weatherSize")}
     layout["time"] = dict(y=round(L["time"]["centre"] - time_h / 2), w=time_w, colon=colon_w, themed=L["time"]["themed"])
     layout["bg"] = dict(x=L["bg"]["x"], y=round(L["bg"]["centre"] - bg_h / 2), height=bg_h)
     layout["smallHeight"], layout["pctHeight"] = small_h, pct_h
+    layout["zones"] = EDGE + L["zones"]
+    layout["choices"] = CHOICES
     layout["themes"] = [dict(accent=number(t["accent"]), mid=number(t["mid"]),
                              # Aura's ring goes all the way round, so it is deeper than the accent
                              ring=number(blend(t["mid"], (0, 0, 0), 0.3) if name == "aura" else t["accent"]),
@@ -506,7 +634,7 @@ def build(name, L):
 
     app = {
         "configVersion": "v2",
-        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 2, "name": "2.0.2"},
+        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 3, "name": "2.1.0"},
                 "vender": "paulr", "description": "", "icon": "", "cover": []},
         "permissions": [],
         "runtime": {"apiVersion": {"compatible": "1.0.0", "target": "1.0.0", "minVersion": "1.0.0"}},
@@ -520,7 +648,7 @@ def build(name, L):
     app["app"].update(appId=L["appId"], appName=L["title"], description=L["title"],
                       icon="images/preview.png", cover=["images/preview.png"])
     app["targets"] = {"gtr-4": {
-        "module": {"watchface": {"path": f"watchface/{name}/index", "main": 1, "editable": 0, "lockscreen": 1},
+        "module": {"watchface": {"path": f"watchface/{name}/index", "main": 1, "editable": 1, "lockscreen": 1},
                    "app-side": {"path": "app-side/index"}},
         "platforms": platforms, "designWidth": 466}}
     app["i18n"] = {"en-US": {"name": L["title"]}}

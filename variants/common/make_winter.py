@@ -32,18 +32,18 @@ SKY = [[5, 1], [8, 2], [16, 3], [19, 4], [21, 0]]
 
 PHASES = [  # night, dawn, day, golden hour, evening
     dict(sky=[(0, (6, 12, 36)), (.5, (24, 30, 80)), (.7, (46, 52, 110)), (1, (30, 34, 76))],
-         orb=(350, 92, 13, (244, 238, 212)), stars=60, hz=(56, 62, 120), snow=(196, 208, 236),
+         orb=(394, 112, 13, (244, 238, 212)), stars=60, hz=(56, 62, 120), snow=(196, 208, 236),
          sub=(204, 212, 246), ink=WHITE, ink_ui=(46, 62, 120)),
-    dict(sky=[(0, (40, 52, 112)), (.45, (120, 98, 152)), (.68, (236, 160, 150)), (1, (170, 150, 190))],
+    dict(sky=[(0, (40, 52, 112)), (.35, (92, 82, 140)), (.57, (146, 98, 140)), (.7, (236, 160, 150)), (1, (170, 150, 190))],
          orb=(96, 300, 20, (255, 214, 150)), stars=8, hz=(236, 164, 150), snow=(250, 230, 236),
          sub=(255, 228, 226), ink=WHITE, ink_ui=(78, 40, 80)),
     # a deeper blue than the mock-up, so that white lettering reads all the way down
-    dict(sky=[(0, (36, 100, 190)), (.4, (72, 138, 212)), (.64, (140, 190, 236)), (1, (200, 224, 248))],
-         orb=(350, 92, 14, (255, 226, 120)), stars=0, hz=(176, 210, 244), snow=(246, 250, 255),
+    dict(sky=[(0, (28, 84, 168)), (.4, (44, 104, 180)), (.56, (52, 112, 188)), (.66, (140, 190, 236)), (1, (200, 224, 248))],
+         orb=(394, 112, 14, (255, 226, 120)), stars=0, hz=(176, 210, 244), snow=(246, 250, 255),
          sub=(236, 246, 255), ink=NAVY, ink_ui=(24, 52, 110)),
-    dict(sky=[(0, (60, 84, 168)), (.4, (150, 120, 170)), (.66, (240, 150, 110)), (1, (252, 206, 140))],
+    dict(sky=[(0, (54, 74, 156)), (.35, (100, 84, 156)), (.56, (146, 84, 124)), (.68, (240, 150, 110)), (1, (252, 206, 140))],
          orb=(340, 278, 20, (255, 170, 90)), stars=0, hz=(246, 176, 124), snow=(255, 238, 222),
-         sub=(255, 232, 214), ink=WHITE, ink_ui=(96, 40, 40)),
+         sub=(255, 232, 214), ink=WHITE, ink_ui=(76, 28, 32)),
     dict(sky=[(0, (16, 20, 62)), (.5, (64, 42, 110)), (.72, (172, 96, 126)), (1, (60, 50, 100))],
          orb=(84, 176, 12, (248, 236, 212)), stars=26, hz=(150, 90, 126), snow=(224, 214, 240),
          sub=(226, 214, 248), ink=WHITE, ink_ui=(60, 34, 90)),
@@ -56,19 +56,19 @@ ARROW = 140  # the skier's picture, in pixels
 
 LAYOUT = dict(
     title="PR Winter", appId=1142901,
-    fonts=dict(time=(84, "Light"), bg=70, small=24, pct=22), timeFaded=False,
-    time=dict(centre=112, themed=False), date=[233, 50, 180, 24], dateAccent=True, longDate=False,
-    weather=None, temperature=None, weatherSize=32,
+    fonts=dict(time=(84, "Light"), bg=70, small=28, pct=26), timeFaded=False,
+    time=dict(centre=112, themed=False), date=[180, 50, 180, 28], dateAccent=True, longDate=False,
+    weather=[270, 33], temperature=[336, 50, 66], weatherSize=32,
     bg=dict(x=176, centre=196), arrow=[344, 218], arrowSize=ARROW,
-    delta=[142, 246, 70, 26], age=[218, 246, 90, 24], ageAccent=True,
+    delta=[118, 246, 84, 31], age=[212, 247, 110, 29], ageAccent=True,
     chart=CHART, iob=None, watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None,
-    steps=None, heart=None, watchText=[202, 404, 84], phoneText=[350, 404, 84, 24], phoneInk=True,
+    steps=None, heart=None, watchText=[204, 404, 84], phoneText=[350, 404, 84, 26], phoneInk=True,
     tirText=None, tirPrefix="", tirAccent=False, secondHand=None,
     sky=SKY, lights=True, limits=False,
-    batteryArt=dict(watch=[90, 350], phone=[240, 376], frames=FRAMES),
-    zones=ma.zones(alarm=[120, 60, 108, 70], countdown=[238, 60, 108, 70], calendar=[90, 28, 286, 34],
-                   bike=[90, 160, 170, 96], music=[282, 150, 104, 108], chart=[40, 280, 386, 84],
-                   battery=[80, 352, 170, 86]),
+    batteryArt=dict(watch=[90, 354], phone=[240, 366], frames=FRAMES),
+    zones=ma.zones(chart=[40, 268, 386, 88]),
+    slots=ma.slots(alarm=[113, 60, 120, 90], timer=[233, 60, 120, 90], weather=[268, 152, 130, 114],
+                   battery=[78, 356, 172, 88]),
 )
 
 
@@ -140,7 +140,7 @@ def sky_background(i, p, path):
         x = lambda v: (233 + sign * (233 - v)) * S
         md.polygon([(x(0), 316 * S), (x(34), 326 * S), (x(78), 346 * S), (x(118), (SNOW_TOP + 1) * S), (x(0), (SNOW_TOP + 1) * S)], fill=255)
     c.im.paste(ground, (0, 0), mask)
-    for x, y, h in ((52, 372, 52), (92, 392, 36), (418, 376, 56), (384, 396, 34)):
+    for x, y, h in ((52, 372, 52), (92, 392, 36), (418, 376, 56), (397, 394, 34)):
         pine(c, x, y, h, mix((18, 60, 54), p["hz"], .12), snow)
     ink = p["ink_ui"]
     c.icon("watch", 164, 404, 20, ink)
@@ -373,6 +373,13 @@ def cocoa_image(q, path, size=(56, 60)):
     c.save(path)
 
 
+def tag_colour(background, p):
+    """White or the phase's ink for the chart's hours label, whichever shows up better on the sky."""
+    x, y = CHART["x"], CHART["y"]
+    sky = Image.open(background).convert("L").crop((x, y - 4, x + 40, y + 20)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    return WHITE if sky < 128 else p["ink_ui"]
+
+
 def build():
     root = ma.VARIANTS / NAME
     images = root / "assets" / "gtr-4" / "images"
@@ -399,19 +406,24 @@ def build():
     for folder, colour in (("bg", WHITE), ("bg_low", ma.LOW), ("bg_high", ma.HIGH), ("bg_aod", (170, 170, 170)),
                            ("bg_old", (116, 128, 132)), ("bg_aod_old", (88, 88, 88))):
         _, bg_h = glyphs(images / folder, sizes["bg"], colour, weight="Bold", chars=digits + ["."], names=digits + ["dot"])
-    _, small_h = glyphs(images / "small", sizes["small"], WHITE, chars=digits + ["°", "-"], names=digits + ["degree", "minus"])
+    _, small_h = glyphs(images / "small", sizes["small"], WHITE, chars=digits + ["°", "-", "--"], names=digits + ["degree", "minus", "none"])
+    ma.weather_icons(images / "weather", L["weatherSize"])
     for i in range(FRAMES):
         q = (i + .5) / FRAMES
         fire_image(q, images / "battery" / "fire" / f"{i}.png")
         cocoa_image(q, images / "battery" / "cocoa" / f"{i}.png")
+
+    ma.edit_pictures(images / "edit", Image.open(images / "t0" / "background.png"), L, ma.THEMES[0]["accent"], ma.GREY)
 
     layout = {k: v for k, v in L.items() if k not in ("title", "appId", "fonts", "timeFaded", "weatherSize")}
     layout["time"] = dict(y=round(L["time"]["centre"] - time_h / 2), w=time_w, colon=colon_w, themed=False)
     layout["bg"] = dict(x=L["bg"]["x"], y=round(L["bg"]["centre"] - bg_h / 2), height=bg_h)
     layout["smallHeight"], layout["pctHeight"] = small_h, 21
     layout["themes"] = [dict(accent=number(p["sub"]), mid=number(p["hz"]), ring=number(p["sub"]), line=number(mix(p["ink_ui"], (110, 140, 205), .4)),
-                             backdrop=0, snow=number(p["snow"]), ink=number(p["ink_ui"]))
-                        for p in PHASES]
+                             backdrop=0, snow=number(p["snow"]), ink=number(p["ink_ui"]),
+                             tag=number(tag_colour(images / f"t{i}" / "background.png", p)))
+                        for i, p in enumerate(PHASES)]
+    layout["choices"] = ma.CHOICES
     code = root / "watchface" / NAME
     code.mkdir(parents=True, exist_ok=True)
     (code / "layout.js").write_text(

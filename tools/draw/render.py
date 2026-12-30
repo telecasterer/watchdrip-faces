@@ -3,12 +3,12 @@ import os
 
 Run by tools/draw-faces.sh after it has assembled each face in build/.
 """
-import json, math, subprocess
+import functools, json, math, re, subprocess
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[2]
-NAMES = ("chrono", "glass", "aura", "curves", "dial", "winter")
+NAMES = ("chrono", "glass", "aura", "curves", "dial", "radar", "winter")
 THEMES = {"winter": 5}  # skies; the others have six colours
 SAMPLE = {"data.STEP": "6214", "data.HEART": "68", "data.BATTERY": "72", "data.WEATHER_CURRENT": "16"}
 F = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
@@ -16,11 +16,12 @@ S = 3  # drawn three times over, then reduced
 GAP = 10
 
 
-def draw(name, theme=0, trend=None):
+@functools.lru_cache(maxsize=None)  # the pictures share many of their frames
+def draw(name, theme=0, trend=None, aod=False, graph=None):
     A = REPO / "build" / name / "assets" / "gtr-4"
     shown = subprocess.run(["node", str(REPO / "tools" / "draw" / "run.mjs"), str(A.parents[1]), name, str(theme)],
                            capture_output=True, text=True, check=True, timeout=60,
-                           env={**os.environ, **({"TREND": trend} if trend else {})}).stdout
+                           env={**os.environ, **({"TREND": trend} if trend else {}), **({"AOD": "1"} if aod else {}), **({"GRAPH": str(graph)} if graph is not None else {})}).stdout
     widgets = json.loads(shown)
 
     def img(p):
@@ -37,7 +38,11 @@ def draw(name, theme=0, trend=None):
             g = img(c); put(g, x, y); x += g.width + space
     for w in widgets:
         t = w["type"]; x, y = w.get("x", 0), w.get("y", 0)
-        if t == "IMG" and "src" in w: put(img(w["src"]), x, y)
+        if t == "IMG" and "angle" in w:  # turned about a point, as the radar beam is
+            turned = Image.new("RGBA", im.size); src = img(w["src"])
+            turned.alpha_composite(src.resize((src.width * S, src.height * S), Image.LANCZOS), (int(w["pos_x"]) * S, int(w["pos_y"]) * S))
+            im.alpha_composite(turned.rotate(-w["angle"], center=(w["center_x"] * S, w["center_y"] * S), resample=Image.BICUBIC))
+        elif t == "IMG" and "src" in w: put(img(w["src"]), x, y)
         elif t == "FILL_RECT":
             r = min(w.get("radius", 0), min(w["w"], w["h"]) // 2)
             d.rounded_rectangle([x * S, y * S, (x + w["w"]) * S - 1, (y + w["h"]) * S - 1], r * S, fill=hexc(w["color"]))
@@ -56,6 +61,10 @@ def draw(name, theme=0, trend=None):
                 d.ellipse([(px_ - lw / 2) * S, (py - lw / 2) * S, (px_ + lw / 2) * S, (py + lw / 2) * S], fill=hexc(w["color"]))
         elif t == "TEXT_IMG":
             text = str(w["text"]) if "text" in w else SAMPLE[w["data"]]
+            if not text and "invalid_image" in w:  # the watch has no figure
+                none = img(w["invalid_image"])
+                put(none, x + (w["w"] - none.width) // 2, y)
+                continue
             chars = [w["negative_image"] if c == "-" else w["dot_image"] if c == "." else w["font_array"][int(c)] for c in text]
             if "unit_en" in w: chars.append(w["unit_en"])
             width = sum(img(c).width for c in chars)
@@ -77,20 +86,22 @@ def draw(name, theme=0, trend=None):
     return face
 
 
-# Where a tap changes the colour theme: the centre of the time-in-range ring or text.
-TAP = {"chrono": (233, 386), "glass": (233, 394), "aura": (233, 47), "curves": (233, 392), "dial": (233, 350)}
+# Where a tap changes the colour theme: the middle of the chart's left half.
+TAP = {"chrono": (158, 278), "glass": (141, 296), "aura": (142, 297), "curves": (145, 288), "dial": (168, 210), "radar": (168, 350)}
+CHART_MIDDLE = (233, 312)  # Winter's whole chart is one tap
+START = {"radar": 2}  # the chart style a face starts with, if not the first
 _hand = None
 
 
-def with_hand(face, name, size=50):
-    """A copy of the face with a pointing hand and a tap ring where the colour theme is changed."""
+def with_hand(face, at, size=50):
+    """A copy of the face with a pointing hand and a tap ring at a point."""
     global _hand
     if _hand is None:
         emoji = Image.new("RGBA", (136, 128), (0, 0, 0, 0))
         ImageDraw.Draw(emoji).text((0, 0), "\U0001F446", font=ImageFont.truetype(
             "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109), embedded_color=True)
         _hand = emoji.crop(emoji.getbbox())
-    x, y = TAP[name]
+    x, y = at
     out = face.copy()
     ring = Image.new("RGBA", out.size, (0, 0, 0, 0))
     ImageDraw.Draw(ring).ellipse([x - 20, y - 20, x + 20, y + 20], outline=(255, 255, 255, 200), width=3)
@@ -106,8 +117,30 @@ def with_hand(face, name, size=50):
     return out
 
 
+def draw_edit(name):
+    """The watch's edit screen: each area that can be changed, with what it opens to start with."""
+    root = REPO / "variants" / name
+    layout = json.loads(re.search(r"LAYOUT = (.*);", (root / "watchface" / name / "layout.js").read_text(), re.S)[1])
+    pictures = root / "assets" / "gtr-4" / "images" / "edit"
+    titles = {choice["name"]: choice["title"] for choice in layout["choices"]}
+    im = Image.open(pictures / "background.png").convert("RGBA").resize((466 * S, 466 * S), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(F, 18 * S); f.set_variation_by_name("Medium")
+    for i, slot in enumerate(layout["slots"]):
+        x, y, w, h = slot["rect"]
+        for picture in ("off" if i else "on", slot["start"]):  # the first is the one selected
+            part = Image.open(pictures / str(slot["id"]) / f"{picture}.png").convert("RGBA")
+            im.alpha_composite(part.resize((w * S, h * S), Image.LANCZOS), (x * S, y * S))
+        d.text(((x + w / 2 + slot["shift"]) * S, (y + h - 17) * S), titles[slot["start"]], font=f, fill="white", anchor="mm")
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, im.width - 1, im.height - 1], fill=255)
+    im = im.resize((466, 466), Image.LANCZOS)
+    im.putalpha(mask.resize((466, 466), Image.LANCZOS))
+    return im
+
+
 def sheet_of(faces):
-    CELL, ACROSS = 466 + GAP, 3
+    CELL, ACROSS = 466 + GAP, 4
     rows = [faces[i:i + ACROSS] for i in range(0, len(faces), ACROSS)]
     sheet = Image.new("RGBA", (ACROSS * CELL + GAP, len(rows) * CELL + GAP), (62, 62, 66, 255))
     for y, row in enumerate(rows):
@@ -118,7 +151,7 @@ def sheet_of(faces):
 
 
 def make_gifs(themes=6, size=480, ms=1500):
-    """One GIF per face cycling through the colour themes, plus one of all five together."""
+    """One GIF per face cycling through the colour themes, then the chart styles, plus one of all of them together."""
     def frames(f):
         return [f(t).resize((size, size), Image.LANCZOS) for t in range(themes)]
     def save(path, fr):
@@ -127,36 +160,50 @@ def make_gifs(themes=6, size=480, ms=1500):
         out = []
         for im in fr:
             bg = Image.new("RGB", im.size, (0, 0, 0)); bg.paste(im, mask=im.getchannel("A"))
-            q = bg.quantize(255, dither=Image.Dither.NONE)
+            # small bright patches, such as the red heart, count for more when the colours are chosen
+            vivid = bg.convert("HSV").split(); keep = ImageChops.multiply(vivid[1], vivid[2]).point(lambda v: 255 if v > 110 else 0)
+            patches = Image.new("RGB", (bg.width, bg.height * 4)); patches.paste(bg, (0, 0))
+            for i in range(1, 4): patches.paste(bg, (0, i * bg.height), keep)
+            q = bg.quantize(palette=patches.quantize(255, dither=Image.Dither.NONE), dither=Image.Dither.NONE)
             outside = im.getchannel("A").point(lambda a: 255 if a < 128 else 0)
             pal = q.getpalette()[:765]; q.putpalette(pal + [0] * (768 - len(pal)))
             q.paste(255, mask=outside)
             out.append(q)
         out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0,
                     transparency=255, disposal=2, optimize=False)
+    def colours(n, t):  # a tap on the left half; Winter's sky follows the time instead
+        return with_hand(draw(n, t % THEMES.get(n, themes)), TAP[n]) if n in TAP else draw(n, t % THEMES.get(n, themes))
+    def charts(n, step):  # a tap on the right half: the style the face starts with, then the next two
+        x, y = TAP.get(n, CHART_MIDDLE)
+        tap = (466 - x, y) if n in TAP else (x, y)
+        return with_hand(draw(n, 0 if n in TAP else 2, graph=(START.get(n, 0) + step) % 3), tap)
     for n in NAMES:
-        count = THEMES.get(n, themes)
-        # the colour is changed by tapping, except on Winter, whose sky follows the time
-        shot = lambda t, n=n: with_hand(draw(n, t), n) if n in TAP else draw(n, t)
-        shots = [draw(n, t, "FortyFiveDown") if n == "winter" else shot(t) for t in range(count)]
+        shots = [colours(n, t) for t in range(THEMES.get(n, themes))]
         if n == "winter":  # then the skier's poses, in the daytime sky
             shots += [draw(n, 2, trend) for trend in ("Flat", "FortyFiveUp", "DoubleUp", "FortyFiveDown", "DoubleDown", "None")]
+        shots += [charts(n, step) for step in range(3)]
         save(REPO / "docs" / "img" / f"{n}-themes.gif", [f.resize((size, size), Image.LANCZOS) for f in shots])
-    allf = [[(with_hand(draw(n, t % THEMES.get(n, themes)), n) if n in TAP else draw(n, t % THEMES.get(n, themes))) for n in NAMES] for t in range(themes)]
-    sheets = [sheet_of(a).resize((960, 640 if False else int(960 * sheet_of(a).height / sheet_of(a).width)), Image.LANCZOS) for a in allf]
+    sheets = [sheet_of([colours(n, t) for n in NAMES]) for t in range(themes)]
+    sheets += [sheet_of([charts(n, step) for n in NAMES]) for step in range(3)]
+    sheets = [s.resize((1200, int(1200 * s.height / s.width)), Image.LANCZOS) for s in sheets]
     sheets = [s.convert("RGBA") for s in sheets]
     for s in sheets: s.putalpha(255)
     save(REPO / "docs" / "faces-themes.gif", sheets)
 
 
-faces = [draw(n, 2 if n == "winter" else 0) for n in NAMES]  # Winter: the daytime sky
-(REPO / "docs" / "img").mkdir(exist_ok=True)
-for name, face in zip(NAMES, faces):
-    face.save(REPO / "docs" / "img" / f"{name}.png")
-for name, face in zip(NAMES, faces):
-    face.resize((314, 314), Image.LANCZOS).save(
-        REPO / "variants" / name / "assets" / "gtr-4" / "images" / "preview.png")
-# three across, the rest centred underneath
-sheet_of(faces).save(REPO / "docs" / "faces.png")
-make_gifs()
-print("drew", ", ".join(NAMES), "docs/faces.png and the theme GIFs")
+if __name__ == "__main__":
+    faces = [draw(n, 2 if n == "winter" else 0) for n in NAMES]  # Winter: the daytime sky
+    (REPO / "docs" / "img").mkdir(exist_ok=True)
+    for name, face in zip(NAMES, faces):
+        face.save(REPO / "docs" / "img" / f"{name}.png")
+    for name, face in zip(NAMES, faces):
+        face.resize((314, 314), Image.LANCZOS).save(
+            REPO / "variants" / name / "assets" / "gtr-4" / "images" / "preview.png")
+    # four across, the rest centred underneath
+    sheet_of(faces).save(REPO / "docs" / "faces.png")
+    edits = [draw_edit(n) for n in NAMES]
+    for name, edit in zip(NAMES, edits):
+        edit.save(REPO / "docs" / "img" / f"{name}-edit.png")
+    sheet_of(edits).save(REPO / "docs" / "edit-zones.png")
+    make_gifs()
+    print("drew", ", ".join(NAMES), "docs/faces.png and the theme GIFs")

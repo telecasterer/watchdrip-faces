@@ -153,6 +153,7 @@ export class WatchdripV3 {
     } else {
       hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, {
         resume_call: () => {
+          if (this.onResume) this.onResume();
           this.serviceStartedCacheTime = 0;
           this.updatingData = false;
           if (this.readValueInfo()) {

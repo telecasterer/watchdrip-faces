@@ -1,31 +1,31 @@
 // Written by ../../../common/make_art.py: change the layout there.
 export const LAYOUT = {
     "time": {
-        "y": 36,
+        "y": 34,
         "w": 47,
         "colon": 22,
         "themed": false
     },
     "date": [
-        188,
+        178,
         118,
-        170,
-        24
+        180,
+        28
     ],
     "dateAccent": false,
     "longDate": false,
     "weather": [
-        265,
-        99
+        268,
+        100
     ],
     "temperature": [
-        330,
+        334,
         118,
-        64
+        70
     ],
     "bg": {
-        "x": 236,
-        "y": 172,
+        "x": 242,
+        "y": 169,
         "height": 66
     },
     "arrow": [
@@ -34,16 +34,16 @@ export const LAYOUT = {
     ],
     "arrowSize": 48,
     "delta": [
-        96,
-        190,
+        100,
+        184,
         90,
         36
     ],
     "age": [
-        96,
-        221,
-        96,
-        23
+        99,
+        220,
+        110,
+        28
     ],
     "ageAccent": false,
     "chart": {
@@ -82,19 +82,19 @@ export const LAYOUT = {
         56
     ],
     "watchText": [
-        154,
+        149,
         409,
         72
     ],
     "phoneText": [
-        349,
+        340,
         409,
         72,
-        23
+        25
     ],
     "tirText": [
         233,
-        386,
+        384,
         80,
         28
     ],
@@ -104,120 +104,98 @@ export const LAYOUT = {
     "zones": [
         {
             "rect": [
-                120,
-                32,
-                108,
-                64
+                130,
+                0,
+                206,
+                50
             ],
             "action": {
-                "type": "ALARM_CLOCK"
+                "run": "toggleSeconds"
             }
         },
         {
             "rect": [
-                238,
-                32,
-                108,
-                64
+                336,
+                0,
+                130,
+                110
             ],
             "action": {
-                "type": "COUNT_DOWN"
+                "run": "toggleSeconds"
             }
         },
         {
             "rect": [
+                406,
                 110,
-                104,
-                140,
-                30
+                60,
+                246
             ],
             "action": {
-                "screen": "ScheduleCalScreen"
+                "run": "toggleSeconds"
             }
         },
         {
             "rect": [
-                260,
-                100,
-                90,
-                34
+                336,
+                356,
+                130,
+                110
             ],
             "action": {
-                "type": "WEATHER_CURRENT"
+                "run": "toggleSeconds"
             }
         },
         {
             "rect": [
-                52,
-                170,
-                90,
-                74
+                130,
+                416,
+                206,
+                50
             ],
             "action": {
-                "type": "SUN_CURRENT"
+                "run": "toggleSeconds"
             }
         },
         {
             "rect": [
-                146,
-                168,
-                182,
-                76
+                0,
+                356,
+                130,
+                110
             ],
             "action": {
-                "type": "OUTDOOR_CYCLING"
+                "run": "toggleSeconds"
             }
         },
         {
             "rect": [
-                340,
-                172,
-                68,
-                72
+                0,
+                110,
+                60,
+                246
             ],
             "action": {
-                "screen": "LocalMusicScreen"
+                "run": "toggleSeconds"
+            }
+        },
+        {
+            "rect": [
+                0,
+                0,
+                130,
+                110
+            ],
+            "action": {
+                "run": "toggleSeconds"
             }
         },
         {
             "rect": [
                 58,
                 244,
-                350,
-                80
-            ],
-            "action": {
-                "run": "nextChartStyle"
-            }
-        },
-        {
-            "rect": [
-                66,
-                346,
-                108,
-                42
-            ],
-            "action": {
-                "type": "STEP"
-            }
-        },
-        {
-            "rect": [
-                298,
-                346,
-                108,
-                42
-            ],
-            "action": {
-                "type": "HEART"
-            }
-        },
-        {
-            "rect": [
-                186,
-                346,
-                94,
-                92
+                175,
+                88
             ],
             "action": {
                 "run": "nextTheme"
@@ -225,18 +203,179 @@ export const LAYOUT = {
         },
         {
             "rect": [
-                92,
-                390,
-                92,
-                38
+                233,
+                244,
+                175,
+                88
             ],
             "action": {
-                "type": "BATTERY"
+                "run": "nextChartStyle"
             }
         }
     ],
-    "smallHeight": 23,
-    "pctHeight": 19,
+    "slots": [
+        {
+            "id": 101,
+            "rect": [
+                113,
+                36,
+                120,
+                104
+            ],
+            "start": "calendar",
+            "shift": 0
+        },
+        {
+            "id": 102,
+            "rect": [
+                233,
+                36,
+                120,
+                104
+            ],
+            "start": "weather",
+            "shift": 0
+        },
+        {
+            "id": 103,
+            "rect": [
+                58,
+                144,
+                350,
+                100
+            ],
+            "start": "alarm",
+            "shift": 0
+        },
+        {
+            "id": 104,
+            "rect": [
+                68,
+                334,
+                114,
+                88
+            ],
+            "start": "steps",
+            "shift": 12
+        },
+        {
+            "id": 105,
+            "rect": [
+                284,
+                334,
+                114,
+                88
+            ],
+            "start": "heart",
+            "shift": -12
+        }
+    ],
+    "smallHeight": 24,
+    "pctHeight": 21,
+    "choices": [
+        {
+            "name": "compass",
+            "id": 100001,
+            "title": "Compass",
+            "action": {
+                "screen": "CompassScreen"
+            }
+        },
+        {
+            "name": "barometer",
+            "id": 100002,
+            "title": "Barometer",
+            "action": {
+                "type": "ALTIMETER"
+            }
+        },
+        {
+            "name": "cycling",
+            "id": 100003,
+            "title": "Cycling",
+            "action": {
+                "type": "OUTDOOR_CYCLING"
+            }
+        },
+        {
+            "name": "timer",
+            "id": 100004,
+            "title": "Timer",
+            "action": {
+                "type": "COUNT_DOWN"
+            }
+        },
+        {
+            "name": "alarm",
+            "id": 100005,
+            "title": "Alarm",
+            "action": {
+                "type": "ALARM_CLOCK"
+            }
+        },
+        {
+            "name": "calendar",
+            "id": 100006,
+            "title": "Calendar",
+            "action": {
+                "screen": "ScheduleCalScreen"
+            }
+        },
+        {
+            "name": "weather",
+            "id": 100007,
+            "title": "Weather",
+            "action": {
+                "type": "WEATHER_CURRENT"
+            }
+        },
+        {
+            "name": "music",
+            "id": 100008,
+            "title": "Music",
+            "action": {
+                "screen": "LocalMusicScreen"
+            }
+        },
+        {
+            "name": "sunrise",
+            "id": 100009,
+            "title": "Sunrise",
+            "action": {
+                "type": "SUN_CURRENT"
+            }
+        },
+        {
+            "name": "steps",
+            "id": 100010,
+            "title": "Steps",
+            "action": {
+                "type": "STEP"
+            }
+        },
+        {
+            "name": "heart",
+            "id": 100011,
+            "title": "Heart",
+            "action": {
+                "type": "HEART"
+            }
+        },
+        {
+            "name": "battery",
+            "id": 100012,
+            "title": "Battery",
+            "action": {
+                "type": "BATTERY"
+            }
+        },
+        {
+            "name": "nothing",
+            "id": 100013,
+            "title": "Nothing",
+            "action": null
+        }
+    ],
     "themes": [
         {
             "accent": 10479835,

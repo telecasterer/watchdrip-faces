@@ -17,7 +17,11 @@ export function createZones(zones, functions) {
         const widget = hmUI.createWidget(hmUI.widget.IMG, box);
         widget.addEventListener(hmUI.event.CLICK_UP, () => {
             if (action.screen) {
-                hmApp.startApp({url: action.screen, native: true});
+                try {
+                    hmApp.startApp({url: action.screen, native: true});
+                } catch (e) {
+                    console.log("this watch cannot open " + action.screen);  // no compass, for one
+                }
             } else {
                 functions[action.run]();
             }

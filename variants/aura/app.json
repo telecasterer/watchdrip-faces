@@ -5,8 +5,8 @@
     "appName": "PR Aura",
     "appType": "watchface",
     "version": {
-      "code": 2,
-      "name": "2.0.2"
+      "code": 3,
+      "name": "2.1.0"
     },
     "vender": "paulr",
     "description": "PR Aura",
@@ -29,7 +29,7 @@
         "watchface": {
           "path": "watchface/aura/index",
           "main": 1,
-          "editable": 0,
+          "editable": 1,
           "lockscreen": 1
         },
         "app-side": {

@@ -104,6 +104,7 @@ export class Watchdrip {
         } else {
             hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, {
                 resume_call: () => {
+                    if (this.onResume) this.onResume();
 					console.log("RESUME");
 					if(this.readInfo())
 					{

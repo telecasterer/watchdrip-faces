@@ -22,6 +22,8 @@ export class Chart {
     // box: {x, y, w, h, clip}. clip is a radius about the screen
     // centre below which the chart may not reach. look() gives the current
     // {line, backdrop, style, msPerUnit}; onDrawn runs after the widgets are made.
+    // look() may also give scale, a fixed [bottom, top] in mmol/L, and plain, which
+    // leaves out the hours label, the hour ticks and the white dot on the latest reading.
     constructor(box, look, onDrawn) {
         this.box = box;
         this.look = look;
@@ -67,6 +69,10 @@ export class Chart {
         });
     }
 
+    tagBox() {
+        return {x: this.box.x + 2, y: this.box.y - 4, w: 64, h: 30};
+    }
+
     // Making widgets is slow. When only colours differ from what is on screen,
     // as after a theme change, the widgets there are recoloured.
     show() {
@@ -81,13 +87,13 @@ export class Chart {
             this.clear();
             this.widgets = next.map((s) => hmUI.createWidget(hmUI.widget.FILL_RECT,
                 {...s, show_level: hmUI.show_level.ONLY_NORMAL}));
-            this.tag = hmUI.createWidget(hmUI.widget.TEXT, {
-                x: this.box.x + 2, y: this.box.y - 4, w: 60, h: 28, text_size: 20, color: 0x8ca0a4, text: this.span,
+            if (!this.plain) this.tag = hmUI.createWidget(hmUI.widget.TEXT, {
+                ...this.tagBox(), text_size: 22, color: this.tagColour, text: this.span,
                 align_h: hmUI.align.LEFT, align_v: hmUI.align.CENTER_V, show_level: hmUI.show_level.ONLY_NORMAL,
             });
             this.onDrawn();
         }
-        if (same && this.tag) this.tag.setProperty(hmUI.prop.TEXT, this.span);
+        if (same && this.tag) this.tag.setProperty(hmUI.prop.MORE, {...this.tagBox(), color: this.tagColour, text: this.span});
         this.shapes = next;
     }
 
@@ -113,9 +119,11 @@ export class Chart {
         this.next = [];
         const {viewport, lines, box} = this;
         if (!viewport || !lines) return;
-        const {line, backdrop, style, msPerUnit, snow, lights, limits} = this.look();
+        const {line, backdrop, style, msPerUnit, snow, lights, limits, scale, plain, tag} = this.look();
+        this.tagColour = tag === undefined ? 0x8ca0a4 : tag;
+        this.plain = plain;
         const full = viewport.top;  // 18 mmol/L in the reading's own unit
-        const low = full * 2 / 18;
+        const low = full * (scale ? scale[0] : 2) / 18;
         const limit = (name, fallback) => lines[name] && lines[name].points.length ? lines[name].points[0][1] : full * fallback / 18;
         const upper = limit("lineHigh", 10), lower = limit("lineLow", 3.9);
         const span = viewport.right - viewport.left;
@@ -136,7 +144,7 @@ export class Chart {
         const shown = points.filter((p) => p[0] >= viewport.left && p[0] <= viewport.right);
 
         const peak = shown.reduce((top, p) => Math.max(top, p[1]), upper);
-        high = Math.min(full * 16 / 18, Math.max(full * 11 / 18, peak + full * 0.6 / 18));
+        high = scale ? full * scale[1] / 18 : Math.min(full * 16 / 18, Math.max(full * 11 / 18, peak + full * 0.6 / 18));
 
         // A break in the readings much longer than usual is left empty.
         const gaps = shown.slice(1).map((p, i) => p[0] - shown[i][0]).sort((a, b) => a - b);
@@ -187,7 +195,7 @@ export class Chart {
         // A tick for each hour back from the latest reading, and the total.
         this.span = "";
         const hour = msPerUnit > 0 ? HOUR_MS / msPerUnit : 0;
-        if (hour && shown.length > 1) {
+        if (hour && shown.length > 1 && !plain) {
             const first = shown[0][0], last = shown[shown.length - 1][0];
             const hours = (last - first) / hour;
             if (hours >= 0.75 && hours <= 48) {
@@ -202,7 +210,7 @@ export class Chart {
 
         runs.forEach((run) => {
             if (style === 2) {
-                run.forEach((p) => this.dot(X(p[0]), Y(p[1]), 7, colour(p[1])));
+                run.forEach((p) => this.dot(X(p[0]), Y(p[1]), plain ? 6 : 7, colour(p[1])));
                 return;
             }
             let k = 0;
@@ -224,7 +232,7 @@ export class Chart {
                 if (p[0] >= viewport.left && p[0] <= viewport.right) this.dot(X(p[0]), Y(p[1]), 10, 0xffffff);
             });
         }
-        if (shown.length) {
+        if (shown.length && !plain) {
             const last = shown[shown.length - 1];
             this.dot(X(last[0]), Y(last[1]), 13, 0xffffff);
         }

@@ -1,19 +1,20 @@
-# Chronograph, Glass, Aura, Curves, Dial and Winter: WatchDrip+ watchfaces for 466×466 round Amazfit watches
+# Chronograph, Glass, Aura, Curves, Dial, Radar and Winter: WatchDrip+ watchfaces for 466×466 round Amazfit watches
 
-Six watchfaces for 466×466 round Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
-listed as PR Chrono, PR Glass, PR Aura, PR Curves, PR Dial and PR Winter.
+Seven watchfaces for 466×466 round Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
+listed as PR Chrono, PR Glass, PR Aura, PR Curves, PR Dial, PR Radar and PR Winter.
 
-![The six faces](docs/faces.png)
+![The seven faces](docs/faces.png)
 
 *Drawn on a computer from the watchface code, with made-up readings in mg/dL.
-mmol/L works too.*
+mmol/L works too. Radar is shown with its seconds sweep switched on.*
 
-![The faces cycling through their colour themes, and Winter through its five skies](docs/faces-themes.gif)
+![The faces cycling through their colour themes, Winter through its five skies, and then all through the chart styles](docs/faces-themes.gif)
 
-*The same faces stepping through the six colour themes. Tapping the time in range changes the theme. Winter has no colour to tap: its sky follows the time of day, so the picture steps through night, dawn, day, golden hour and evening.*
+*The same faces stepping through the six colour themes, then the three chart styles. Tapping the left half of the chart changes the theme, and the right half the chart style. Winter has no colour to tap: its sky follows the time of day, so the picture steps through night, dawn, day, golden hour and evening. Its whole chart changes the chart style.*
 
 The first five show the time and date, weather, glucose with trend arrow, change and reading age, a glucose
-chart, time in range, watch and phone battery, steps and heart rate. Winter is a lighter, seasonal face with the main readings only (see below).
+chart, time in range, watch and phone battery, steps and heart rate. Radar leaves out weather, steps and heart rate. Winter
+is a lighter, seasonal face with the main readings only (see below).
 
 | Face | Look | Seconds |
 |---|---|---|
@@ -22,9 +23,14 @@ chart, time in range, watch and phone battery, steps and heart rate. Winter is a
 | Aura (`aura`) | Large glucose, wide chart, outer ring for time in range | Dot on the ring |
 | Curves (`curves`) | Softly shaded panels divided by curves, widest chart layout | Dot round the edge |
 | Dial (`dial`) | Shaded central dial with chart, time along the bottom | Dot round the edge |
+| Radar (`radar`) | A radar screen: glucose in a target ring, change and age in a side panel, the chart as dots across the rings | Sweeping beam, on request for two minutes |
 | Winter (`winter`) | Skiing and winter holidays: a sky that follows the time of day, a skier as the trend arrow, the chart as a snowy slope with a string of lights | None |
 
-**Winter.** It shows the time and date, glucose with change and reading age, the chart, and both batteries: a campfire for the watch and a mug of cocoa for the phone, each filling with the charge. It leaves out weather, steps, heart rate, time in range and insulin on board. The skier shows the trend: level, climbing (more effort when rising fast), skiing down, a low tuck with more speed lines for a fast fall, and sleeping when there is no reading. The lights along the ridge are dark blue in range, orange above the high limit and red below the low limit. The sky changes on the hour: night from 21:00, dawn from 05:00, day from 08:00, golden hour from 16:00 and evening from 19:00 (fixed times, not real sunrise and sunset). Taps on the time, date, glucose, trend arrow (the skier), chart and batteries work as in the table below, except that Winter has no steps, heart rate, weather, sunrise or colour-theme taps.
+**Radar.** The beam points to the seconds. It is off until you tap the outer ring, and goes off again by itself after two
+minutes to save battery, carrying on meanwhile if the screen goes off. The two rings through the chart are at 180 and
+70 mg/dL (10 and 3.9 mmol/L).
+
+**Winter.** It shows the time and date, weather, glucose with change and reading age, the chart, and both batteries: a campfire for the watch and a mug of cocoa for the phone, each filling with the charge. It leaves out steps, heart rate, time in range and insulin on board. The skier shows the trend: level, climbing (more effort when rising fast), skiing down, a low tuck with more speed lines for a fast fall, and sleeping when there is no reading. The lights along the ridge are dark blue in range, orange above the high limit and red below the low limit. The sky changes on the hour: night from 21:00, dawn from 05:00, day from 08:00, golden hour from 16:00 and evening from 19:00 (fixed times, not real sunrise and sunset). It has no colour theme or seconds to tap.
 
 **These faces are not a medical device.** Readings can be late, missing or wrong. Do not make treatment
 decisions from the watch: check your CGM app or meter. They come with no warranty.
@@ -36,32 +42,57 @@ To install without building, use the codes on the
 
 ## Using them
 
-**Taps**
+**Taps.** Each face starts with the taps that suit it:
 
-| Tap | Opens or does |
+| Face | Taps to start with |
 |---|---|
-| Hours | Alarm |
-| Minutes | Countdown timer |
-| Date | Calendar |
-| Weather | Weather |
-| Glucose | Cycling workout |
-| Change and age (on Dial, the change only) | Sunrise and sunset |
-| Trend arrow | Music |
-| Steps | Steps |
-| Heart rate | Heart rate |
-| Watch battery | Battery |
-| Chart | Next chart style: filled, line, dots |
-| Time in range (the ring on Chronograph, Glass and Curves; the "TIR" text on Aura and Dial) | Next colour theme |
+| Chronograph | Time: timer. Glucose row: cycling workout. Steps and heart rate: their own screens |
+| Glass | Hours: alarm. Minutes: weather. Glucose row: timer. Steps and heart rate: their own screens |
+| Aura | Hours: alarm. Minutes: timer. Steps and heart rate: their own screens |
+| Curves | Hours: calendar. Minutes: weather. Glucose row: alarm. Steps and heart rate: their own screens |
+| Dial | Hours: alarm. Minutes: timer. Steps and heart rate: their own screens |
+| Radar | Time: timer. Glucose: cycling workout. Centre of the rings: compass. Side panel: barometer |
+| Winter | Hours: alarm. Minutes: timer. Skier: weather. Campfire and watch battery: battery |
 
-There are six colour themes (teal is the default). The theme and chart style are remembered.
+These are the same on every face, apart from Winter:
+
+| Tap | Does |
+|---|---|
+| Chart, left half | Next colour theme |
+| Chart, right half | Next chart style |
+| Outer edge, where nothing else is | Seconds on or off |
+
+On Winter the whole chart changes the chart style, and there is no colour theme or seconds to tap.
+
+**Changing the taps.** You can choose what the outlined areas open:
+
+![The edit screen of each face, with outlined areas showing what each one opens to start with](docs/edit-zones.png)
+
+*Drawn on a computer, in the same order as the faces above.*
+
+1. Hold a finger on the face until the watch's edit screen opens.
+2. Tap an outlined area to select it, then pick what it opens: compass, barometer, cycling, timer, alarm, calendar,
+   weather, music, sunrise, steps, heart rate, battery or nothing.
+3. Press a button on the right of the watch to save.
+
+The watch remembers your choices. They change only what a tap opens, not what the face shows, so tapping the steps can
+open the weather if you like. The chart and outer edge taps stay as they are. Not every watch has a compass or barometer.
+
+The chart styles are filled, line and dots.
+
+There are six colour themes (teal is the default). The theme, the chart style and whether
+the seconds dot is on are remembered. Turning the dot off may save a little battery.
+
+**Missing figures.** Steps, heart rate and temperature show `--` when the watch has no figure to give.
 
 **Chart.** Readings above the high limit are orange and below the low limit red, using the limits
 WatchDrip+ sends. The scale starts at 36 mg/dL (2 mmol/L) and its top follows the readings, between
 198 and 288 mg/dL (11 and 16 mmol/L); higher readings sit at the top edge. The label at the top left gives the hours covered,
-and each tick along the bottom is an hour back from the latest reading.
+and each tick along the bottom is an hour back from the latest reading. Radar's scale is fixed, at 40 to 300 mg/dL
+(2.2 to 16.7 mmol/L), and has no label or ticks.
 
 **Insulin on board.** When WatchDrip+ sends an IOB value (the pump's, else the phone app's prediction),
-it appears at the left end of the chart, which narrows to make room. Without one the chart is full width. WatchDrip+ can send a zero when there is
+it appears at the left end of the chart, which narrows to make room. Without one the chart is full width. On Radar it goes in the side panel, and Winter does not show it. WatchDrip+ can send a zero when there is
 no insulin data, so zeros are shown only after the face has had a value above zero.
 
 **Old readings.** A reading over 13 minutes old turns grey, its age turns red and IOB is hidden. One too
@@ -77,7 +108,7 @@ You need WatchDrip+ and WatchDrip+ Service working on the phone and watch, Node.
 faces can then restart it if it stops. Changing the artwork also needs Python with Pillow and the
 Ubuntu font.
 
-    tools/build-variant.sh aura            # build (or chrono, glass, curves, dial, winter)
+    tools/build-variant.sh aura            # build (or chrono, glass, curves, dial, radar, winter)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
 
 To make fresh codes for every face, or for some, when the old ones have expired:
@@ -101,10 +132,13 @@ Zepp app shows each face's picture. The expiry method is that of
 
 - Positions, sizes, colour themes and tap zones: `variants/common/make_art.py`. Then run
   `python3 variants/common/make_art.py` to redraw the images and layouts (needs the Ubuntu font).
+- Radar and Winter have scripts of their own beside it, `make_radar.py` and `make_winter.py`. After changing `make_art.py`,
+  run all three.
+- `python3 tools/check_faces.py` checks the faces against [DESIGN.md](DESIGN.md), our guide to sizes, taps and contrast.
 - Then `tools/draw-faces.sh` redraws the thumbnails and the picture above from the watchface code
   (needs Node.js, not `zeus`).
 - Face behaviour: `variants/common/watchface/common/face.js`; chart: `chart.js` beside it.
-- `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura,curves,dial,winter}/` are generated: do not edit them.
+- `layout.js`, `app.json` and the images under `variants/{chrono,glass,aura,curves,dial,radar,winter}/` are generated: do not edit them.
 
 ## Credits and permissions
 
@@ -116,7 +150,8 @@ The layouts, artwork and chart of these faces are new. They are built on others'
 - **Joselekis**: the choice of tap actions and tap-to-change colours follow the "Jlx Colors BG" face on
   watchdrip.org. No code or artwork of theirs is used.
 - **WatchDrip+** (bigdigital) provides the data the faces show.
-- The digits and labels in the artwork are drawn with the Ubuntu font.
+- The digits and labels in the artwork are drawn with the Ubuntu font, and on Radar with
+  [Rajdhani](variants/common/fonts/rajdhani/) by the Indian Type Foundry (SIL Open Font License).
 
 Thank you all: these faces would not exist without your work and ideas.
 

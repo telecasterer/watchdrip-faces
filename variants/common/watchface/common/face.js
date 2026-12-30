@@ -7,6 +7,9 @@ import {PointStyle} from "../../utils/watchdrip/graph/pointStyle";
 import {createZones} from "./zones";
 import {style, loadStyle, saveStyle, createThemeCopies, showThemeCopy} from "./theme";
 import {Chart} from "./chart";
+import {createLettering} from "./lettering";
+import {createSweep} from "./sweep";
+import {createSlots} from "./slots";
 
 const IMG = "images/";
 const CHART_STYLES = 3;  // filled, line only, dots
@@ -44,6 +47,7 @@ export function startFace(L) {
     let watchdrip, chart, timeSensor;
     let background, noData, arrow, tirRings = [], zoneWidgets = [], phoneArt;
     let themeSets = [], labels = [], trend = "None", today = "", iobShown = false, sky = -1;
+    let secondsDot = null, sweep = null, front = null, mood = 0, chosenZones = [];
 
     function image(x, y, src, show_level = NORMAL) {
         return hmUI.createWidget(hmUI.widget.IMG, {x: px(x), y: px(y), src, show_level});
@@ -73,6 +77,28 @@ export function startFace(L) {
         return entry;
     }
 
+    // A line of text named in L.letters is drawn with pictures of letters; any other
+    // uses the watch's own font.
+    function line(name, spec, colour, show_level = NORMAL) {
+        if (!L.letters || !L.letters[name]) return label(spec, colour, show_level);
+        const [x, y, w, size, align] = spec;
+        const entry = createLettering(L.fonts, L.letters[name], spec, show_level,
+            () => label([align === "left" ? x + w / 2 : x, y, w, size], colour, show_level));
+        labels.push(entry);
+        return entry;
+    }
+
+    // Where the arrow pictures are. On a face with L.moodArrows the arrow has the
+    // colour of the glucose value: in range, low, high or old.
+    const arrowFolder = () => screenType === hmSetting.screen_type.AOD ? "aod/" : L.moodArrows ? `mood${mood}/` : dir();
+
+    function setMood(state, old) {
+        const next = old || state < 0 ? 3 : state;
+        if (next === mood) return;
+        mood = next;
+        if (L.moodArrows) showArrow();
+    }
+
     const themed = (type, makeProps) => themeSets.push(createThemeCopies(type, themes.length, makeProps));
 
     function clock(y, font, show_level) {
@@ -97,7 +123,9 @@ export function startFace(L) {
     // images, are shown as text. Returns show(value, state, old), where state
     // is -1 (no reading), 0 (in range), 1 (low) or 2 (high).
     function glucose(y, folders, show_level) {
-        const widgets = folders.map((folder) => {
+        // With pictures of letters there is one line, which changes its font.
+        const written = L.letters && L.letters.bg ? line("bg", [L.bg.x, L.bg.y + L.bg.height / 2, 0, 0], WHITE, show_level) : null;
+        const widgets = written ? [] : folders.map((folder) => {
             const widget = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
                 x: px(L.bg.x - 130), y: px(y), w: px(260), h_space: 0, align_h: hmUI.align.CENTER_H,
                 font_array: digits(folder), dot_image: `${IMG}${folder}/dot.png`, show_level,
@@ -106,12 +134,18 @@ export function startFace(L) {
             return widget;
         });
         let tint = WHITE;
-        const word = label([L.bg.x, L.bg.y + L.bg.height / 2, 260, 60], () => tint, show_level);
+        const word = label([L.bg.x, L.bg.y + L.bg.height / 2, 260, L.wordSize || 60], () => tint, show_level);
         return (value, state, old) => {
             const text = String(value ?? "");
             const figure = text.replace(",", ".");
+            setMood(state, old);
             const numeric = /^\d+(\.\d+)?$/.test(figure);
             const chosen = state >= 0 && numeric ? (old ? 3 : state) : -1;
+            if (written) {
+                written.font(folders[Math.max(0, chosen)]);
+                written.text = chosen >= 0 ? figure : "";
+                written.repaint();
+            }
             widgets.forEach((widget, i) => {
                 if (i === chosen) widget.setProperty(hmUI.prop.TEXT, figure);
                 widget.setProperty(hmUI.prop.VISIBLE, i === chosen);
@@ -130,7 +164,9 @@ export function startFace(L) {
         const [x, y, w] = spec;
         hmUI.createWidget(hmUI.widget.TEXT_IMG, {
             x: px(x - w / 2), y: px(y - L.smallHeight / 2), w: px(w), h_space: 0, align_h: hmUI.align.CENTER_H,
-            font_array: digits("small"), type, show_level: NORMAL, ...extra,
+            font_array: digits("small"), type, show_level: NORMAL,
+            invalid_image: `${IMG}small/none.png`,  // dashes while the watch has no figure
+            ...extra,
         });
     }
 
@@ -142,11 +178,43 @@ export function startFace(L) {
 
     function buildZones() {
         zoneWidgets.forEach((widget) => hmUI.deleteWidget(widget));
-        zoneWidgets = createZones(L.zones, {nextTheme, nextChartStyle});
+        zoneWidgets = createZones([...L.zones, ...chosenZones], {nextTheme, nextChartStyle, toggleSeconds, nothing() {}});
+    }
+
+    function showSeconds() {
+        if (!L.secondHand || !style.seconds) return;
+        secondsDot = hmUI.createWidget(hmUI.widget.TIME_POINTER, {
+            second_centerX: px(233), second_centerY: px(233), second_posX: 6, second_posY: L.secondHand,
+            second_path: `${IMG}second.png`, show_level: NORMAL,
+        });
+    }
+
+    // The dot is removed rather than hidden, so that it costs nothing while off.
+    function toggleSeconds() {
+        if (sweep) {
+            sweep.toggle();
+            return;
+        }
+        style.seconds = !style.seconds;
+        if (secondsDot) hmUI.deleteWidget(secondsDot);
+        secondsDot = null;
+        showSeconds();
+        if (secondsDot) buildZones();  // back on top of the new dot
+        saveStyle();
     }
 
     function normalView() {
+        chosenZones = [];
+        if (L.slots) {
+            // Shown only on the edit screen, behind the slots.
+            image(0, 0, `${IMG}edit/background.png`, hmUI.show_level.ONLY_EDIT);
+            chosenZones = createSlots(L.slots, L.choices);
+        }
         background = image(0, 0, `${IMG}${dir()}background.png`);
+        if (L.beam) {
+            sweep = createSweep(L.beam, () => `${IMG}${dir()}beam.png`, timeSensor);
+            front = image(L.front[0], L.front[1], `${IMG}${dir()}front.png`);
+        }
 
         if (L.watchArc) {
             themed(hmUI.widget.ARC_PROGRESS, (i) => ring(L.watchArc, {color: themes[i].accent, type: hmUI.data_type.BATTERY}));
@@ -167,7 +235,7 @@ export function startFace(L) {
         if (L.time.themed) themed(hmUI.widget.IMG_TIME, (i) => clockProps(`${dir(i)}time`));
         else hmUI.createWidget(hmUI.widget.IMG_TIME, clockProps("white/time"));
 
-        const date = label(L.date, () => L.dateAccent ? theme().accent : GREY);
+        const date = line("date", L.date, () => L.dateAccent ? theme().accent : GREY);
         const showDate = () => {
             const key = `${timeSensor.day}-${timeSensor.month}`;
             if (key === today) return;
@@ -193,11 +261,11 @@ export function startFace(L) {
 
         const showGlucose = glucose(L.bg.y, ["bg", "bg_low", "bg_high", "bg_old"], NORMAL);
         let value = "", state = -1;
-        noData = label([L.bg.x, L.bg.y + L.bg.height / 2, 220, 40], WHITE);
-        arrow = image(L.arrow[0] - L.arrowSize / 2, L.arrow[1] - L.arrowSize / 2, `${IMG}${dir()}arrow/None.png`);
-        const delta = label(L.delta, WHITE);
+        noData = label([L.bg.x, L.bg.y + L.bg.height / 2, 220, L.noDataSize || 40], WHITE);
+        arrow = image(L.arrow[0] - L.arrowSize / 2, L.arrow[1] - L.arrowSize / 2, `${IMG}${arrowFolder()}arrow/None.png`);
+        const delta = line("delta", L.delta, WHITE);
         let stale = false;
-        const age = label(L.age, () => stale ? WARN : L.ageAccent ? theme().accent : GREY);
+        const age = line("age", L.age, () => stale ? WARN : L.ageAccent ? theme().accent : GREY);
 
         if (L.steps) figure(L.steps, hmUI.data_type.STEP);
         if (L.heart) figure(L.heart, hmUI.data_type.HEART);
@@ -210,11 +278,20 @@ export function startFace(L) {
                 type: hmUI.data_type.BATTERY, show_level: NORMAL,
             };
         });
-        const phone = label(L.phoneText, () => L.phoneInk ? theme().ink : PHONE);
-        const tir = L.tirText ? label(L.tirText, () => L.tirAccent ? theme().accent : WHITE) : {set() {}};
+        const phone = line("phone", L.phoneText, () => L.phoneInk ? theme().ink : PHONE);
+        const tir = L.tirText ? line("tir", L.tirText, () => L.tirAccent ? theme().accent : WHITE) : {set() {}};
         tir.set(`${L.tirPrefix}--`);
-        const iobTitle = L.iob ? label([L.iob.x, L.iob.y - 18, 84, 21], GREY) : {set() {}};
-        const iobValue = L.iob ? label([L.iob.x, L.iob.y + 13, 92, 30], WHITE) : {set() {}};
+        const iobTitle = L.iob && !L.panel ? label([L.iob.x, L.iob.y - 18, 84, 22], GREY) : {set() {}};
+        const iobValue = L.iob && !L.panel ? label([L.iob.x, L.iob.y + 13, 92, 30], WHITE) : {set() {}};
+
+        // A panel lists change and age, and makes room for insulin on board above them.
+        const panelIob = L.panel ? line("iob", [L.panel.x, L.panel.three[0], 116, 27, "left"], WHITE) : null;
+        const arrangePanel = (iob) => {
+            const rows = iob ? L.panel.three.slice(1) : L.panel.two;
+            panelIob.set(iob && `IOB ${iob}`);
+            delta.move(rows[0]);
+            age.move(rows[1]);
+        };
 
         // Pictures that show the battery levels: the watch's follows the system, the phone's is set below.
         if (L.batteryArt) {
@@ -227,17 +304,18 @@ export function startFace(L) {
             phoneArt = image(art.phone[0], art.phone[1], `${IMG}battery/cocoa/0.png`);
         }
 
-        if (L.secondHand) {
-            hmUI.createWidget(hmUI.widget.TIME_POINTER, {
-                second_centerX: px(233), second_centerY: px(233), second_posX: 6, second_posY: L.secondHand,
-                second_path: `${IMG}second.png`, show_level: NORMAL,
-            });
-        }
+        const scaleLabels = (L.scaleText || []).map(({spec}) => line("scale", spec, GREY));
+
+        showSeconds();
 
         // Insulin on board has no age of its own, so it goes when the reading is old.
         const showInsulin = (data) => {
-            if (!L.iob) return;
+            if (!L.iob && !L.panel) return;
             const iob = state < 0 || data.isBgStale() ? "" : insulinOnBoard(data);
+            if (L.panel) {
+                arrangePanel(iob);
+                return;
+            }
             iobTitle.set(iob && "IOB");
             iobValue.set(iob);
             showIob(!!iob);
@@ -273,6 +351,7 @@ export function startFace(L) {
                 if (old !== stale) {
                     stale = old;
                     age.text = text;
+                    if (age.font) age.font(old ? "warn" : L.letters.age[0]);
                     age.repaint();
                     showGlucose(value, state, old);
                     showInsulin(data);
@@ -280,6 +359,8 @@ export function startFace(L) {
                     age.set(text);
                 }
             },
+            // Labels on the rings that stand for 10 and 3.9 mmol/L.
+            scale: L.scaleText && ((mgdl) => scaleLabels.forEach((entry, i) => entry.set(L.scaleText[i].text[mgdl ? 0 : 1]))),
             minute() {
                 showDate();
                 checkSky();
@@ -307,8 +388,8 @@ export function startFace(L) {
         const showGlucose = glucose(L.bg.y, ["bg_aod", "bg_low", "bg_high", "bg_aod_old"], AOD);
         let value = "", state = -1, stale = false;
         arrow = image(L.arrow[0] - L.arrowSize / 2, L.arrow[1] - L.arrowSize / 2, `${IMG}aod/arrow/None.png`, AOD);
-        const delta = label(L.delta, DIM, AOD);
-        const age = label(L.age, DIM, AOD);
+        const delta = line("aodDelta", L.delta, DIM, AOD);
+        const age = line("aodAge", L.age, DIM, AOD);
         return {
             values(data, shown) {
                 value = data.getBg().getBGVal();
@@ -328,12 +409,13 @@ export function startFace(L) {
     }
 
     function showArrow() {
-        const folder = screenType === hmSetting.screen_type.AOD ? "aod/" : dir();
-        setSrc(arrow, `${IMG}${folder}arrow/${trend}.png`);
+        if (arrow) setSrc(arrow, `${IMG}${arrowFolder()}arrow/${trend}.png`);
     }
 
     function applyTheme() {
         setSrc(background, `${IMG}${dir()}background.png`);
+        if (sweep) sweep.repaint();
+        if (front) setSrc(front, `${IMG}${dir()}front.png`);
         themeSets.forEach(showThemeCopy);
         labels.forEach((entry) => entry.repaint());
         showArrow();
@@ -380,6 +462,12 @@ export function startFace(L) {
             iobShown = false;
             sky = -1;
             chart = null;
+            arrow = null;
+            secondsDot = null;
+            sweep = null;
+            front = null;
+            mood = 0;
+            style.graph = L.chartStyle || 0;
             screenType = hmSetting.getScreenType();
             loadStyle(themes.length, CHART_STYLES);
             timeSensor = hmSensor.createSensor(hmSensor.id.TIME);
@@ -402,6 +490,16 @@ export function startFace(L) {
             }
             const global = getGlobal();
             watchdrip = global.watchdrip = version3 ? new WatchdripV3() : new Watchdrip();
+            if (sweep) {
+                // The data code hears when the screen goes off and on. The sweep rests while it is off.
+                const paused = watchdrip.widgetDelegateCallbackPauseCall;
+                watchdrip.widgetDelegateCallbackPauseCall = function () {
+                    if (sweep) sweep.pause();
+                    if (paused) paused.call(this);
+                };
+                watchdrip.onResume = () => sweep && sweep.resume();
+                sweep.resume();
+            }
             watchdrip.prepare();
             watchdrip.setUpdateValueWidgetCallback((data) => {
                 if (!data) return;
@@ -429,16 +527,21 @@ export function startFace(L) {
                 chart = watchdrip.graph = new Chart(chartBox(iobShown),
                     () => ({
                     line: theme().line, backdrop: theme().backdrop, style: style.graph,
-                    snow: L.sky ? theme().snow : undefined, lights: !!L.lights, limits: L.limits !== false,
+                    snow: L.sky ? theme().snow : undefined, tag: theme().tag, lights: !!L.lights, limits: L.limits !== false,
+                    scale: L.scale, plain: !!L.plainChart,
                     // The phone sends reading times divided by this many milliseconds.
                     msPerUnit: Number(watchdrip.watchdripData?.getGraph()?.fuzzer) || 0,
-                }), buildZones);
+                }), () => {
+                    if (view.scale) view.scale(chart.viewport.top > 40);
+                    buildZones();
+                });
                 buildZones();
             }
             watchdrip.start();
         },
 
         onDestroy() {
+            if (sweep) sweep.pause();
             if (chart) chart.cancel();
             if (watchdrip) watchdrip.destroy();
             watchdrip = null;
