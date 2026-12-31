@@ -139,7 +139,7 @@ Each face is a separate app, so they can be installed side by side.
 
 **The web page.** `tools/draw-faces.sh` redraws its pictures and `tools/release.py` rebuilds its packages
 (`docs/packages/`), install links (`docs/install/`) and QR codes (`docs/codes/`), set not to expire, with a
-separate set for the GTR 4 and two for 480×480 watches, as each code here holds one build. Previews leave the GTR 4 out. If you fork this, change `SITE` in the script.
+separate set for the GTR 4 and two for 480×480 watches, as each code here holds one build. The menu on the page shows only the codes for the watch chosen, so a new watch needs adding to the menu in `docs/index.html`. Previews leave the GTR 4 out. If you fork this, change `SITE` in the script.
 GitHub Pages serves the page from the `docs` folder of `main`. The codes are `watchface://` links, so that the
 Zepp app shows each face's picture. The expiry method is that of
 [zeppos-release-action](https://github.com/nailujx86/zeppos-release-action).

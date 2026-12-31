@@ -17,6 +17,10 @@
   .face { display: block; margin: 0 auto; }
   .code { display: block; margin: .75rem auto 0; width: 15rem; image-rendering: pixelated; }
   summary { cursor: pointer; color: #9fe8db; min-height: 2rem; }
+  .picker { position: sticky; top: 0; z-index: 1; background: #0d1215; border-bottom: 1px solid #2b383f; padding: .75rem 0; }
+  .picker label { font-weight: 600; margin-right: .5rem; }
+  .picker select { font: inherit; color: inherit; background: #172026; border: 1px solid #9fe8db; border-radius: .5rem; padding: .5rem; min-height: 2.75rem; max-width: 100%; }
+  [hidden] { display: none !important; }
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid #2b383f; }
 </style>
@@ -46,11 +50,35 @@
   <ol>
     <li>Open this page on a computer or a second screen.</li>
     <li>In the Zepp app, go to Profile, your watch, Developer Mode, and choose to scan.</li>
-    <li>Under the face you want, open the code for your watch, and scan it.</li>
+    <li>Choose your watch below, open the code under the face you want, and scan it.</li>
   </ol>
   <p>Show one code at a time, so the camera reads the right one. Each face is separate, so you can install several.</p>
 
   <h2>The faces</h2>
+  <div class="picker" id="picker" hidden>
+    <label for="watch">Which watch do you have?</label>
+    <select id="watch">
+      <option value="">Choose your watch</option>
+      <option value="466">Active 2 (round)</option>
+      <option value="466">Active 3 Premium</option>
+      <option value="480">Active Max</option>
+      <option value="480-nxp">Balance</option>
+      <option value="480">Balance 2</option>
+      <option value="480">Balance 3</option>
+      <option value="480">Balance Ultra</option>
+      <option value="466">Cheetah 2 Pro</option>
+      <option value="480">Cheetah 2 Ultra</option>
+      <option value="480-nxp">Cheetah Pro</option>
+      <option value="480-nxp">GTR 3 Pro</option>
+      <option value="466-nxp">GTR 4</option>
+      <option value="480">T-Rex 3</option>
+      <option value="466">T-Rex 3 Pro 44mm</option>
+      <option value="480">T-Rex 3 Pro 48mm</option>
+      <option value="480">T-Rex Ultra 2</option>
+      <option value="none">Mine is not listed</option>
+    </select>
+  </div>
+  <p id="picked" role="status"></p>
   <div class="faces">
     <article>
       <h3>Chronograph</h3>
@@ -61,19 +89,19 @@
         <summary>Chronograph taps you can change</summary>
         <img class="face" src="img/chrono-edit.png" width="466" height="466" loading="lazy" alt="The Chronograph edit screen: outlined areas show what each tap opens to start with">
       </details>
-      <details>
+      <details class="install" data-build="466">
         <summary>Chronograph code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
         <img class="code" src="codes/chrono.png" alt="QR code that installs PR Chrono on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="466-nxp">
         <summary>Chronograph code for GTR 4</summary>
         <img class="code" src="codes/chrono-gtr4.png" alt="QR code that installs PR Chrono on GTR 4 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480">
         <summary>Chronograph code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
         <img class="code" src="codes/chrono-480.png" alt="QR code that installs PR Chrono on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480-nxp">
         <summary>Chronograph code for Balance, Cheetah Pro or GTR 3 Pro</summary>
         <img class="code" src="codes/chrono-480-nxp.png" alt="QR code that installs PR Chrono on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
       </details>
@@ -87,19 +115,19 @@
         <summary>Glass taps you can change</summary>
         <img class="face" src="img/glass-edit.png" width="466" height="466" loading="lazy" alt="The Glass edit screen: outlined areas show what each tap opens to start with">
       </details>
-      <details>
+      <details class="install" data-build="466">
         <summary>Glass code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
         <img class="code" src="codes/glass.png" alt="QR code that installs PR Glass on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="466-nxp">
         <summary>Glass code for GTR 4</summary>
         <img class="code" src="codes/glass-gtr4.png" alt="QR code that installs PR Glass on GTR 4 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480">
         <summary>Glass code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
         <img class="code" src="codes/glass-480.png" alt="QR code that installs PR Glass on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480-nxp">
         <summary>Glass code for Balance, Cheetah Pro or GTR 3 Pro</summary>
         <img class="code" src="codes/glass-480-nxp.png" alt="QR code that installs PR Glass on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
       </details>
@@ -113,19 +141,19 @@
         <summary>Aura taps you can change</summary>
         <img class="face" src="img/aura-edit.png" width="466" height="466" loading="lazy" alt="The Aura edit screen: outlined areas show what each tap opens to start with">
       </details>
-      <details>
+      <details class="install" data-build="466">
         <summary>Aura code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
         <img class="code" src="codes/aura.png" alt="QR code that installs PR Aura on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="466-nxp">
         <summary>Aura code for GTR 4</summary>
         <img class="code" src="codes/aura-gtr4.png" alt="QR code that installs PR Aura on GTR 4 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480">
         <summary>Aura code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
         <img class="code" src="codes/aura-480.png" alt="QR code that installs PR Aura on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480-nxp">
         <summary>Aura code for Balance, Cheetah Pro or GTR 3 Pro</summary>
         <img class="code" src="codes/aura-480-nxp.png" alt="QR code that installs PR Aura on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
       </details>
@@ -139,19 +167,19 @@
         <summary>Curves taps you can change</summary>
         <img class="face" src="img/curves-edit.png" width="466" height="466" loading="lazy" alt="The Curves edit screen: outlined areas show what each tap opens to start with">
       </details>
-      <details>
+      <details class="install" data-build="466">
         <summary>Curves code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
         <img class="code" src="codes/curves.png" alt="QR code that installs PR Curves on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="466-nxp">
         <summary>Curves code for GTR 4</summary>
         <img class="code" src="codes/curves-gtr4.png" alt="QR code that installs PR Curves on GTR 4 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480">
         <summary>Curves code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
         <img class="code" src="codes/curves-480.png" alt="QR code that installs PR Curves on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480-nxp">
         <summary>Curves code for Balance, Cheetah Pro or GTR 3 Pro</summary>
         <img class="code" src="codes/curves-480-nxp.png" alt="QR code that installs PR Curves on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
       </details>
@@ -165,19 +193,19 @@
         <summary>Dial taps you can change</summary>
         <img class="face" src="img/dial-edit.png" width="466" height="466" loading="lazy" alt="The Dial edit screen: outlined areas show what each tap opens to start with">
       </details>
-      <details>
+      <details class="install" data-build="466">
         <summary>Dial code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
         <img class="code" src="codes/dial.png" alt="QR code that installs PR Dial on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="466-nxp">
         <summary>Dial code for GTR 4</summary>
         <img class="code" src="codes/dial-gtr4.png" alt="QR code that installs PR Dial on GTR 4 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480">
         <summary>Dial code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
         <img class="code" src="codes/dial-480.png" alt="QR code that installs PR Dial on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480-nxp">
         <summary>Dial code for Balance, Cheetah Pro or GTR 3 Pro</summary>
         <img class="code" src="codes/dial-480-nxp.png" alt="QR code that installs PR Dial on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
       </details>
@@ -191,19 +219,19 @@
         <summary>Radar taps you can change</summary>
         <img class="face" src="img/radar-edit.png" width="466" height="466" loading="lazy" alt="The Radar edit screen: outlined areas show what each tap opens to start with">
       </details>
-      <details>
+      <details class="install" data-build="466">
         <summary>Radar code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
         <img class="code" src="codes/radar.png" alt="QR code that installs PR Radar on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="466-nxp">
         <summary>Radar code for GTR 4</summary>
         <img class="code" src="codes/radar-gtr4.png" alt="QR code that installs PR Radar on GTR 4 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480">
         <summary>Radar code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
         <img class="code" src="codes/radar-480.png" alt="QR code that installs PR Radar on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480-nxp">
         <summary>Radar code for Balance, Cheetah Pro or GTR 3 Pro</summary>
         <img class="code" src="codes/radar-480-nxp.png" alt="QR code that installs PR Radar on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
       </details>
@@ -217,19 +245,19 @@
         <summary>Skeleton taps you can change</summary>
         <img class="face" src="img/skeleton-edit.png" width="466" height="466" loading="lazy" alt="The Skeleton edit screen: outlined areas show what each tap opens to start with">
       </details>
-      <details>
+      <details class="install" data-build="466">
         <summary>Skeleton code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
         <img class="code" src="codes/skeleton.png" alt="QR code that installs PR Skeleton on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="466-nxp">
         <summary>Skeleton code for GTR 4</summary>
         <img class="code" src="codes/skeleton-gtr4.png" alt="QR code that installs PR Skeleton on GTR 4 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480">
         <summary>Skeleton code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
         <img class="code" src="codes/skeleton-480.png" alt="QR code that installs PR Skeleton on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480-nxp">
         <summary>Skeleton code for Balance, Cheetah Pro or GTR 3 Pro</summary>
         <img class="code" src="codes/skeleton-480-nxp.png" alt="QR code that installs PR Skeleton on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
       </details>
@@ -243,19 +271,19 @@
         <summary>Winter taps you can change</summary>
         <img class="face" src="img/winter-edit.png" width="466" height="466" loading="lazy" alt="The Winter edit screen: outlined areas show what each tap opens to start with">
       </details>
-      <details>
+      <details class="install" data-build="466">
         <summary>Winter code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
         <img class="code" src="codes/winter.png" alt="QR code that installs PR Winter on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="466-nxp">
         <summary>Winter code for GTR 4</summary>
         <img class="code" src="codes/winter-gtr4.png" alt="QR code that installs PR Winter on GTR 4 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480">
         <summary>Winter code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
         <img class="code" src="codes/winter-480.png" alt="QR code that installs PR Winter on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
-      <details>
+      <details class="install" data-build="480-nxp">
         <summary>Winter code for Balance, Cheetah Pro or GTR 3 Pro</summary>
         <img class="code" src="codes/winter-480-nxp.png" alt="QR code that installs PR Winter on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
       </details>
@@ -308,5 +336,31 @@
     <li><strong>bigdigital</strong> for WatchDrip+, which provides the data.</li>
   </ul>
 </main>
+<script>
+  // Each code holds the build for one kind of screen and processor, so show only the ones for the chosen watch.
+  // Without this script the page shows every code, each with the watches it is for.
+  const watch = document.getElementById("watch");
+  const codes = [...document.querySelectorAll(".install")];
+  for (const code of codes) code.dataset.face = code.querySelector("summary").textContent.split(" code for ")[0];
+
+  function showCodes() {
+    const build = watch.value, name = watch.selectedOptions[0].text;
+    for (const code of codes) {
+      code.hidden = code.dataset.build !== build;
+      code.open = false;
+      if (!code.hidden) code.querySelector("summary").textContent = `${code.dataset.face} code for ${name}`;
+    }
+    document.getElementById("picked").textContent =
+      !build ? "Then each face below shows the code to scan." :
+      build === "none" ? "Sorry, these faces are made only for the round watches in the menu." :
+      build.startsWith("480") ? `Each face now shows its code for ${name}. Nobody has confirmed a 480×480 watch yet: if you try one, please say how it goes.` :
+      `Each face now shows its code for ${name}.`;
+  }
+
+  watch.addEventListener("change", showCodes);
+  addEventListener("pageshow", showCodes);  // the browser may bring back an earlier choice
+  document.getElementById("picker").hidden = false;
+  showCodes();
+</script>
 </body>
 </html>
