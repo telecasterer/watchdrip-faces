@@ -53,12 +53,11 @@ export const LAYOUT = {
         "h": 74,
         "clip": 200
     },
-    "iob": {
-        "x": 136,
-        "y": 208,
-        "chartX": 180,
-        "chartW": 176
-    },
+    "figures": [
+        "tir",
+        "iob",
+        "reservoir"
+    ],
     "watchArc": [
         233,
         222,
@@ -224,6 +223,17 @@ export const LAYOUT = {
             ],
             "action": {
                 "run": "nextChartStyle"
+            }
+        },
+        {
+            "rect": [
+                121,
+                256,
+                224,
+                92
+            ],
+            "action": {
+                "run": "nextFigure"
             }
         }
     ],

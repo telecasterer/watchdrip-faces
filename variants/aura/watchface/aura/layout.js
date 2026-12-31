@@ -53,12 +53,11 @@ export const LAYOUT = {
         "h": 94,
         "clip": 212
     },
-    "iob": {
-        "x": 88,
-        "y": 297,
-        "chartX": 134,
-        "chartW": 286
-    },
+    "figures": [
+        "tir",
+        "iob",
+        "reservoir"
+    ],
     "watchArc": null,
     "phoneArc": null,
     "tirArc": [
@@ -211,6 +210,17 @@ export const LAYOUT = {
             "action": {
                 "run": "nextChartStyle"
             }
+        },
+        {
+            "rect": [
+                143,
+                0,
+                180,
+                68
+            ],
+            "action": {
+                "run": "nextFigure"
+            }
         }
     ],
     "slots": [
@@ -218,9 +228,9 @@ export const LAYOUT = {
             "id": 101,
             "rect": [
                 113,
-                58,
+                68,
                 120,
-                98
+                88
             ],
             "start": "alarm",
             "shift": 0
@@ -229,9 +239,9 @@ export const LAYOUT = {
             "id": 102,
             "rect": [
                 233,
-                58,
+                68,
                 120,
-                98
+                88
             ],
             "start": "timer",
             "shift": 0

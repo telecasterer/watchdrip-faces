@@ -1,6 +1,6 @@
-# Chronograph, Glass, Aura, Curves, Dial, Radar, Skeleton and Winter: WatchDrip+ watchfaces for 466×466 round Amazfit watches
+# Chronograph, Glass, Aura, Curves, Dial, Radar, Skeleton and Winter: WatchDrip+ watchfaces for round Amazfit watches
 
-Eight watchfaces for 466×466 round Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
+Eight watchfaces for round Amazfit watches with 466×466 or 480×480 screens (Zepp OS), showing data from WatchDrip+. On the watch they are
 listed as PR Chrono, PR Glass, PR Aura, PR Curves, PR Dial, PR Radar, PR Skeleton and PR Winter.
 
 ![The eight faces](docs/faces.png)
@@ -40,7 +40,7 @@ Radar's beam: tap the outer ring to start or stop it. Two of its six themes turn
 **These faces are not a medical device.** Readings can be late, missing or wrong. Do not make treatment
 decisions from the watch: check your CGM app or meter. They come with no warranty.
 
-**Which watches.** Made and tried on the Amazfit Active 3 Premium. They should also work on the other 466×466 round models (GTR 4, the round Active 2, T-Rex 3 Pro 44mm and Cheetah 2 Pro), but nobody has tried them there yet.
+**Which watches.** Made and tried on the Amazfit Active 3 Premium. They should also work on the other 466×466 round models (GTR 4, the round Active 2, T-Rex 3 Pro 44mm and Cheetah 2 Pro), and, from version 2.3.0, on the 480×480 ones (Active Max, Balance, Balance 2, Balance 3, Balance Ultra, Cheetah Pro, Cheetah 2 Ultra, GTR 3 Pro, T-Rex 3, T-Rex 3 Pro 48mm and T-Rex Ultra 2), but they have not yet been confirmed on those. Earlier versions are misaligned on a 480×480 screen.
 
 To install without building, use the codes on the
 [web page](https://telecasterer.github.io/watchdrip-faces/).
@@ -51,12 +51,12 @@ To install without building, use the codes on the
 
 | Face | Taps to start with |
 |---|---|
-| Chronograph | Time: timer. Glucose row: cycling workout. Steps and heart rate: their own screens |
-| Glass | Hours: alarm. Minutes: weather. Glucose row: timer. Steps and heart rate: their own screens |
-| Aura | Hours: alarm. Minutes: timer. Steps and heart rate: their own screens |
-| Curves | Hours: calendar. Minutes: weather. Glucose row: alarm. Steps and heart rate: their own screens |
-| Dial | Hours: alarm. Minutes: timer. Steps and heart rate: their own screens |
-| Radar | Time: timer. Glucose: cycling workout. Centre of the rings: compass. Side panel: barometer |
+| Chronograph | Time: timer. Glucose row: cycling workout. Steps and heart rate: their own screens. The middle circle: time in range, insulin on board or reservoir |
+| Glass | Hours: alarm. Minutes: weather. Glucose row: timer. Steps and heart rate: their own screens. The circle: time in range, insulin on board or reservoir |
+| Aura | Hours: alarm. Minutes: timer. Steps and heart rate: their own screens. The text at the top: time in range, insulin on board or reservoir |
+| Curves | Hours: calendar. Minutes: weather. Glucose row: alarm. Steps and heart rate: their own screens. The circle: time in range, insulin on board or reservoir |
+| Dial | Hours: alarm. Minutes: timer. Steps and heart rate: their own screens. The text below the chart: time in range, insulin on board or reservoir |
+| Radar | Time: timer. Glucose: cycling workout. Centre of the rings: compass. Side panel: barometer. Time in range: changes to the reservoir and back |
 | Skeleton | Clock: timer. Gauge: battery. Glucose: compass. Gears below the clock: cycling workout |
 | Winter | Hours: alarm. Minutes: timer. Skier: weather. Campfire and watch battery: battery |
 
@@ -102,9 +102,13 @@ The glucose value turns orange or red when WatchDrip+ marks the reading as high 
 different limits for that than for the chart (GlucoDataHandler uses its alarm limits for the value and its target range for
 the chart), so the two can differ.
 
-**Insulin on board.** When WatchDrip+ sends an IOB value (the pump's, else the phone app's prediction),
-it appears at the left end of the chart, which narrows to make room. Without one the chart is full width. On Radar it goes in the side panel, on Skeleton above the chart (where the date shortens to its number), and Winter does not show it. WatchDrip+ can send a zero when there is
-no insulin data, so zeros are shown only after the face has had a value above zero.
+**Insulin on board and reservoir.** Tap the time in range (TIR) on Chronograph, Glass, Aura, Curves or Dial to change it to insulin
+on board (IOB), then to the units left in the pump's reservoir (RES), and back. The face remembers the choice. Any that the phone has
+never sent is passed over, and `--` means that there is no value just now. The ring on Aura and Dial always shows time in range.
+Radar has IOB in its side panel, so its tap goes between time in range and reservoir. Skeleton has IOB above the chart (where the date
+shortens to its number) and no reservoir, and Winter shows none of these. IOB is the pump's figure, else the phone app's prediction.
+WatchDrip+ can send a zero when there is no insulin data, so zeros are shown only after the face has had a value above zero.
+This tap is not one that can be changed on the edit screen.
 
 **Old readings.** A reading over 13 minutes old turns grey, its age turns red and IOB is hidden. One too
 old to have an age is marked "old".
@@ -121,6 +125,7 @@ Ubuntu font.
 
     tools/build-variant.sh aura            # build (or chrono, glass, curves, dial, radar, skeleton, winter)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
+    tools/build-variant.sh aura preview 480    # the same for a 480×480 watch
 
 To make fresh codes for every face, or for some, when the old ones have expired:
 
@@ -134,12 +139,14 @@ Each face is a separate app, so they can be installed side by side.
 
 **The web page.** `tools/draw-faces.sh` redraws its pictures and `tools/release.py` rebuilds its packages
 (`docs/packages/`), install links (`docs/install/`) and QR codes (`docs/codes/`), set not to expire, with a
-separate pair for the GTR 4. Previews leave the GTR 4 out. If you fork this, change `SITE` in the script.
+separate set for the GTR 4 and two for 480×480 watches, as each code here holds one build. Previews leave the GTR 4 out. If you fork this, change `SITE` in the script.
 GitHub Pages serves the page from the `docs` folder of `main`. The codes are `watchface://` links, so that the
 Zepp app shows each face's picture. The expiry method is that of
 [zeppos-release-action](https://github.com/nailujx86/zeppos-release-action).
 
 ## Changing them
+
+[DEVELOPING.md](DEVELOPING.md) explains how the data reaches the screen, every layout option, and the two screen sizes.
 
 - Positions, sizes, colour themes and tap zones: `variants/common/make_art.py`. Then run
   `python3 variants/common/make_art.py` to redraw the images and layouts (needs the Ubuntu font).

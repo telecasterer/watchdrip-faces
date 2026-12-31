@@ -37,20 +37,21 @@ LAYOUT = dict(
     panel=dict(x=309, two=[218, 253], three=[205, 235, 265]),
     chart=CHART, plainChart=True, chartStyle=2,
     scaleText=[dict(spec=[336, y, 40, 19, "left"]) for y in (330, 390)],  # the limits; each moves to its own line
-    iob=None, watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None, steps=None, heart=None,
+    watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None, steps=None, heart=None,
     watchText=[98, 137, 70], phoneText=[370, 137, 60, 24], tirText=[361, 166, 110, 24], tirPrefix="TIR ", tirAccent=False,
+    figures=["tir", "reservoir"],  # insulin on board is always in the side panel
     secondHand=None, beam=BEAM, front=FRONT[:2], secondsHub=[233, 233, HUB],
     # which font each line uses, and the most characters it can hold
     letters=dict(date=["soft", 10], age=["soft", 9], phone=["soft", 4], tir=["soft", 8], delta=["white", 6],
                  iob=["cyan", 10], scale=["scale", 4], aodDelta=["aodWhite", 6], aodAge=["aodSoft", 9], bg=["bg", 5], seconds=["seconds", 2]),
-    zones=ma.zones(colour=[104, 306, 113, 88], chart=[217, 306, 145, 88]),
+    zones=ma.zones(colour=[104, 306, 113, 88], chart=[217, 306, 145, 88], figure=[318, 96, 88, 84]),
     slots=ma.slots(timer=[142, 54, 176, 100], cycling=[54, 156, 148, 150], compass=[202, 158, 88, 148],
-                   barometer=[290, 156, 136, 150]),
+                   barometer=[290, 180, 136, 126]),
 )
 LAYOUT["choices"] = ma.CHOICES
 # The outer ring switches the sweep: tap areas all the way round, reaching in as far as the
 # other areas allow.
-for rect in ([0, 0, 142, 90], [142, 0, 176, 54], [318, 0, 148, 118], [406, 118, 60, 38], [426, 156, 40, 150],
+for rect in ([0, 0, 142, 90], [142, 0, 176, 54], [318, 0, 148, 96], [406, 96, 60, 84], [426, 180, 40, 126],
              [362, 306, 104, 160], [104, 394, 258, 72], [0, 306, 104, 160], [0, 154, 54, 152], [0, 90, 78, 64]):
     LAYOUT["zones"] += ma.zones(seconds=rect)
 
@@ -272,12 +273,13 @@ def build():
 
     app = json.loads((ma.VARIANTS / "aura" / "app.json").read_text())
     app["app"].update(appId=LAYOUT["appId"], appName=LAYOUT["title"], description=LAYOUT["title"])
-    app["targets"]["gtr-4"]["module"]["watchface"]["path"] = f"watchface/{NAME}/index"
-    app["targets"]["gtr-4"]["module"]["watchface"]["editable"] = 1
+    for target in app["targets"].values():
+        target["module"]["watchface"]["path"] = f"watchface/{NAME}/index"
     app["i18n"] = {"en-US": {"name": LAYOUT["title"]}}
     (root / "app.json").write_text(json.dumps(app, indent=2) + "\n")
     if not thumbnail.exists():
         Image.open(images / "t0" / "background.png").resize((314, 314), Image.LANCZOS).save(thumbnail)
+    ma.enlarge(NAME)
     print(NAME, "done")
 
 

@@ -17,10 +17,17 @@ ICONS = REPO / "variants" / "common" / "weather"
 FONT = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
 S = 3
 W = 466 * S
+# Layouts are in pixels of a 466x466 screen. Pictures are saved this many times bigger: pictures() sets it for each screen.
+scale = 1
 WHITE, GREY, DIM = (246, 250, 250), (140, 160, 164), (40, 56, 60)
 HIGH, LOW, HR, PHONE = (240, 184, 100), (240, 108, 122), (244, 120, 136), (130, 185, 250)
 TRENDS = {"Flat": 0, "FortyFiveUp": -45, "FortyFiveDown": 45, "SingleUp": -90, "SingleDown": 90,
           "DoubleUp": -90, "DoubleDown": 90, "None": None}
+
+
+def sized(im, w, h):
+    """A picture drawn S times over, reduced to w by h layout pixels on the screen being made."""
+    return im.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
 
 
 def blend(a, b, t):
@@ -55,6 +62,24 @@ WATCHES = {  # the 466x466 round models, as numbered by Zepp OS
 }
 
 
+WATCHES_480 = {  # the 480x480 round models
+    "GTR 3 Pro": (229, 230, 242, 6095106),
+    "Cheetah Pro": (8126720, 8126721),
+    "Balance": (8519936, 8519937, 8519939),
+    "Balance 2": (9568512, 9568513, 9568515, 10486016, 10486017, 10486019),
+    "Balance 3": (11141376, 11141377, 11141379),
+    "Balance Ultra": (11075840, 11075841, 11092224, 11092225),
+    "T-Rex 3": (8716544, 8716545, 8716547),
+    "T-Rex 3 Pro 48mm": (10551552, 10551553, 10551555),
+    "T-Rex Ultra 2": (10879232, 10879233, 10879235),
+    "Active Max": (10813697, 10813699),
+    "Cheetah 2 Ultra": (9961728, 9961729, 9978112, 9978113),
+}
+# Each width of screen the faces are built for: its target in app.json, which is also its folder in assets/,
+# the width of the thumbnail Zepp wants for it, and its watches.
+SCREENS = {466: ("gtr-4", 314, WATCHES), 480: ("gtr-3-pro", 324, WATCHES_480)}
+
+
 def zones(**rects):
     actions = {
         "alarm": {"type": "ALARM_CLOCK"}, "countdown": {"type": "COUNT_DOWN"},
@@ -62,7 +87,7 @@ def zones(**rects):
         "bike": {"type": "OUTDOOR_CYCLING"}, "sunrise": {"type": "SUN_CURRENT"},
         "music": {"screen": "LocalMusicScreen"}, "chart": {"run": "nextChartStyle"},
         "colour": {"run": "nextTheme"}, "steps": {"type": "STEP"}, "heart": {"type": "HEART"},
-        "battery": {"type": "BATTERY"}, "seconds": {"run": "toggleSeconds"},
+        "battery": {"type": "BATTERY"}, "seconds": {"run": "toggleSeconds"}, "figure": {"run": "nextFigure"},
         "compass": {"screen": "CompassScreen"}, "barometer": {"type": "ALTIMETER"},
     }
     return [{"rect": rect, "action": actions[name]} for name, rect in rects.items()]
@@ -112,6 +137,11 @@ EDGE = [zone for rect in ([130, 0, 206, 50], [336, 0, 130, 110], [406, 110, 60, 
         for zone in zones(seconds=rect)]
 
 
+# What a tap on the place for time in range goes through. The badge, on a face with a ring there, is the
+# disc that covers the ring while another figure is shown.
+FIGURES = ["tir", "iob", "reservoir"]
+
+
 # Positions are screen pixels. Text entries are [centre x, centre y, width, size];
 # arcs are [centre x, centre y, radius, start, end, width], 0 degrees at 12 o'clock.
 LAYOUTS = {
@@ -122,12 +152,12 @@ LAYOUTS = {
         weather=[265, 112], weatherSize=34, temperature=[332, 129, 72],
         bg=dict(x=239, centre=192), arrow=[358, 192], arrowSize=40,
         delta=[102, 175, 90, 32], age=[104, 210, 110, 28], ageAccent=False,
-        chart=dict(x=94, y=238, w=272, h=79, clip=212), iob=dict(x=138, y=278, chartX=182, chartW=184),
+        chart=dict(x=94, y=238, w=272, h=79, clip=212), figures=FIGURES, badge=dict(x=233, y=386, r=48),
         watchArc=[233, 233, 214, 238, 302, 7], phoneArc=[233, 233, 214, 122, 58, 7],
         tirArc=[233, 386, 45, 0, 360, 5], stepRing=[126, 367, 44, 0, 360, 5], heartRing=[340, 367, 44, 0, 360, 5],
         steps=[126, 380, 84], heart=[340, 380, 60], watchText=[57, 272, 76], phoneText=[411, 272, 76, 25],
         tirText=[233, 379, 90, 30], tirPrefix="", tirAccent=False, secondHand=234,
-        zones=chart_halves(84, 232, 298, 92),
+        zones=chart_halves(84, 232, 298, 92) + zones(figure=[184, 338, 98, 96]),
         slots=slots(timer=[113, 40, 240, 100], cycling=[84, 140, 298, 92], steps=[84, 324, 100, 90],
                     heart=[282, 324, 100, 90]),
     ),
@@ -138,12 +168,13 @@ LAYOUTS = {
         weather=[268, 119], weatherSize=34, temperature=[336, 137, 70],
         bg=dict(x=243, centre=197), arrow=[372, 197], arrowSize=44,
         delta=[104, 178, 92, 34], age=[104, 214, 110, 28], ageAccent=True,
-        chart=dict(x=50, y=254, w=366, h=84, clip=232), iob=dict(x=96, y=296, chartX=144, chartW=272),
+        chart=dict(x=50, y=254, w=366, h=84, clip=232),
+        figures=FIGURES, badge=dict(x=233, y=394, r=45),
         watchArc=[233, 233, 225, 286, 324, 7], phoneArc=[233, 233, 225, 74, 36, 7],
         tirArc=[233, 394, 38, 0, 360, 6], stepRing=None, heartRing=None,
         steps=[133, 375, 90], heart=[378, 375, 56], watchText=[184, 40, 76], phoneText=[314, 40, 76, 28],
         tirText=[233, 385, 72, 27], tirPrefix="", tirAccent=False, secondHand=226,
-        zones=chart_halves(50, 246, 366, 100),
+        zones=chart_halves(50, 246, 366, 100) + zones(figure=[184, 346, 98, 88]),
         slots=slots(alarm=[110, 56, 123, 98], weather=[233, 56, 123, 98], timer=[50, 154, 366, 92],
                     steps=[60, 346, 124, 88], heart=[282, 346, 124, 88]),
     ),
@@ -154,13 +185,13 @@ LAYOUTS = {
         weather=[264, 125], weatherSize=34, temperature=[334, 143, 72],
         bg=dict(x=238, centre=206), arrow=[388, 200], arrowSize=64,
         delta=[80, 184, 92, 34], age=[80, 222, 112, 29], ageAccent=False,
-        chart=dict(x=42, y=251, w=378, h=94, clip=212), iob=dict(x=88, y=297, chartX=134, chartW=286),
+        chart=dict(x=42, y=251, w=378, h=94, clip=212), figures=FIGURES,
         watchArc=None, phoneArc=None,
         tirArc=[233, 233, 225, 0, 360, 9], stepRing=None, heartRing=None,
         steps=[165, 370, 100], heart=[338, 370, 64], watchText=[184, 406, 84], phoneText=[317, 406, 84, 28],
         tirText=[233, 36, 180, 28], tirPrefix="TIR ", tirAccent=True, secondHand=225,
-        zones=chart_halves(52, 250, 362, 94),
-        slots=slots(alarm=[113, 58, 120, 98], timer=[233, 58, 120, 98], steps=[96, 344, 137, 90],
+        zones=chart_halves(52, 250, 362, 94) + zones(figure=[143, 0, 180, 68]),
+        slots=slots(alarm=[113, 68, 120, 88], timer=[233, 68, 120, 88], steps=[96, 344, 137, 90],
                     heart=[233, 344, 137, 90]),
     ),
     "curves": dict(
@@ -170,12 +201,12 @@ LAYOUTS = {
         weather=[268, 100], weatherSize=32, temperature=[334, 118, 70],
         bg=dict(x=242, centre=202), arrow=[374, 208], arrowSize=48,
         delta=[100, 184, 90, 36], age=[99, 220, 110, 28], ageAccent=False,
-        chart=dict(x=62, y=246, w=342, h=64, clip=230), iob=dict(x=100, y=281, chartX=146, chartW=258),
+        chart=dict(x=62, y=246, w=342, h=64, clip=230), figures=FIGURES, badge=dict(x=233, y=392, r=48),
         watchArc=None, phoneArc=None,
         tirArc=[233, 392, 44, 0, 360, 4], stepRing=None, heartRing=None,
         steps=[134, 368, 90], heart=[378, 368, 56], watchText=[149, 409, 72], phoneText=[340, 409, 72, 25],
         tirText=[233, 384, 80, 28], tirPrefix="", tirAccent=False, secondHand=229,
-        zones=chart_halves(58, 244, 350, 88),
+        zones=chart_halves(58, 244, 350, 88) + zones(figure=[184, 338, 98, 92]),
         slots=slots(calendar=[113, 36, 120, 104], weather=[233, 36, 120, 104], alarm=[58, 144, 350, 100],
                     steps=[68, 334, 114, 88], heart=[284, 334, 114, 88]),
     ),
@@ -186,12 +217,12 @@ LAYOUTS = {
         weather=[264, 35], weatherSize=32, temperature=[326, 52, 60],
         bg=dict(x=233, centre=121), arrow=[233, 286], arrowSize=46,
         delta=[156, 286, 90, 38], age=[319, 286, 110, 28], ageAccent=False,
-        chart=dict(x=110, y=170, w=246, h=74, clip=200), iob=dict(x=136, y=208, chartX=180, chartW=176),
+        chart=dict(x=110, y=170, w=246, h=74, clip=200), figures=FIGURES,
         watchArc=[233, 222, 176, 286, 318, 5], phoneArc=[233, 222, 176, 74, 42, 5],
         tirArc=[233, 222, 150, 232, 128, 4], stepRing=None, heartRing=None,
         steps=[61, 304, 80], heart=[414, 304, 56], watchText=[48, 196, 66], phoneText=[418, 196, 66, 24],
         tirText=[233, 336, 170, 29], tirPrefix="TIR ", tirAccent=True, secondHand=229,
-        zones=chart_halves(104, 166, 258, 88),
+        zones=chart_halves(104, 166, 258, 88) + zones(figure=[121, 256, 224, 92]),
         slots=slots(heart=[352, 254, 98, 88], steps=[16, 254, 98, 88], alarm=[121, 350, 112, 98],
                     timer=[233, 350, 112, 98]),
     ),
@@ -280,7 +311,7 @@ class Canvas:
 
     def save(self, path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.im.resize((self.im.width // S, self.im.height // S), Image.LANCZOS).save(path)
+        sized(self.im, self.im.width // S, self.im.height // S).save(path)
 
 
 # Curves: softly raised and sunken shapes, cut from circles.
@@ -336,7 +367,7 @@ def well_colours(t):
     return blend((5, 10, 13), t["inner"], 0.15), blend((12, 22, 26), t["inner"], 0.3)
 
 
-def curves_background(c, t):
+def curves_background(c, t, ring):
     c.im.paste((7, 10, 13, 255), (0, 0, W, W))
     outer = circle(233, 233, 228)
     panel = blend((36, 45, 53), t["top"], 0.22), blend((19, 25, 31), t["bottom"], 0.3)
@@ -345,8 +376,8 @@ def curves_background(c, t):
     middle = ImageChops.subtract(ImageChops.subtract(outer, circle(233, -330, 483)), circle(233, 797, 483))
     sunken(c.im, soften(middle, 12), *well_colours(t))
     sunken(c.im, circle(233, 392, 50), *well_colours(t))
-    c.arc(233, 392, 44, 0, 360, 4, DIM)
-    c.text(233, 413, "TIR", 22, t["accent"])
+    c.arc(233, 392, 44, 0, 360, 4 if ring == "TIR" else 1.5, DIM)
+    c.text(233, 413, ring, 22, t["accent"])
     for x, y, kind, size, colour in ((84, 366, "steps", 20, t["accent"]), (344, 366, "heart", 20, HR),
                                      (105, 407, "watch", 21, t["accent"]), (292, 407, "phone", 21, PHONE)):
         c.icon(kind, x, y, size, colour)
@@ -369,10 +400,11 @@ def dial_background(c, t):
         c.icon(kind, x, y, size, colour)
 
 
-def background(name, t, path):
+def background(name, t, path, ring="TIR"):
+    """ring names the figure in the ring. For any but time in range it is a plain circle, and only its disc is saved."""
     c = Canvas(colour=(0, 0, 0, 255))
     if name == "curves":
-        curves_background(c, t)
+        curves_background(c, t, ring)
     elif name == "dial":
         dial_background(c, t)
     elif name == "chrono":
@@ -384,12 +416,12 @@ def background(name, t, path):
         c.arc(233, 233, 214, 58, 122, 7, DIM)
         for cx, cy, r in ((126, 367, 44), (233, 386, 45), (340, 367, 44)):
             c.dot(cx, cy, r + 3, (6, 16, 18))
-            c.arc(cx, cy, r, 0, 360, 5, DIM)
+            c.arc(cx, cy, r, 0, 360, 1.5 if cx == 233 and ring != "TIR" else 5, DIM)
         c.icon("watch", 54, 242, 26, t["accent"])
         c.icon("phone", 412, 242, 26, PHONE)
         c.icon("steps", 126, 351, 20, t["mid"])
         c.icon("heart", 340, 351, 20, HR)
-        c.text(233, 410, "TIR", 22, t["accent"])
+        c.text(233, 410, ring, 22, t["accent"])
         c.arc(358, 192, 30, 0, 360, 2.5, t["deep"])
     elif name == "glass":
         c.radial(t["inner"], blend(t["inner"], (0, 0, 0), 0.82))
@@ -404,14 +436,18 @@ def background(name, t, path):
             c.card(x0, 353, x1, 397, 22, t["top"], t["bottom"], t["edge"])
             c.icon(kind, x0 + 24, 375, 20, HR if kind == "heart" else t["accent"])
         c.dot(233, 394, 44, blend(t["bottom"], (0, 0, 0), 0.5))
-        c.arc(233, 394, 38, 0, 360, 6, DIM)
-        c.text(233, 412, "TIR", 22, t["accent"])
+        c.arc(233, 394, *((38, 0, 360, 6, DIM) if ring == "TIR" else (43, 0, 360, 1.5, t["edge"])))
+        c.text(233, 412, ring, 22, t["accent"])
     else:
         c.radial(t["inner"], (0, 0, 0))
         c.arc(233, 233, 225, 0, 360, 9, DIM)
         for x, y, kind, size, colour in ((108, 370, "steps", 20, t["accent"]), (295, 370, "heart", 20, HR),
                                          (134, 406, "watch", 23, t["accent"]), (264, 406, "phone", 23, PHONE)):
             c.icon(kind, x, y, size, colour)
+    if ring != "TIR":
+        x, y, r = (LAYOUTS[name]["badge"][key] for key in "xyr")
+        c.im.putalpha(circle(x, y, r))
+        c.im = c.im.crop([v * S for v in (x - r, y - r, x + r, y + r)])
     c.save(path)
 
 
@@ -438,14 +474,14 @@ def glyphs(folder, size, top, bottom=None, weight="Medium", chars="0123456789", 
                 draw.line([(0, y), (mask.width, y)], fill=blend(top, bottom, y / mask.height))
         fill = fill.convert("RGBA")
         fill.putalpha(mask)
-        fill.resize((w, height), Image.LANCZOS).save(folder / f"{names[i] if names else c}.png")
+        sized(fill, w, height).save(folder / f"{names[i] if names else c}.png")
     return width, height
 
 
 def colon(folder, size, colour, weight):
     f = font(size, weight)
-    w, _ = glyphs(folder, size, colour, weight=weight, chars=":", names=["colon"])
-    return Image.open(folder / "colon.png").width
+    glyphs(folder, size, colour, weight=weight, chars=":", names=["colon"])
+    return round(Image.open(folder / "colon.png").width / scale)
 
 
 def arrows(folder, size, colour):
@@ -474,6 +510,7 @@ def arrows(folder, size, colour):
 
 def weather_icons(folder, size):
     """The WD-Color set without its black backing."""
+    size = round(size * scale)
     folder.mkdir(parents=True, exist_ok=True)
     for i in range(29):
         icon = Image.open(ICONS / f"{i}.png").convert("RGBA")
@@ -551,8 +588,8 @@ def edit_pictures(folder, face, L, bright, soft):
     for line, dy in zip(EDIT_HINT, (-14, 14)):
         c.text(x + w / 2, y + h / 2 + dy, line, 23, WHITE)
     c.save(folder / "background.png")
-    Image.new("RGBA", (88, 28), (0, 0, 0, 0)).save(folder / "tip.png")
-    pictures = {choice["name"]: choice_icon(choice["name"], WHITE).resize((44, 44), Image.LANCZOS) for choice in CHOICES}
+    Image.new("RGBA", (round(88 * scale), round(28 * scale)), (0, 0, 0, 0)).save(folder / "tip.png")
+    pictures = {choice["name"]: sized(choice_icon(choice["name"], WHITE), 44, 44) for choice in CHOICES}
     for slot in L["slots"]:
         _, _, w, h = slot["rect"]
         out = folder / str(slot["id"])
@@ -560,16 +597,19 @@ def edit_pictures(folder, face, L, bright, soft):
         for state, colour, width in (("on", bright, 3), ("off", soft, 1.5)):
             im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
             ImageDraw.Draw(im).rounded_rectangle([S, S, (w - 2) * S, (h - 2) * S], 14 * S, outline=colour + (255,), width=round(width * S))
-            im.resize((w, h), Image.LANCZOS).save(out / f"{state}.png")
+            sized(im, w, h).save(out / f"{state}.png")
         for name, picture in pictures.items():
-            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-            im.alpha_composite(picture, ((w - 44) // 2 + slot["shift"], (h - 44) // 2 - 12))
+            im = Image.new("RGBA", (round(w * scale), round(h * scale)), (0, 0, 0, 0))
+            im.alpha_composite(picture, (round(((w - 44) // 2 + slot["shift"]) * scale), round(((h - 44) // 2 - 12) * scale)))
             im.save(out / f"{name}.png")
 
 
-def build(name, L):
-    root = VARIANTS / name
-    images = root / "assets" / "gtr-4" / "images"
+def pictures(name, L, screen):
+    """Draw a face's pictures for one screen. Returns the sizes, in layout pixels, that the layout needs."""
+    global scale
+    target, preview, _ = SCREENS[screen]
+    scale = screen / 466
+    images = VARIANTS / name / "assets" / target / "images"
     thumbnail = images / "preview.png"
     kept = thumbnail.read_bytes() if thumbnail.exists() else None
     shutil.rmtree(images, ignore_errors=True)
@@ -589,6 +629,9 @@ def build(name, L):
         colon_w = colon(folder, time_size, t["accent"] if L["time"]["themed"] else WHITE, weight)
         _, pct_h = glyphs(folder / "pct", sizes["pct"], t["accent"], chars=digits + ["%"], names=digits + ["percent"])
         arrows(folder / "arrow", L["arrowSize"], t["accent"])
+        if L.get("badge"):
+            background(name, t, folder / "iob.png", "IOB")
+            background(name, t, folder / "reservoir.png", "RES")
     glyphs(images / "white" / "time", time_size, WHITE, weight=weight)
     colon(images / "white", time_size, WHITE, weight)
     glyphs(images / "aod" / "time", time_size, (160, 160, 160), weight=weight)
@@ -609,10 +652,41 @@ def build(name, L):
         hand.save(images / "second.png")
 
     edit_pictures(images / "edit", Image.open(images / "t0" / "background.png"), L, THEMES[0]["accent"], GREY)
+    if not thumbnail.exists():
+        Image.open(images / "t0" / "background.png").resize((preview, preview), Image.LANCZOS).save(thumbnail)
+    scale = 1
+    return time_w, time_h, colon_w, bg_h, small_h, pct_h
+
+
+def enlarge(name):
+    """Make a face's 480x480 pictures from its finished 466x466 ones, for the faces that draw their own.
+
+    The thumbnail is left out: tools/draw-faces.sh makes it for each screen."""
+    (small, _, _), (large, preview, _) = SCREENS[466], SCREENS[480]
+    source, out = (VARIANTS / name / "assets" / target / "images" for target in (small, large))
+    thumbnail = out / "preview.png"
+    kept = thumbnail.read_bytes() if thumbnail.exists() else None
+    shutil.rmtree(out, ignore_errors=True)
+    for path in sorted(source.rglob("*.png")):
+        im = Image.open(path).convert("RGBA")
+        to = out / path.relative_to(source)
+        to.parent.mkdir(parents=True, exist_ok=True)
+        im.resize((round(im.width * 480 / 466), round(im.height * 480 / 466)), Image.LANCZOS).save(to)
+    if kept:
+        thumbnail.write_bytes(kept)
+    else:
+        Image.open(source / "preview.png").resize((preview, preview), Image.LANCZOS).save(thumbnail)
+
+
+def build(name, L):
+    root = VARIANTS / name
+    time_w, time_h, colon_w, bg_h, small_h, pct_h = [pictures(name, L, screen) for screen in SCREENS][0]
 
     layout = {k: v for k, v in L.items() if k not in ("title", "appId", "fonts", "timeFaded", "weatherSize")}
     layout["time"] = dict(y=round(L["time"]["centre"] - time_h / 2), w=time_w, colon=colon_w, themed=L["time"]["themed"])
     layout["bg"] = dict(x=L["bg"]["x"], y=round(L["bg"]["centre"] - bg_h / 2), height=bg_h)
+    if "badge" in L:
+        layout["badge"] = [L["badge"]["x"] - L["badge"]["r"], L["badge"]["y"] - L["badge"]["r"]]
     layout["smallHeight"], layout["pctHeight"] = small_h, pct_h
     layout["zones"] = EDGE + L["zones"]
     layout["choices"] = CHOICES
@@ -634,7 +708,7 @@ def build(name, L):
 
     app = {
         "configVersion": "v2",
-        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 4, "name": "2.2.0"},
+        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 5, "name": "2.3.0"},
                 "vender": "paulr", "description": "", "icon": "", "cover": []},
         "permissions": [],
         "runtime": {"apiVersion": {"compatible": "1.0.0", "target": "1.0.0", "minVersion": "1.0.0"}},
@@ -643,18 +717,17 @@ def build(name, L):
         "defaultLanguage": "en-US",
         "debug": False,
     }
-    platforms = [{"name": f"{watch} {i}", "deviceSource": source}
-                 for watch, sources in WATCHES.items() for i, source in enumerate(sources, 1)]
     app["app"].update(appId=L["appId"], appName=L["title"], description=L["title"],
                       icon="images/preview.png", cover=["images/preview.png"])
-    app["targets"] = {"gtr-4": {
+    # designWidth is the layout's: px() in the code scales it to the screen.
+    app["targets"] = {target: {
         "module": {"watchface": {"path": f"watchface/{name}/index", "main": 1, "editable": 1, "lockscreen": 1},
                    "app-side": {"path": "app-side/index"}},
-        "platforms": platforms, "designWidth": 466}}
+        "platforms": [{"name": f"{watch} {i}", "deviceSource": source}
+                      for watch, sources in watches.items() for i, source in enumerate(sources, 1)],
+        "designWidth": 466} for target, _, watches in SCREENS.values()}
     app["i18n"] = {"en-US": {"name": L["title"]}}
     (root / "app.json").write_text(json.dumps(app, indent=2) + "\n")
-    if not thumbnail.exists():
-        Image.open(images / "t0" / "background.png").resize((314, 314), Image.LANCZOS).save(thumbnail)
     print(name, "done")
 
 

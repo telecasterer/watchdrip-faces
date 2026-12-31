@@ -78,13 +78,13 @@ is one, as its sky sets the colours.
 
 | Face | For | Taps |
 |---|---|---|
-| Chrono | Training and timing | timer, cycling, steps, heart rate, chart style, colour |
-| Glass | Everyday, a bit of everything | alarm, weather, timer, steps, heart rate, chart style, colour |
-| Aura | Glucose above all | alarm, timer, steps, heart rate, chart style, colour |
-| Curves | Planning the day | calendar, weather, alarm, steps, heart rate, chart style, colour |
-| Dial | Health at a glance | heart rate, steps, alarm, timer, chart style, colour |
+| Chrono | Training and timing | timer, cycling, steps, heart rate, chart style, colour, TIR/IOB/reservoir |
+| Glass | Everyday, a bit of everything | alarm, weather, timer, steps, heart rate, chart style, colour, TIR/IOB/reservoir |
+| Aura | Glucose above all | alarm, timer, steps, heart rate, chart style, colour, TIR/IOB/reservoir |
+| Curves | Planning the day | calendar, weather, alarm, steps, heart rate, chart style, colour, TIR/IOB/reservoir |
+| Dial | Health at a glance | heart rate, steps, alarm, timer, chart style, colour, TIR/IOB/reservoir |
 | Winter | Days out in the cold | weather, alarm, timer, battery, chart style |
-| Radar | Outdoors | compass, barometer, cycling, timer, chart style, colour |
+| Radar | Outdoors | compass, barometer, cycling, timer, chart style, colour, TIR/reservoir |
 | Skeleton | A mechanical watch to look at | timer, battery, compass, cycling, chart style, colour |
 
 ## 6. Zepp versions

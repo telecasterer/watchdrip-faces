@@ -1,13 +1,18 @@
 // The colour theme, the chart style, whether the seconds dot is on, when the
-// radar sweep ends and whether there has ever been insulin on board, remembered across reloads and restarts.
+// radar sweep ends, whether there has ever been insulin on board or a reservoir level, and the figure
+// chosen on a face with a choice of them, remembered across reloads and restarts.
 import {readFileSync, writeFileSync} from "../../shared/fs";
 
 const FILE = "face_style.json";
 
-export const style = {theme: 0, graph: 0, iob: false, seconds: true, sweepUntil: 0};
+const FIGURES = ["tir", "iob", "reservoir"];
+
+export const style = {theme: 0, graph: 0, iob: false, reservoir: false, figure: "tir", seconds: true, sweepUntil: 0};
 
 export function loadStyle(themeCount, chartStyles) {
     style.iob = false;
+    style.reservoir = false;
+    style.figure = "tir";
     style.seconds = true;
     style.sweepUntil = 0;
     try {
@@ -15,6 +20,8 @@ export function loadStyle(themeCount, chartStyles) {
         if (saved.theme >= 0 && saved.theme < themeCount) style.theme = saved.theme;
         if (saved.graph >= 0 && saved.graph < chartStyles) style.graph = saved.graph;
         style.iob = saved.iob === true;
+        style.reservoir = saved.reservoir === true;
+        if (FIGURES.includes(saved.figure)) style.figure = saved.figure;
         style.seconds = saved.seconds !== false;
         style.sweepUntil = Number(saved.sweepUntil) || 0;
     } catch (e) {

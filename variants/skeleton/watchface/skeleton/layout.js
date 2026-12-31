@@ -49,7 +49,6 @@ export const LAYOUT = {
     },
     "chartStyle": 2,
     "chartHours": false,
-    "iob": null,
     "iobLine": [
         202,
         331,

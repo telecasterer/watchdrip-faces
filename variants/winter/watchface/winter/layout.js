@@ -53,7 +53,6 @@ export const LAYOUT = {
         "h": 72,
         "clip": 232
     },
-    "iob": null,
     "watchArc": null,
     "phoneArc": null,
     "tirArc": null,

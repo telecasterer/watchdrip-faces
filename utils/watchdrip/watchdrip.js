@@ -1,3 +1,6 @@
+// Gets the readings on Zepp OS before 3, by asking WatchDrip+ on the phone over Bluetooth. start() sets a timer
+// running forceFetchInfo(), which asks when a new reading is due and hands it to the face's callbacks.
+// Newer watches use watchdripV3.js, which has the same calls. See DEVELOPING.md.
 import {getGlobal} from "../../shared/global";
 import {
     WATCHDRIP_ALARM_CONFIG_DEFAULTS,

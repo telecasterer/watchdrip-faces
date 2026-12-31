@@ -14,15 +14,16 @@ SAMPLE = {"data.STEP": "6214", "data.HEART": "68", "data.BATTERY": "72", "data.W
 F = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
 S = 3  # drawn three times over, then reduced
 GAP = 10
+TARGETS = {466: "gtr-4", 480: "gtr-3-pro"}  # the folder of pictures for each screen
 
 
 @functools.lru_cache(maxsize=None)  # the pictures share many of their frames
-def draw(name, theme=0, trend=None, aod=False, graph=None, second=None):
-    A = REPO / "build" / name / "assets" / "gtr-4"
+def draw(name, theme=0, trend=None, aod=False, graph=None, second=None, screen=466):
+    A = REPO / "build" / name / "assets" / TARGETS[screen]
     shown = subprocess.run(["node", str(REPO / "tools" / "draw" / "run.mjs"), str(A.parents[1]), name, str(theme)],
                            capture_output=True, text=True, check=True, timeout=60,
                            env={**os.environ, **({"TREND": trend} if trend else {}), **({"AOD": "1"} if aod else {}), **({"GRAPH": str(graph)} if graph is not None else {}),
-                                **({"SECOND": str(second)} if second is not None else {})}).stdout
+                                "SCREEN": str(screen), **({"SECOND": str(second)} if second is not None else {})}).stdout
     widgets = json.loads(shown)
 
     def img(p):
@@ -31,7 +32,7 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None):
     def hexc(c):
         return "#%06x" % c
 
-    im = Image.new("RGBA", (466 * S, 466 * S), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+    im = Image.new("RGBA", (screen * S, screen * S), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
     def put(src, x, y):
         im.alpha_composite(src.resize((src.width * S, src.height * S), Image.LANCZOS), (int(x) * S, int(y) * S))
     def row(chars, x, y, space=0):
@@ -89,8 +90,8 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None):
             turn(w["src"], w["center_x"], w["center_y"], w["x"], w["y"], w["start_angle"] + (w["end_angle"] - w["start_angle"]) * level)
     mask = Image.new("L", im.size, 0)
     ImageDraw.Draw(mask).ellipse([0, 0, im.width - 1, im.height - 1], fill=255)
-    face = im.resize((466, 466), Image.LANCZOS)
-    face.putalpha(mask.resize((466, 466), Image.LANCZOS))
+    face = im.resize((screen, screen), Image.LANCZOS)
+    face.putalpha(mask.resize((screen, screen), Image.LANCZOS))
     return face
 
 
@@ -232,8 +233,10 @@ if __name__ == "__main__":
     for name, face in zip(NAMES, faces):
         face.save(REPO / "docs" / "img" / f"{name}.png")
     for name, face in zip(NAMES, faces):
-        face.resize((314, 314), Image.LANCZOS).save(
-            REPO / "variants" / name / "assets" / "gtr-4" / "images" / "preview.png")
+        for target, size in (("gtr-4", 314), ("gtr-3-pro", 324)):
+            images = REPO / "variants" / name / "assets" / target / "images"
+            if images.exists():
+                face.resize((size, size), Image.LANCZOS).save(images / "preview.png")
     # four across, the rest centred underneath
     sheet_of(faces).save(REPO / "docs" / "faces.png")
     edits = [draw_edit(n) for n in NAMES]

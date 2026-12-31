@@ -1,3 +1,6 @@
+// Gets the readings on Zepp OS 3 or later, from a file on the watch: the one WatchDrip+ Service keeps, or
+// else the one of the WatchDrip+ watch app, which is started to refresh it. start() sets a timer running
+// forceFetchInfo(), which hands anything new to the face's callbacks. See DEVELOPING.md.
 import { getGlobal } from "../../shared/global";
 import { WATCHDRIP_APP_ID, WF_INFO_FILE } from "../config/global-constants";
 import { str2json } from "../../shared/data";

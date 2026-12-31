@@ -5,8 +5,8 @@
     "appName": "PR Dial",
     "appType": "watchface",
     "version": {
-      "code": 4,
-      "name": "2.2.0"
+      "code": 5,
+      "name": "2.3.0"
     },
     "vender": "paulr",
     "description": "PR Dial",
@@ -120,6 +120,170 @@
         {
           "name": "Active 3 Premium 4",
           "deviceSource": 10944768
+        }
+      ],
+      "designWidth": 466
+    },
+    "gtr-3-pro": {
+      "module": {
+        "watchface": {
+          "path": "watchface/dial/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        },
+        "app-side": {
+          "path": "app-side/index"
+        }
+      },
+      "platforms": [
+        {
+          "name": "GTR 3 Pro 1",
+          "deviceSource": 229
+        },
+        {
+          "name": "GTR 3 Pro 2",
+          "deviceSource": 230
+        },
+        {
+          "name": "GTR 3 Pro 3",
+          "deviceSource": 242
+        },
+        {
+          "name": "GTR 3 Pro 4",
+          "deviceSource": 6095106
+        },
+        {
+          "name": "Cheetah Pro 1",
+          "deviceSource": 8126720
+        },
+        {
+          "name": "Cheetah Pro 2",
+          "deviceSource": 8126721
+        },
+        {
+          "name": "Balance 1",
+          "deviceSource": 8519936
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 8519937
+        },
+        {
+          "name": "Balance 3",
+          "deviceSource": 8519939
+        },
+        {
+          "name": "Balance 2 1",
+          "deviceSource": 9568512
+        },
+        {
+          "name": "Balance 2 2",
+          "deviceSource": 9568513
+        },
+        {
+          "name": "Balance 2 3",
+          "deviceSource": 9568515
+        },
+        {
+          "name": "Balance 2 4",
+          "deviceSource": 10486016
+        },
+        {
+          "name": "Balance 2 5",
+          "deviceSource": 10486017
+        },
+        {
+          "name": "Balance 2 6",
+          "deviceSource": 10486019
+        },
+        {
+          "name": "Balance 3 1",
+          "deviceSource": 11141376
+        },
+        {
+          "name": "Balance 3 2",
+          "deviceSource": 11141377
+        },
+        {
+          "name": "Balance 3 3",
+          "deviceSource": 11141379
+        },
+        {
+          "name": "Balance Ultra 1",
+          "deviceSource": 11075840
+        },
+        {
+          "name": "Balance Ultra 2",
+          "deviceSource": 11075841
+        },
+        {
+          "name": "Balance Ultra 3",
+          "deviceSource": 11092224
+        },
+        {
+          "name": "Balance Ultra 4",
+          "deviceSource": 11092225
+        },
+        {
+          "name": "T-Rex 3 1",
+          "deviceSource": 8716544
+        },
+        {
+          "name": "T-Rex 3 2",
+          "deviceSource": 8716545
+        },
+        {
+          "name": "T-Rex 3 3",
+          "deviceSource": 8716547
+        },
+        {
+          "name": "T-Rex 3 Pro 48mm 1",
+          "deviceSource": 10551552
+        },
+        {
+          "name": "T-Rex 3 Pro 48mm 2",
+          "deviceSource": 10551553
+        },
+        {
+          "name": "T-Rex 3 Pro 48mm 3",
+          "deviceSource": 10551555
+        },
+        {
+          "name": "T-Rex Ultra 2 1",
+          "deviceSource": 10879232
+        },
+        {
+          "name": "T-Rex Ultra 2 2",
+          "deviceSource": 10879233
+        },
+        {
+          "name": "T-Rex Ultra 2 3",
+          "deviceSource": 10879235
+        },
+        {
+          "name": "Active Max 1",
+          "deviceSource": 10813697
+        },
+        {
+          "name": "Active Max 2",
+          "deviceSource": 10813699
+        },
+        {
+          "name": "Cheetah 2 Ultra 1",
+          "deviceSource": 9961728
+        },
+        {
+          "name": "Cheetah 2 Ultra 2",
+          "deviceSource": 9961729
+        },
+        {
+          "name": "Cheetah 2 Ultra 3",
+          "deviceSource": 9978112
+        },
+        {
+          "name": "Cheetah 2 Ultra 4",
+          "deviceSource": 9978113
         }
       ],
       "designWidth": 466

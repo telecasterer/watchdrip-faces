@@ -61,7 +61,7 @@ LAYOUT = dict(
     weather=[270, 33], temperature=[336, 50, 66], weatherSize=32,
     bg=dict(x=176, centre=196), arrow=[344, 218], arrowSize=ARROW,
     delta=[118, 246, 84, 31], age=[212, 247, 110, 29], ageAccent=True,
-    chart=CHART, iob=None, watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None,
+    chart=CHART, watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None,
     steps=None, heart=None, watchText=[204, 404, 84], phoneText=[350, 404, 84, 26], phoneInk=True,
     tirText=None, tirPrefix="", tirAccent=False, secondHand=None,
     sky=SKY, lights=True, limits=False,
@@ -436,11 +436,13 @@ def build():
 
     app = json.loads((ma.VARIANTS / "aura" / "app.json").read_text())
     app["app"].update(appId=L["appId"], appName=L["title"], description=L["title"])
-    app["targets"]["gtr-4"]["module"]["watchface"]["path"] = f"watchface/{NAME}/index"
+    for target in app["targets"].values():
+        target["module"]["watchface"]["path"] = f"watchface/{NAME}/index"
     app["i18n"] = {"en-US": {"name": L["title"]}}
     (root / "app.json").write_text(json.dumps(app, indent=2) + "\n")
     if not thumbnail.exists():
         Image.open(images / "t2" / "background.png").resize((314, 314), Image.LANCZOS).save(thumbnail)
+    ma.enlarge(NAME)
     print(NAME, "done")
 
 

@@ -49,7 +49,7 @@ LAYOUT = dict(
     bg=dict(x=GLASS[0], centre=GLASS[1] - 20), wordSize=36, noDataSize=24,
     arrow=[GLASS[0] - 30, GLASS[1] + 18], arrowSize=28, moodArrows=True, themedValue=True,
     delta=[GLASS[0] + 18, GLASS[1] + 18, 70, 29], age=[GLASS[0], GLASS[1] + 43, 80, 26], shortAge=True, ageAccent=False,
-    chart=CHART, chartStyle=2, chartHours=False, iob=None, iobLine=[202, 331, 88, 27],
+    chart=CHART, chartStyle=2, chartHours=False, iobLine=[202, 331, 88, 27],
     watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None, steps=None, heart=None,
     watchText=None, phoneText=None, tirText=[344, 331, 100, 27, "right"], tirPrefix="TIR ", tirAccent=False, secondHand=None,
     letters=dict(date=["pale", 6], iob=["pale", 9], tir=["pale", 8], age=["soft", 9], delta=["delta0", 6], bg=["bg0", 5],
@@ -241,12 +241,13 @@ def build():
 
     app = json.loads((ma.VARIANTS / "aura" / "app.json").read_text())
     app["app"].update(appId=LAYOUT["appId"], appName=LAYOUT["title"], description=LAYOUT["title"])
-    app["targets"]["gtr-4"]["module"]["watchface"]["path"] = f"watchface/{NAME}/index"
-    app["targets"]["gtr-4"]["module"]["watchface"]["editable"] = 1
+    for target in app["targets"].values():
+        target["module"]["watchface"]["path"] = f"watchface/{NAME}/index"
     app["i18n"] = {"en-US": {"name": LAYOUT["title"]}}
     (root / "app.json").write_text(json.dumps(app, indent=2) + "\n")
     if not thumbnail.exists():
         Image.open(images / "t0" / "background.png").resize((314, 314), Image.LANCZOS).save(thumbnail)
+    ma.enlarge(NAME)
     print(NAME, "done")
 
 

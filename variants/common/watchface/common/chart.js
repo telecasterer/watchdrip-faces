@@ -20,15 +20,15 @@ function blend(a, b, t) {
 }
 
 export class Chart {
-    // box: {x, y, w, h, clip}. clip is a radius about the screen
-    // centre below which the chart may not reach. look() gives the current
+    // box: {x, y, w, h, clip}, in the layout's own pixels; the chart is drawn in the screen's.
+    // clip is a radius about the screen centre below which the chart may not reach. look() gives the current
     // {line, backdrop, style, msPerUnit}; onDrawn runs after the widgets are made.
     // look() may also give snow, which fills the chart and keeps the scale steady so that it suits the
     // landscape (otherwise the scale fits the limits and the readings), and plain, which
     // leaves out the hours label, the hour ticks and the white dot on the latest reading. hours
     // set to false leaves out only the label.
     constructor(box, look, onDrawn) {
-        this.box = box;
+        this.place(box);
         this.look = look;
         this.onDrawn = onDrawn;
         this.visibility = true;
@@ -40,6 +40,13 @@ export class Chart {
         this.pending = null;
         this.lines = null;
         this.viewport = null;
+    }
+
+    place(box) {
+        this.box = {};
+        Object.keys(box).forEach((key) => {
+            this.box[key] = Math.round(px(box[key]));
+        });
     }
 
     setViewport(viewport) {
@@ -73,7 +80,7 @@ export class Chart {
     }
 
     tagBox() {
-        return {x: this.box.x + 2, y: this.box.y - 4, w: 64, h: 30};
+        return {x: this.box.x + 2, y: this.box.y - 4, w: px(64), h: px(30)};
     }
 
     // Making widgets is slow. When only colours differ from what is on screen,
@@ -91,7 +98,7 @@ export class Chart {
             this.widgets = next.map((s) => hmUI.createWidget(hmUI.widget.FILL_RECT,
                 {...s, show_level: hmUI.show_level.ONLY_NORMAL}));
             if (!this.untagged) this.tag = hmUI.createWidget(hmUI.widget.TEXT, {
-                ...this.tagBox(), text_size: 22, color: this.tagColour, text: this.span,
+                ...this.tagBox(), text_size: px(22), color: this.tagColour, text: this.span,
                 align_h: hmUI.align.LEFT, align_v: hmUI.align.CENTER_V, show_level: hmUI.show_level.ONLY_NORMAL,
             });
             this.onDrawn();
@@ -134,9 +141,10 @@ export class Chart {
         const Y = (v) => box.y + box.h - (Math.min(high, Math.max(low, v)) - low) / (high - low) * box.h;
         let high = full;
         const colour = (v) => v > upper ? 0xf0b864 : v < lower ? 0xf06c7a : line;
+        const centre = px(233);
         const floor = (x) => {
-            const dx = Math.min(box.clip, Math.abs(x - 233));
-            return Math.min(box.y + box.h, 233 + Math.sqrt(box.clip * box.clip - dx * dx));
+            const dx = Math.min(box.clip, Math.abs(x - centre));
+            return Math.min(box.y + box.h, centre + Math.sqrt(box.clip * box.clip - dx * dx));
         };
 
         const points = [];
@@ -180,7 +188,7 @@ export class Chart {
             const snowy = snow !== undefined;
             (snowy && shown.length ? [shown] : runs).forEach((run) => {
                 let k = 0;
-                const from = snowy ? 0 : X(run[0][0]), to = snowy ? 466 : X(run[run.length - 1][0]);
+                const from = snowy ? 0 : X(run[0][0]), to = snowy ? 2 * centre : X(run[run.length - 1][0]);
                 for (let x = from; x < to; x += COLUMN) {
                     let v;
                     [v, k] = along(run, x + 4, k);
@@ -200,7 +208,8 @@ export class Chart {
             });
         }
 
-        this.limits = [[upper, Y(upper)], [lower, Y(lower)]];  // each limit and its height on the screen
+        // each limit and its height on the screen, in the layout's pixels
+        this.limits = [[upper, Y(upper) * 233 / centre], [lower, Y(lower) * 233 / centre]];
         if (limits !== false) {
             this.rect(box.x, Y(upper), box.w, 1, HIGH_LINE);
             this.rect(box.x, Y(lower), box.w, 1, LOW_LINE);

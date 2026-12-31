@@ -26,8 +26,16 @@ REPO = Path(__file__).resolve().parent.parent
 FACES = ("chrono", "glass", "aura", "curves", "dial", "radar", "skeleton", "winter")
 SITE = "telecasterer.github.io/watchdrip-faces"  # change this if you fork
 NEVER = 2147483647
-# zeus builds one package for each processor. The GTR 4 has its own.
-SUFFIX = {"ZPS": "", "NXP": "-gtr4"}
+# zeus builds one package for each kind of screen and processor. The GTR 4 has its own.
+SUFFIX = {("466x466", "ZPS"): "", ("466x466", "NXP"): "-gtr4"}
+
+
+def suffix(entry):
+    platform = entry["platforms"][0]
+    screen, processor = platform["screenResolution"], platform["cpuPlatform"]
+    if screen == "480x480":
+        return "-480" if processor == "ZPS" else f"-480-{processor.lower()}"
+    return SUFFIX[screen, processor]
 
 
 def patched_device(device):
@@ -68,7 +76,7 @@ console.log(JSON.stringify(code.modules));"""
 def release(face):
     subprocess.run([str(REPO / "tools" / "build-variant.sh"), face, "build"], check=True, capture_output=True)
     [zab] = (REPO / "build" / face / "dist").glob("*.zab")
-    [picture] = (REPO / "variants" / face / "assets").glob("*/images/preview.png")
+    picture = REPO / "variants" / face / "assets" / "gtr-4" / "images" / "preview.png"
     app = json.loads((REPO / "variants" / face / "app.json").read_text())["app"]
     docs = REPO / "docs"
     for folder in ("packages", "install"):
@@ -76,11 +84,11 @@ def release(face):
     shutil.copy(picture, docs / "install" / f"{face}.png")
     with zipfile.ZipFile(zab) as bundle:
         built = json.loads(bundle.read("manifest.json"))["zpks"]
-        kinds = sorted(entry["platforms"][0]["cpuPlatform"] for entry in built)
-        if kinds != sorted(SUFFIX):
-            sys.exit(f"{face}: expected packages for {sorted(SUFFIX)}, got {kinds}")
+        kinds = sorted(suffix(entry) for entry in built)
+        if len(set(kinds)) < len(kinds) or not set(SUFFIX.values()) <= set(kinds):
+            sys.exit(f"{face}: expected one package for each of {sorted(SUFFIX.values())}, got {kinds}")
         for entry in built:
-            name = face + SUFFIX[entry["platforms"][0]["cpuPlatform"]]
+            name = face + suffix(entry)
             with zipfile.ZipFile(io.BytesIO(bundle.read(entry["name"]))) as zpk:
                 package = patched_device(zpk.read("device.zip"))
             (docs / "packages" / f"pr-{name}.zip").write_bytes(package)

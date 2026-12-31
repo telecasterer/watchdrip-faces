@@ -85,7 +85,6 @@ export const LAYOUT = {
             ]
         }
     ],
-    "iob": null,
     "watchArc": null,
     "phoneArc": null,
     "tirArc": null,
@@ -112,6 +111,10 @@ export const LAYOUT = {
     ],
     "tirPrefix": "TIR ",
     "tirAccent": false,
+    "figures": [
+        "tir",
+        "reservoir"
+    ],
     "secondHand": null,
     "beam": {
         "w": 218,
@@ -199,6 +202,17 @@ export const LAYOUT = {
         },
         {
             "rect": [
+                318,
+                96,
+                88,
+                84
+            ],
+            "action": {
+                "run": "nextFigure"
+            }
+        },
+        {
+            "rect": [
                 0,
                 0,
                 142,
@@ -224,7 +238,7 @@ export const LAYOUT = {
                 318,
                 0,
                 148,
-                118
+                96
             ],
             "action": {
                 "run": "toggleSeconds"
@@ -233,9 +247,9 @@ export const LAYOUT = {
         {
             "rect": [
                 406,
-                118,
+                96,
                 60,
-                38
+                84
             ],
             "action": {
                 "run": "toggleSeconds"
@@ -244,9 +258,9 @@ export const LAYOUT = {
         {
             "rect": [
                 426,
-                156,
+                180,
                 40,
-                150
+                126
             ],
             "action": {
                 "run": "toggleSeconds"
@@ -346,9 +360,9 @@ export const LAYOUT = {
             "id": 104,
             "rect": [
                 290,
-                156,
+                180,
                 136,
-                150
+                126
             ],
             "start": "barometer",
             "shift": 0
