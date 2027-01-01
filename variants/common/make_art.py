@@ -55,19 +55,23 @@ THEMES = [
 
 WATCHES = {  # the 466x466 round models, as numbered by Zepp OS
     "GTR 4": (7930112, 7930113, 7864577),
-    "Active 2 (round)": (8913152, 8913153, 8913155, 8913159, 10092800, 10092801, 10092803, 10092807),
+    "Active 2 (round)": (8913152, 8913153, 8913155, 8913159, 10092800, 10092801, 10092803, 10092807, 10617091),
     "T-Rex 3 Pro 44mm": (10682625, 10682627, 10682624),
     "Cheetah 2 Pro": (11010307, 11010305, 11010304),
     "Active 3 Premium": (10948867, 10944771, 10944769, 10944768),
+    "T-Rex Dual Solar": (11403520, 11403521),
 }
 
 
 WATCHES_480 = {  # the 480x480 round models
     "GTR 3 Pro": (229, 230, 242, 6095106),
     "Cheetah Pro": (8126720, 8126721),
+    "Cheetah Pro Kelvin Kiptum": (8126727,),
+    "GTR 4 new": (9437441,),  # not the GTR 4, whose screen is 466x466
     "Balance": (8519936, 8519937, 8519939),
     "Balance 2": (9568512, 9568513, 9568515, 10486016, 10486017, 10486019),
     "Balance 3": (11141376, 11141377, 11141379),
+    "Balance 3 Ti": (11145472, 11145473, 11145475),
     "Balance Ultra": (11075840, 11075841, 11092224, 11092225),
     "T-Rex 3": (8716544, 8716545, 8716547),
     "T-Rex 3 Pro 48mm": (10551552, 10551553, 10551555),
@@ -1211,7 +1215,7 @@ def build(name, L):
 
     app = {
         "configVersion": "v2",
-        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 5, "name": "2.3.0"},
+        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 6, "name": "2.4.0"},
                 "vender": "paulr", "description": "", "icon": "", "cover": []},
         "permissions": [],
         "runtime": {"apiVersion": {"compatible": "1.0.0", "target": "1.0.0", "minVersion": "1.0.0"}},

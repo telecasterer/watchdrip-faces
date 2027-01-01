@@ -1,7 +1,7 @@
 {
   "appid": 1142888,
   "name": "PR Chrono",
-  "updated_at": 1798727474,
+  "updated_at": 1798802923,
   "url": "https://telecasterer.github.io/watchdrip-faces/packages/pr-chrono-480-nxp.zip",
   "preview": "https://telecasterer.github.io/watchdrip-faces/install/chrono.png",
   "devicesources": [
@@ -11,6 +11,8 @@
     6095106,
     8126720,
     8126721,
+    8126727,
+    9437441,
     8519936,
     8519937,
     8519939

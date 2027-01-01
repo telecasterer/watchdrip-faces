@@ -140,7 +140,7 @@ def draw_edit(name):
     root = REPO / "variants" / name
     layout = json.loads(re.search(r"LAYOUT = (.*);", (root / "watchface" / name / "layout.js").read_text(), re.S)[1])
     pictures = root / "assets" / "gtr-4" / "images" / "edit"
-    titles = {choice["name"]: choice["title"] for choice in layout["choices"]}
+    titles = {choice["name"]: choice["title"] for choice in layout["choices"] + layout.get("spotChoices", [])}
     im = Image.open(pictures / "background.png").convert("RGBA").resize((466 * S, 466 * S), Image.LANCZOS)
     d = ImageDraw.Draw(im)
     f = ImageFont.truetype(F, 18 * S); f.set_variation_by_name("Medium")
@@ -158,13 +158,13 @@ def draw_edit(name):
 
 
 def sheet_of(faces):
-    CELL, ACROSS = 466 + GAP, 4
+    ACROSS, CELL, TALL = 4, faces[0].width + GAP, faces[0].height + GAP
     rows = [faces[i:i + ACROSS] for i in range(0, len(faces), ACROSS)]
-    sheet = Image.new("RGBA", (ACROSS * CELL + GAP, len(rows) * CELL + GAP), (62, 62, 66, 255))
+    sheet = Image.new("RGBA", (ACROSS * CELL + GAP, len(rows) * TALL + GAP), (62, 62, 66, 255))
     for y, row in enumerate(rows):
         left = GAP + (ACROSS - len(row)) * CELL // 2
         for x, face in enumerate(row):
-            sheet.alpha_composite(face, (left + x * CELL, GAP + y * CELL))
+            sheet.alpha_composite(face, (left + x * CELL, GAP + y * TALL))
     return sheet.convert("RGB")
 
 
@@ -246,9 +246,12 @@ if __name__ == "__main__":
                 face.resize((size, size), Image.LANCZOS).save(images / "preview.png")
         for screen, (_, _, size) in SQUARES.items():
             square = draw(name, 2 if name == "winter" else 0, screen=screen)
+            if screen == 390:
+                square.save(REPO / "docs" / "img" / f"{name}-square.png")  # for the web page
             square.resize(size, Image.LANCZOS).save(REPO / "variants" / name / "assets" / TARGETS[screen] / "images" / "preview.png")
     # four across, the rest centred underneath
     sheet_of(faces).save(REPO / "docs" / "faces.png")
+    sheet_of([draw(n, 2 if n == "winter" else 0, screen=390) for n in NAMES]).save(REPO / "docs" / "faces-square.png")
     edits = [draw_edit(n) for n in NAMES]
     for name, edit in zip(NAMES, edits):
         edit.save(REPO / "docs" / "img" / f"{name}-edit.png")
@@ -256,4 +259,4 @@ if __name__ == "__main__":
     make_gifs()
     for name in SECONDS:
         make_seconds_gif(name)
-    print("drew", ", ".join(NAMES), "docs/faces.png and the theme GIFs")
+    print("drew", ", ".join(NAMES), "docs/faces.png, docs/faces-square.png and the theme GIFs")

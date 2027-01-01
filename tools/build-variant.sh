@@ -32,7 +32,7 @@ if [ "$command" = preview ]; then
     python3 - "$out/app.json" "$target" "$screen" <<'PY'
 import json, sys
 path, name, screen = sys.argv[1:]
-OLDER = {"GTR 4", "GTR 3 Pro", "Cheetah Pro", "Balance", "GTS 3", "GTS 4", "Cheetah (square)"}  # the watches with an NXP processor
+OLDER = {"GTR 4", "GTR 3 Pro", "Cheetah Pro", "Cheetah Pro Kelvin Kiptum", "GTR 4 new", "Balance", "GTS 3", "GTS 4", "Cheetah (square)"}  # the watches with an NXP processor
 kind = lambda watch: "older" if watch in OLDER else "active" if watch == "Active" else ""
 app = json.load(open(path))
 if name not in app["targets"]:

@@ -5,8 +5,8 @@
     "appName": "PR Aura",
     "appType": "watchface",
     "version": {
-      "code": 5,
-      "name": "2.3.0"
+      "code": 6,
+      "name": "2.4.0"
     },
     "vender": "paulr",
     "description": "PR Aura",
@@ -82,6 +82,10 @@
           "deviceSource": 10092807
         },
         {
+          "name": "Active 2 (round) 9",
+          "deviceSource": 10617091
+        },
+        {
           "name": "T-Rex 3 Pro 44mm 1",
           "deviceSource": 10682625
         },
@@ -120,6 +124,14 @@
         {
           "name": "Active 3 Premium 4",
           "deviceSource": 10944768
+        },
+        {
+          "name": "T-Rex Dual Solar 1",
+          "deviceSource": 11403520
+        },
+        {
+          "name": "T-Rex Dual Solar 2",
+          "deviceSource": 11403521
         }
       ],
       "designWidth": 466
@@ -160,6 +172,14 @@
         {
           "name": "Cheetah Pro 2",
           "deviceSource": 8126721
+        },
+        {
+          "name": "Cheetah Pro Kelvin Kiptum 1",
+          "deviceSource": 8126727
+        },
+        {
+          "name": "GTR 4 new 1",
+          "deviceSource": 9437441
         },
         {
           "name": "Balance 1",
@@ -208,6 +228,18 @@
         {
           "name": "Balance 3 3",
           "deviceSource": 11141379
+        },
+        {
+          "name": "Balance 3 Ti 1",
+          "deviceSource": 11145472
+        },
+        {
+          "name": "Balance 3 Ti 2",
+          "deviceSource": 11145473
+        },
+        {
+          "name": "Balance 3 Ti 3",
+          "deviceSource": 11145475
         },
         {
           "name": "Balance Ultra 1",

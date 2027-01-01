@@ -1,7 +1,7 @@
 {
   "appid": 1142865,
   "name": "PR Aura",
-  "updated_at": 1798727473,
+  "updated_at": 1798802917,
   "url": "https://telecasterer.github.io/watchdrip-faces/packages/pr-aura-480-nxp.zip",
   "preview": "https://telecasterer.github.io/watchdrip-faces/install/aura.png",
   "devicesources": [
@@ -11,6 +11,8 @@
     6095106,
     8126720,
     8126721,
+    8126727,
+    9437441,
     8519936,
     8519937,
     8519939

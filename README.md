@@ -1,12 +1,16 @@
-# Chronograph, Glass, Aura, Curves, Dial, Radar, Skeleton and Winter: WatchDrip+ watchfaces for round Amazfit watches
+# Chronograph, Glass, Aura, Curves, Dial, Radar, Skeleton and Winter: WatchDrip+ watchfaces for Amazfit watches
 
-Eight watchfaces for round Amazfit watches with 466×466 or 480×480 screens (Zepp OS), showing data from WatchDrip+. On the watch they are
+Eight watchfaces for round and rectangular Amazfit watches (Zepp OS), showing data from WatchDrip+. On the watch they are
 listed as PR Chrono, PR Glass, PR Aura, PR Curves, PR Dial, PR Radar, PR Skeleton and PR Winter.
 
 ![The eight faces](docs/faces.png)
 
 *Drawn on a computer from the watchface code, with made-up readings in mg/dL.
 mmol/L works too. Radar and Skeleton are shown with their seconds switched on.*
+
+![The eight faces on a rectangular screen](docs/faces-square.png)
+
+*The same faces on a rectangular watch.*
 
 ![The faces cycling through their colour themes, Winter through its five skies, and then all through the chart styles](docs/faces-themes.gif)
 
@@ -40,7 +44,17 @@ Radar's beam: tap the outer ring to start or stop it. Two of its six themes turn
 **These faces are not a medical device.** Readings can be late, missing or wrong. Do not make treatment
 decisions from the watch: check your CGM app or meter. They come with no warranty.
 
-**Which watches.** Made and tried on the Amazfit Active 3 Premium. They should also work on the other 466×466 round models (GTR 4, the round Active 2, T-Rex 3 Pro 44mm and Cheetah 2 Pro), and, from version 2.3.0, on the 480×480 ones (Active Max, Balance, Balance 2, Balance 3, Balance Ultra, Cheetah Pro, Cheetah 2 Ultra, GTR 3 Pro, T-Rex 3, T-Rex 3 Pro 48mm and T-Rex Ultra 2), but they have not yet been confirmed on those. Earlier versions are misaligned on a 480×480 screen.
+**Which watches.** Made and tried on the Amazfit Active 3 Premium. Each face has a round design and, from version 2.4.0, a rectangular one.
+
+| Screen | Watches |
+|---|---|
+| Round, 466×466 | Active 3 Premium, Active 2 (round), Cheetah 2 Pro, GTR 4, T-Rex 3 Pro 44mm, T-Rex Dual Solar |
+| Round, 480×480 | Active Max, Balance, Balance 2, Balance 3, Balance Ultra, Cheetah Pro, Cheetah 2 Ultra, GTR 3 Pro, T-Rex 3, T-Rex 3 Pro 48mm, T-Rex Ultra 2 |
+| Rectangular, 390×450 | Active, Active 2 (square), Bip 6, Cheetah (square), GTS 3, GTS 4 |
+| Rectangular, 432×514 | Bip Max |
+
+Glass has been tried on a Bip 6. The others have only been tested in a simulator, or not yet. Versions before 2.3.0 are misaligned on a 480×480 screen.
+[CHANGELOG.md](CHANGELOG.md) lists what is new.
 
 To install without building, use the codes on the
 [web page](https://telecasterer.github.io/watchdrip-faces/).
@@ -70,26 +84,31 @@ These are the same on every face, apart from Winter:
 
 On Winter the whole chart changes the chart style, and there is no colour theme or seconds to tap.
 
-**Changing the taps.** You can choose what the outlined areas open:
+**Changing the taps and figures.** You can change the outlined areas:
 
 ![The edit screen of each face, with outlined areas showing what each one opens to start with](docs/edit-zones.png)
 
 *Drawn on a computer, in the same order as the faces above.*
 
 1. Hold a finger on the face until the watch's edit screen opens.
-2. Tap an outlined area to select it, then pick what it opens: compass, barometer, cycling, timer, alarm, calendar,
-   weather, music, sunrise, steps, heart rate, battery or nothing.
+2. Tap an outlined area to select it, then tap it again until it shows what you want.
 3. Press a button on the right of the watch to save.
 
-The watch remembers your choices. They change only what a tap opens, not what the face shows, so tapping the steps can
-open the weather if you like. The chart and outer edge taps stay as they are. Not every watch has a compass or barometer.
+On Chronograph, Glass, Aura, Curves and Dial, the steps and heart rate areas show what you choose, and a tap opens it. They can have steps,
+heart rate, calories, distance, stress, blood oxygen or PAI, each with its figure, or an icon for music, timer, alarm, calendar, compass,
+barometer, cycling or sunrise. They can also be left empty.
+
+All the other areas change only what a tap opens, not what the face shows: compass, barometer, cycling, timer, alarm, calendar, weather, music,
+sunrise, steps, heart rate, battery or nothing.
+
+The watch remembers your choices. The chart and outer edge taps stay as they are. Not every watch has every app or sensor.
 
 The chart styles are filled, line and dots.
 
 There are six colour themes (teal is the default, or green on Skeleton). The theme, the chart style and whether
 the seconds dot is on are remembered. Turning the dot off may save a little battery.
 
-**Missing figures.** Steps, heart rate and temperature show `--` when the watch has no figure to give.
+**Missing figures.** Steps, heart rate, temperature and the like show `--` when the watch has no figure to give.
 
 **Chart.** Readings above the high limit are orange and below the low limit red, using the limits
 WatchDrip+ sends. Thin lines mark the limits, except on Winter. The scale fits the limits and
@@ -125,7 +144,7 @@ Ubuntu font.
 
     tools/build-variant.sh aura            # build (or chrono, glass, curves, dial, radar, skeleton, winter)
     tools/build-variant.sh aura preview    # QR code to scan with the Zepp app
-    tools/build-variant.sh aura preview 480    # the same for a 480×480 watch
+    tools/build-variant.sh aura preview 480    # the same for a 480×480 watch (DEVELOPING.md lists the others)
 
 To make fresh codes for every face, or for some, when the old ones have expired:
 
@@ -139,14 +158,14 @@ Each face is a separate app, so they can be installed side by side.
 
 **The web page.** `tools/draw-faces.sh` redraws its pictures and `tools/release.py` rebuilds its packages
 (`docs/packages/`), install links (`docs/install/`) and QR codes (`docs/codes/`), set not to expire, with a
-separate set for the GTR 4 and two for 480×480 watches, as each code here holds one build. The menu on the page shows only the codes for the watch chosen, so a new watch needs adding to the menu in `docs/index.html`. Previews leave the GTR 4 out. If you fork this, change `SITE` in the script.
+set for each kind of screen and processor, eight in all, as each code here holds one build. The menu on the page shows only the codes for the watch chosen, so a new watch needs adding to the menu in `docs/index.html`. Previews leave the GTR 4 out. If you fork this, change `SITE` in the script.
 GitHub Pages serves the page from the `docs` folder of `main`. The codes are `watchface://` links, so that the
 Zepp app shows each face's picture. The expiry method is that of
 [zeppos-release-action](https://github.com/nailujx86/zeppos-release-action).
 
 ## Changing them
 
-[DEVELOPING.md](DEVELOPING.md) explains how the data reaches the screen, every layout option, and the two screen sizes.
+[DEVELOPING.md](DEVELOPING.md) explains how the data reaches the screen, every layout option, and the screen sizes.
 
 - Positions, sizes, colour themes and tap zones: `variants/common/make_art.py`. Then run
   `python3 variants/common/make_art.py` to redraw the images and layouts (needs the Ubuntu font).

@@ -1,7 +1,7 @@
 {
   "appid": 1145322,
   "name": "PR Radar",
-  "updated_at": 1798727515,
+  "updated_at": 1798802997,
   "url": "https://telecasterer.github.io/watchdrip-faces/packages/pr-radar-480.zip",
   "preview": "https://telecasterer.github.io/watchdrip-faces/install/radar.png",
   "devicesources": [
@@ -14,6 +14,9 @@
     11141376,
     11141377,
     11141379,
+    11145472,
+    11145473,
+    11145475,
     11075840,
     11075841,
     11092224,

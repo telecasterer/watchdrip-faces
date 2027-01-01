@@ -1,7 +1,7 @@
 {
   "appid": 1145381,
   "name": "PR Skeleton",
-  "updated_at": 1798727540,
+  "updated_at": 1798802990,
   "url": "https://telecasterer.github.io/watchdrip-faces/packages/pr-skeleton.zip",
   "preview": "https://telecasterer.github.io/watchdrip-faces/install/skeleton.png",
   "devicesources": [
@@ -13,6 +13,7 @@
     10092801,
     10092803,
     10092807,
+    10617091,
     10682625,
     10682627,
     10682624,
@@ -22,6 +23,8 @@
     10948867,
     10944771,
     10944769,
-    10944768
+    10944768,
+    11403520,
+    11403521
   ]
 }

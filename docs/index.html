@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PR watchfaces for WatchDrip+ on round Amazfit watches</title>
+<title>PR watchfaces for WatchDrip+ on Amazfit watches</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #0d1215; color: #e8eef0; font: 16px/1.55 system-ui, sans-serif; }
@@ -27,7 +27,7 @@
 </head>
 <body>
 <main>
-  <h1>WatchDrip+ watchfaces for round Amazfit watches</h1>
+  <h1>WatchDrip+ watchfaces for Amazfit watches</h1>
   <p>Eight faces showing glucose with trend, change and age, a glucose chart, the time and date and both batteries.
   Most also show time in range, weather, steps and heart rate. The pictures use made-up readings in mg/dL; mmol/L works too.</p>
 
@@ -37,7 +37,13 @@
   </div>
 
   <h2>Which watches</h2>
-  <p>Made and tried on the Amazfit Active 3 Premium. They should also work on the other 466×466 round models (GTR 4, the round Active 2, T-Rex 3 Pro 44mm and Cheetah 2 Pro) and, from version 2.3.0, on the 480×480 round ones (Active Max, Balance, Balance 2, Balance 3, Balance Ultra, Cheetah Pro, Cheetah 2 Ultra, GTR 3 Pro, T-Rex 3, T-Rex 3 Pro 48mm and T-Rex Ultra 2). They have not yet been confirmed on those: if you try one, please say how it goes.</p>
+  <p>Made and tried on the Amazfit Active 3 Premium. Each face has a round design and, from version 2.4.0, a rectangular one.</p>
+  <ul>
+    <li><strong>Round, 466×466:</strong> Active 3 Premium, Active 2 (round), Cheetah 2 Pro, GTR 4, T-Rex 3 Pro 44mm and T-Rex Dual Solar.</li>
+    <li><strong>Round, 480×480:</strong> Active Max, Balance, Balance 2, Balance 3, Balance Ultra, Cheetah Pro, Cheetah 2 Ultra, GTR 3 Pro, T-Rex 3, T-Rex 3 Pro 48mm and T-Rex Ultra 2.</li>
+    <li><strong>Rectangular:</strong> Active, Active 2 (square), Bip 6, Bip Max, Cheetah (square), GTS 3 and GTS 4.</li>
+  </ul>
+  <p>Glass has been tried on a Bip 6. The other watches have only been tested in a simulator, or not yet: if you try one, please say how it goes.</p>
 
   <h2>Before you start</h2>
   <ul>
@@ -59,21 +65,36 @@
     <label for="watch">Which watch do you have?</label>
     <select id="watch">
       <option value="">Choose your watch</option>
+      <option value="390-apollo">Active</option>
       <option value="466">Active 2 (round)</option>
+      <option value="390">Active 2 (square)</option>
+      <option value="466">Active 2 Premium</option>
       <option value="466">Active 3 Premium</option>
       <option value="480">Active Max</option>
       <option value="480-nxp">Balance</option>
       <option value="480">Balance 2</option>
+      <option value="480">Balance 2 XT</option>
       <option value="480">Balance 3</option>
+      <option value="480">Balance 3 Ti</option>
       <option value="480">Balance Ultra</option>
+      <option value="390">Bip 6</option>
+      <option value="432">Bip Max</option>
+      <option value="390-nxp">Cheetah (square)</option>
       <option value="466">Cheetah 2 Pro</option>
       <option value="480">Cheetah 2 Ultra</option>
       <option value="480-nxp">Cheetah Pro</option>
+      <option value="480-nxp">Cheetah Pro Kelvin Kiptum</option>
       <option value="480-nxp">GTR 3 Pro</option>
+      <option value="480-nxp">GTR 3 Pro Limited Edition</option>
       <option value="466-nxp">GTR 4</option>
+      <option value="466-nxp">GTR 4 Limited Edition</option>
+      <option value="480-nxp">GTR 4 new (480×480 screen)</option>
+      <option value="390-nxp">GTS 3</option>
+      <option value="390-nxp">GTS 4</option>
       <option value="480">T-Rex 3</option>
       <option value="466">T-Rex 3 Pro 44mm</option>
       <option value="480">T-Rex 3 Pro 48mm</option>
+      <option value="466">T-Rex Dual Solar</option>
       <option value="480">T-Rex Ultra 2</option>
       <option value="none">Mine is not listed</option>
     </select>
@@ -82,7 +103,8 @@
   <div class="faces">
     <article>
       <h3>Chronograph</h3>
-      <img class="face" src="img/chrono-themes.gif" width="466" height="466" alt="The Chronograph watchface, cycling through its six colour themes and three chart styles">
+      <img class="face round" src="img/chrono-themes.gif" width="466" height="466" alt="The Chronograph watchface, cycling through its six colour themes and three chart styles">
+      <img class="face square" src="img/chrono-square.png" width="390" height="450" loading="lazy" alt="The Chronograph watchface on a rectangular screen">
       <p>Outer tick marks, battery arcs at the sides and three round dials. Listed on the watch as <strong>PR Chrono</strong>.</p>
       <p><strong>Taps to start with.</strong> Time: timer. Glucose row: cycling workout. Steps and heart rate: their own screens. The middle circle: time in range, insulin on board or reservoir, when the phone sends them.</p>
       <details>
@@ -90,25 +112,42 @@
         <img class="face" src="img/chrono-edit.png" width="466" height="466" loading="lazy" alt="The Chronograph edit screen: outlined areas show what each tap opens to start with">
       </details>
       <details class="install" data-build="466">
-        <summary>Chronograph code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
-        <img class="code" src="codes/chrono.png" alt="QR code that installs PR Chrono on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+        <summary>Chronograph code for Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar</summary>
+        <img class="code" src="codes/chrono.png" loading="lazy" alt="QR code that installs PR Chrono on Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar when scanned with the Zepp app">
       </details>
       <details class="install" data-build="466-nxp">
         <summary>Chronograph code for GTR 4</summary>
-        <img class="code" src="codes/chrono-gtr4.png" alt="QR code that installs PR Chrono on GTR 4 when scanned with the Zepp app">
+        <img class="code" src="codes/chrono-gtr4.png" loading="lazy" alt="QR code that installs PR Chrono on GTR 4 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480">
         <summary>Chronograph code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
-        <img class="code" src="codes/chrono-480.png" alt="QR code that installs PR Chrono on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
+        <img class="code" src="codes/chrono-480.png" loading="lazy" alt="QR code that installs PR Chrono on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480-nxp">
-        <summary>Chronograph code for Balance, Cheetah Pro or GTR 3 Pro</summary>
-        <img class="code" src="codes/chrono-480-nxp.png" alt="QR code that installs PR Chrono on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
+        <summary>Chronograph code for Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new”</summary>
+        <img class="code" src="codes/chrono-480-nxp.png" loading="lazy" alt="QR code that installs PR Chrono on Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new” when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390">
+        <summary>Chronograph code for Active 2 (square) or Bip 6</summary>
+        <img class="code" src="codes/chrono-390.png" loading="lazy" alt="QR code that installs PR Chrono on Active 2 (square) or Bip 6 when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-nxp">
+        <summary>Chronograph code for GTS 3, GTS 4 or Cheetah (square)</summary>
+        <img class="code" src="codes/chrono-390-nxp.png" loading="lazy" alt="QR code that installs PR Chrono on GTS 3, GTS 4 or Cheetah (square) when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-apollo">
+        <summary>Chronograph code for Active</summary>
+        <img class="code" src="codes/chrono-390-apollo.png" loading="lazy" alt="QR code that installs PR Chrono on Active when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="432">
+        <summary>Chronograph code for Bip Max</summary>
+        <img class="code" src="codes/chrono-432.png" loading="lazy" alt="QR code that installs PR Chrono on Bip Max when scanned with the Zepp app">
       </details>
     </article>
     <article>
       <h3>Glass</h3>
-      <img class="face" src="img/glass-themes.gif" width="466" height="466" alt="The Glass watchface, cycling through its six colour themes and three chart styles">
+      <img class="face round" src="img/glass-themes.gif" width="466" height="466" alt="The Glass watchface, cycling through its six colour themes and three chart styles">
+      <img class="face square" src="img/glass-square.png" width="390" height="450" loading="lazy" alt="The Glass watchface on a rectangular screen">
       <p>Panels for glucose and chart, with battery arcs at the top. Listed on the watch as <strong>PR Glass</strong>.</p>
       <p><strong>Taps to start with.</strong> Hours: alarm. Minutes: weather. Glucose row: timer. Steps and heart rate: their own screens. The circle: time in range, insulin on board or reservoir, when the phone sends them.</p>
       <details>
@@ -116,25 +155,42 @@
         <img class="face" src="img/glass-edit.png" width="466" height="466" loading="lazy" alt="The Glass edit screen: outlined areas show what each tap opens to start with">
       </details>
       <details class="install" data-build="466">
-        <summary>Glass code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
-        <img class="code" src="codes/glass.png" alt="QR code that installs PR Glass on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+        <summary>Glass code for Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar</summary>
+        <img class="code" src="codes/glass.png" loading="lazy" alt="QR code that installs PR Glass on Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar when scanned with the Zepp app">
       </details>
       <details class="install" data-build="466-nxp">
         <summary>Glass code for GTR 4</summary>
-        <img class="code" src="codes/glass-gtr4.png" alt="QR code that installs PR Glass on GTR 4 when scanned with the Zepp app">
+        <img class="code" src="codes/glass-gtr4.png" loading="lazy" alt="QR code that installs PR Glass on GTR 4 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480">
         <summary>Glass code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
-        <img class="code" src="codes/glass-480.png" alt="QR code that installs PR Glass on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
+        <img class="code" src="codes/glass-480.png" loading="lazy" alt="QR code that installs PR Glass on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480-nxp">
-        <summary>Glass code for Balance, Cheetah Pro or GTR 3 Pro</summary>
-        <img class="code" src="codes/glass-480-nxp.png" alt="QR code that installs PR Glass on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
+        <summary>Glass code for Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new”</summary>
+        <img class="code" src="codes/glass-480-nxp.png" loading="lazy" alt="QR code that installs PR Glass on Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new” when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390">
+        <summary>Glass code for Active 2 (square) or Bip 6</summary>
+        <img class="code" src="codes/glass-390.png" loading="lazy" alt="QR code that installs PR Glass on Active 2 (square) or Bip 6 when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-nxp">
+        <summary>Glass code for GTS 3, GTS 4 or Cheetah (square)</summary>
+        <img class="code" src="codes/glass-390-nxp.png" loading="lazy" alt="QR code that installs PR Glass on GTS 3, GTS 4 or Cheetah (square) when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-apollo">
+        <summary>Glass code for Active</summary>
+        <img class="code" src="codes/glass-390-apollo.png" loading="lazy" alt="QR code that installs PR Glass on Active when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="432">
+        <summary>Glass code for Bip Max</summary>
+        <img class="code" src="codes/glass-432.png" loading="lazy" alt="QR code that installs PR Glass on Bip Max when scanned with the Zepp app">
       </details>
     </article>
     <article>
       <h3>Aura</h3>
-      <img class="face" src="img/aura-themes.gif" width="466" height="466" alt="The Aura watchface, cycling through its six colour themes and three chart styles">
+      <img class="face round" src="img/aura-themes.gif" width="466" height="466" alt="The Aura watchface, cycling through its six colour themes and three chart styles">
+      <img class="face square" src="img/aura-square.png" width="390" height="450" loading="lazy" alt="The Aura watchface on a rectangular screen">
       <p>Large glucose, a wide chart and an outer ring for time in range. Listed on the watch as <strong>PR Aura</strong>.</p>
       <p><strong>Taps to start with.</strong> Hours: alarm. Minutes: timer. Steps and heart rate: their own screens. The text at the top: time in range, insulin on board or reservoir, when the phone sends them.</p>
       <details>
@@ -142,25 +198,42 @@
         <img class="face" src="img/aura-edit.png" width="466" height="466" loading="lazy" alt="The Aura edit screen: outlined areas show what each tap opens to start with">
       </details>
       <details class="install" data-build="466">
-        <summary>Aura code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
-        <img class="code" src="codes/aura.png" alt="QR code that installs PR Aura on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+        <summary>Aura code for Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar</summary>
+        <img class="code" src="codes/aura.png" loading="lazy" alt="QR code that installs PR Aura on Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar when scanned with the Zepp app">
       </details>
       <details class="install" data-build="466-nxp">
         <summary>Aura code for GTR 4</summary>
-        <img class="code" src="codes/aura-gtr4.png" alt="QR code that installs PR Aura on GTR 4 when scanned with the Zepp app">
+        <img class="code" src="codes/aura-gtr4.png" loading="lazy" alt="QR code that installs PR Aura on GTR 4 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480">
         <summary>Aura code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
-        <img class="code" src="codes/aura-480.png" alt="QR code that installs PR Aura on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
+        <img class="code" src="codes/aura-480.png" loading="lazy" alt="QR code that installs PR Aura on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480-nxp">
-        <summary>Aura code for Balance, Cheetah Pro or GTR 3 Pro</summary>
-        <img class="code" src="codes/aura-480-nxp.png" alt="QR code that installs PR Aura on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
+        <summary>Aura code for Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new”</summary>
+        <img class="code" src="codes/aura-480-nxp.png" loading="lazy" alt="QR code that installs PR Aura on Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new” when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390">
+        <summary>Aura code for Active 2 (square) or Bip 6</summary>
+        <img class="code" src="codes/aura-390.png" loading="lazy" alt="QR code that installs PR Aura on Active 2 (square) or Bip 6 when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-nxp">
+        <summary>Aura code for GTS 3, GTS 4 or Cheetah (square)</summary>
+        <img class="code" src="codes/aura-390-nxp.png" loading="lazy" alt="QR code that installs PR Aura on GTS 3, GTS 4 or Cheetah (square) when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-apollo">
+        <summary>Aura code for Active</summary>
+        <img class="code" src="codes/aura-390-apollo.png" loading="lazy" alt="QR code that installs PR Aura on Active when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="432">
+        <summary>Aura code for Bip Max</summary>
+        <img class="code" src="codes/aura-432.png" loading="lazy" alt="QR code that installs PR Aura on Bip Max when scanned with the Zepp app">
       </details>
     </article>
     <article>
       <h3>Curves</h3>
-      <img class="face" src="img/curves-themes.gif" width="466" height="466" alt="The Curves watchface, cycling through its six colour themes and three chart styles">
+      <img class="face round" src="img/curves-themes.gif" width="466" height="466" alt="The Curves watchface, cycling through its six colour themes and three chart styles">
+      <img class="face square" src="img/curves-square.png" width="390" height="450" loading="lazy" alt="The Curves watchface on a rectangular screen">
       <p>Softly shaded panels divided by curves. Listed on the watch as <strong>PR Curves</strong>.</p>
       <p><strong>Taps to start with.</strong> Hours: calendar. Minutes: weather. Glucose row: alarm. Steps and heart rate: their own screens. The circle: time in range, insulin on board or reservoir, when the phone sends them.</p>
       <details>
@@ -168,25 +241,42 @@
         <img class="face" src="img/curves-edit.png" width="466" height="466" loading="lazy" alt="The Curves edit screen: outlined areas show what each tap opens to start with">
       </details>
       <details class="install" data-build="466">
-        <summary>Curves code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
-        <img class="code" src="codes/curves.png" alt="QR code that installs PR Curves on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+        <summary>Curves code for Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar</summary>
+        <img class="code" src="codes/curves.png" loading="lazy" alt="QR code that installs PR Curves on Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar when scanned with the Zepp app">
       </details>
       <details class="install" data-build="466-nxp">
         <summary>Curves code for GTR 4</summary>
-        <img class="code" src="codes/curves-gtr4.png" alt="QR code that installs PR Curves on GTR 4 when scanned with the Zepp app">
+        <img class="code" src="codes/curves-gtr4.png" loading="lazy" alt="QR code that installs PR Curves on GTR 4 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480">
         <summary>Curves code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
-        <img class="code" src="codes/curves-480.png" alt="QR code that installs PR Curves on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
+        <img class="code" src="codes/curves-480.png" loading="lazy" alt="QR code that installs PR Curves on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480-nxp">
-        <summary>Curves code for Balance, Cheetah Pro or GTR 3 Pro</summary>
-        <img class="code" src="codes/curves-480-nxp.png" alt="QR code that installs PR Curves on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
+        <summary>Curves code for Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new”</summary>
+        <img class="code" src="codes/curves-480-nxp.png" loading="lazy" alt="QR code that installs PR Curves on Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new” when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390">
+        <summary>Curves code for Active 2 (square) or Bip 6</summary>
+        <img class="code" src="codes/curves-390.png" loading="lazy" alt="QR code that installs PR Curves on Active 2 (square) or Bip 6 when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-nxp">
+        <summary>Curves code for GTS 3, GTS 4 or Cheetah (square)</summary>
+        <img class="code" src="codes/curves-390-nxp.png" loading="lazy" alt="QR code that installs PR Curves on GTS 3, GTS 4 or Cheetah (square) when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-apollo">
+        <summary>Curves code for Active</summary>
+        <img class="code" src="codes/curves-390-apollo.png" loading="lazy" alt="QR code that installs PR Curves on Active when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="432">
+        <summary>Curves code for Bip Max</summary>
+        <img class="code" src="codes/curves-432.png" loading="lazy" alt="QR code that installs PR Curves on Bip Max when scanned with the Zepp app">
       </details>
     </article>
     <article>
       <h3>Dial</h3>
-      <img class="face" src="img/dial-themes.gif" width="466" height="466" alt="The Dial watchface, cycling through its six colour themes and three chart styles">
+      <img class="face round" src="img/dial-themes.gif" width="466" height="466" alt="The Dial watchface, cycling through its six colour themes and three chart styles">
+      <img class="face square" src="img/dial-square.png" width="390" height="450" loading="lazy" alt="The Dial watchface on a rectangular screen">
       <p>A shaded central dial, with the time along the bottom. Listed on the watch as <strong>PR Dial</strong>.</p>
       <p><strong>Taps to start with.</strong> Hours: alarm. Minutes: timer. Steps and heart rate: their own screens. The text below the chart: time in range, insulin on board or reservoir, when the phone sends them.</p>
       <details>
@@ -194,25 +284,42 @@
         <img class="face" src="img/dial-edit.png" width="466" height="466" loading="lazy" alt="The Dial edit screen: outlined areas show what each tap opens to start with">
       </details>
       <details class="install" data-build="466">
-        <summary>Dial code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
-        <img class="code" src="codes/dial.png" alt="QR code that installs PR Dial on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+        <summary>Dial code for Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar</summary>
+        <img class="code" src="codes/dial.png" loading="lazy" alt="QR code that installs PR Dial on Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar when scanned with the Zepp app">
       </details>
       <details class="install" data-build="466-nxp">
         <summary>Dial code for GTR 4</summary>
-        <img class="code" src="codes/dial-gtr4.png" alt="QR code that installs PR Dial on GTR 4 when scanned with the Zepp app">
+        <img class="code" src="codes/dial-gtr4.png" loading="lazy" alt="QR code that installs PR Dial on GTR 4 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480">
         <summary>Dial code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
-        <img class="code" src="codes/dial-480.png" alt="QR code that installs PR Dial on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
+        <img class="code" src="codes/dial-480.png" loading="lazy" alt="QR code that installs PR Dial on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480-nxp">
-        <summary>Dial code for Balance, Cheetah Pro or GTR 3 Pro</summary>
-        <img class="code" src="codes/dial-480-nxp.png" alt="QR code that installs PR Dial on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
+        <summary>Dial code for Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new”</summary>
+        <img class="code" src="codes/dial-480-nxp.png" loading="lazy" alt="QR code that installs PR Dial on Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new” when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390">
+        <summary>Dial code for Active 2 (square) or Bip 6</summary>
+        <img class="code" src="codes/dial-390.png" loading="lazy" alt="QR code that installs PR Dial on Active 2 (square) or Bip 6 when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-nxp">
+        <summary>Dial code for GTS 3, GTS 4 or Cheetah (square)</summary>
+        <img class="code" src="codes/dial-390-nxp.png" loading="lazy" alt="QR code that installs PR Dial on GTS 3, GTS 4 or Cheetah (square) when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-apollo">
+        <summary>Dial code for Active</summary>
+        <img class="code" src="codes/dial-390-apollo.png" loading="lazy" alt="QR code that installs PR Dial on Active when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="432">
+        <summary>Dial code for Bip Max</summary>
+        <img class="code" src="codes/dial-432.png" loading="lazy" alt="QR code that installs PR Dial on Bip Max when scanned with the Zepp app">
       </details>
     </article>
     <article>
       <h3>Radar</h3>
-      <img class="face" src="img/radar-themes.gif" width="466" height="466" alt="The Radar watchface: a tap on the outer ring starts its seconds beam, which moves on through the six colour themes and three chart styles">
+      <img class="face round" src="img/radar-themes.gif" width="466" height="466" alt="The Radar watchface: a tap on the outer ring starts its seconds beam, which moves on through the six colour themes and three chart styles">
+      <img class="face square" src="img/radar-square.png" width="390" height="450" loading="lazy" alt="The Radar watchface on a rectangular screen">
       <p>A radar screen, with glucose in a target ring. Tap the outer ring for a beam that sweeps the seconds, with figures at its centre, for two minutes. It leaves out weather, steps and heart rate. Listed on the watch as <strong>PR Radar</strong>.</p>
       <p><strong>Taps to start with.</strong> Time: timer. Glucose: cycling workout. Centre of the rings: compass. Side panel: barometer. Time in range: changes to the pump's reservoir and back, when the phone sends it.</p>
       <details>
@@ -220,25 +327,42 @@
         <img class="face" src="img/radar-edit.png" width="466" height="466" loading="lazy" alt="The Radar edit screen: outlined areas show what each tap opens to start with">
       </details>
       <details class="install" data-build="466">
-        <summary>Radar code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
-        <img class="code" src="codes/radar.png" alt="QR code that installs PR Radar on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+        <summary>Radar code for Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar</summary>
+        <img class="code" src="codes/radar.png" loading="lazy" alt="QR code that installs PR Radar on Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar when scanned with the Zepp app">
       </details>
       <details class="install" data-build="466-nxp">
         <summary>Radar code for GTR 4</summary>
-        <img class="code" src="codes/radar-gtr4.png" alt="QR code that installs PR Radar on GTR 4 when scanned with the Zepp app">
+        <img class="code" src="codes/radar-gtr4.png" loading="lazy" alt="QR code that installs PR Radar on GTR 4 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480">
         <summary>Radar code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
-        <img class="code" src="codes/radar-480.png" alt="QR code that installs PR Radar on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
+        <img class="code" src="codes/radar-480.png" loading="lazy" alt="QR code that installs PR Radar on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480-nxp">
-        <summary>Radar code for Balance, Cheetah Pro or GTR 3 Pro</summary>
-        <img class="code" src="codes/radar-480-nxp.png" alt="QR code that installs PR Radar on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
+        <summary>Radar code for Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new”</summary>
+        <img class="code" src="codes/radar-480-nxp.png" loading="lazy" alt="QR code that installs PR Radar on Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new” when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390">
+        <summary>Radar code for Active 2 (square) or Bip 6</summary>
+        <img class="code" src="codes/radar-390.png" loading="lazy" alt="QR code that installs PR Radar on Active 2 (square) or Bip 6 when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-nxp">
+        <summary>Radar code for GTS 3, GTS 4 or Cheetah (square)</summary>
+        <img class="code" src="codes/radar-390-nxp.png" loading="lazy" alt="QR code that installs PR Radar on GTS 3, GTS 4 or Cheetah (square) when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-apollo">
+        <summary>Radar code for Active</summary>
+        <img class="code" src="codes/radar-390-apollo.png" loading="lazy" alt="QR code that installs PR Radar on Active when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="432">
+        <summary>Radar code for Bip Max</summary>
+        <img class="code" src="codes/radar-432.png" loading="lazy" alt="QR code that installs PR Radar on Bip Max when scanned with the Zepp app">
       </details>
     </article>
     <article>
       <h3>Skeleton</h3>
-      <img class="face" src="img/skeleton-themes.gif" width="466" height="466" alt="The Skeleton watchface: a tap on the outer ring starts its seconds pointer, which moves on through the six colour themes and three chart styles">
+      <img class="face round" src="img/skeleton-themes.gif" width="466" height="466" alt="The Skeleton watchface: a tap on the outer ring starts its seconds pointer, which moves on through the six colour themes and three chart styles">
+      <img class="face square" src="img/skeleton-square.png" width="390" height="450" loading="lazy" alt="The Skeleton watchface on a rectangular screen">
       <p>A mechanical watch with its gears on show. The hands have their own dial, so they never cross a reading, and a gauge shows the watch battery (pale needle) and phone battery (blue arrow). Tap the outer ring for a pointer that counts the seconds for two minutes. It leaves out weather, steps and heart rate. Listed on the watch as <strong>PR Skeleton</strong>.</p>
       <p><strong>Taps to start with.</strong> Clock: timer. Gauge: battery. Glucose: compass. Gears below the clock: cycling workout.</p>
       <details>
@@ -246,25 +370,42 @@
         <img class="face" src="img/skeleton-edit.png" width="466" height="466" loading="lazy" alt="The Skeleton edit screen: outlined areas show what each tap opens to start with">
       </details>
       <details class="install" data-build="466">
-        <summary>Skeleton code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
-        <img class="code" src="codes/skeleton.png" alt="QR code that installs PR Skeleton on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+        <summary>Skeleton code for Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar</summary>
+        <img class="code" src="codes/skeleton.png" loading="lazy" alt="QR code that installs PR Skeleton on Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar when scanned with the Zepp app">
       </details>
       <details class="install" data-build="466-nxp">
         <summary>Skeleton code for GTR 4</summary>
-        <img class="code" src="codes/skeleton-gtr4.png" alt="QR code that installs PR Skeleton on GTR 4 when scanned with the Zepp app">
+        <img class="code" src="codes/skeleton-gtr4.png" loading="lazy" alt="QR code that installs PR Skeleton on GTR 4 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480">
         <summary>Skeleton code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
-        <img class="code" src="codes/skeleton-480.png" alt="QR code that installs PR Skeleton on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
+        <img class="code" src="codes/skeleton-480.png" loading="lazy" alt="QR code that installs PR Skeleton on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480-nxp">
-        <summary>Skeleton code for Balance, Cheetah Pro or GTR 3 Pro</summary>
-        <img class="code" src="codes/skeleton-480-nxp.png" alt="QR code that installs PR Skeleton on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
+        <summary>Skeleton code for Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new”</summary>
+        <img class="code" src="codes/skeleton-480-nxp.png" loading="lazy" alt="QR code that installs PR Skeleton on Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new” when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390">
+        <summary>Skeleton code for Active 2 (square) or Bip 6</summary>
+        <img class="code" src="codes/skeleton-390.png" loading="lazy" alt="QR code that installs PR Skeleton on Active 2 (square) or Bip 6 when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-nxp">
+        <summary>Skeleton code for GTS 3, GTS 4 or Cheetah (square)</summary>
+        <img class="code" src="codes/skeleton-390-nxp.png" loading="lazy" alt="QR code that installs PR Skeleton on GTS 3, GTS 4 or Cheetah (square) when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-apollo">
+        <summary>Skeleton code for Active</summary>
+        <img class="code" src="codes/skeleton-390-apollo.png" loading="lazy" alt="QR code that installs PR Skeleton on Active when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="432">
+        <summary>Skeleton code for Bip Max</summary>
+        <img class="code" src="codes/skeleton-432.png" loading="lazy" alt="QR code that installs PR Skeleton on Bip Max when scanned with the Zepp app">
       </details>
     </article>
     <article>
       <h3>Winter</h3>
-      <img class="face" src="img/winter-themes.gif" width="466" height="466" alt="The Winter watchface, cycling through its five skies, the skier's poses and three chart styles">
+      <img class="face round" src="img/winter-themes.gif" width="466" height="466" alt="The Winter watchface, cycling through its five skies, the skier's poses and three chart styles">
+      <img class="face square" src="img/winter-square.png" width="390" height="450" loading="lazy" alt="The Winter watchface on a rectangular screen">
       <p>A ski and winter-holidays face. The sky follows the time of day, a skier shows the trend, the chart is a snowy slope with a string of lights, and a campfire and a mug of cocoa show the watch and phone batteries. It leaves out steps, heart rate, time in range and insulin on board. Listed on the watch as <strong>PR Winter</strong>.</p>
       <p><strong>Taps to start with.</strong> Hours: alarm. Minutes: timer. Skier: weather. Campfire and watch battery: battery.</p>
       <details>
@@ -272,20 +413,36 @@
         <img class="face" src="img/winter-edit.png" width="466" height="466" loading="lazy" alt="The Winter edit screen: outlined areas show what each tap opens to start with">
       </details>
       <details class="install" data-build="466">
-        <summary>Winter code for Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro</summary>
-        <img class="code" src="codes/winter.png" alt="QR code that installs PR Winter on Active 3 Premium, Active 2, T-Rex 3 Pro 44mm or Cheetah 2 Pro when scanned with the Zepp app">
+        <summary>Winter code for Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar</summary>
+        <img class="code" src="codes/winter.png" loading="lazy" alt="QR code that installs PR Winter on Active 3 Premium, Active 2 (round), Cheetah 2 Pro, T-Rex 3 Pro 44mm or T-Rex Dual Solar when scanned with the Zepp app">
       </details>
       <details class="install" data-build="466-nxp">
         <summary>Winter code for GTR 4</summary>
-        <img class="code" src="codes/winter-gtr4.png" alt="QR code that installs PR Winter on GTR 4 when scanned with the Zepp app">
+        <img class="code" src="codes/winter-gtr4.png" loading="lazy" alt="QR code that installs PR Winter on GTR 4 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480">
         <summary>Winter code for Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2</summary>
-        <img class="code" src="codes/winter-480.png" alt="QR code that installs PR Winter on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
+        <img class="code" src="codes/winter-480.png" loading="lazy" alt="QR code that installs PR Winter on Active Max, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, T-Rex 3, T-Rex 3 Pro 48mm or T-Rex Ultra 2 when scanned with the Zepp app">
       </details>
       <details class="install" data-build="480-nxp">
-        <summary>Winter code for Balance, Cheetah Pro or GTR 3 Pro</summary>
-        <img class="code" src="codes/winter-480-nxp.png" alt="QR code that installs PR Winter on Balance, Cheetah Pro or GTR 3 Pro when scanned with the Zepp app">
+        <summary>Winter code for Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new”</summary>
+        <img class="code" src="codes/winter-480-nxp.png" loading="lazy" alt="QR code that installs PR Winter on Balance, Cheetah Pro, GTR 3 Pro or “GTR 4 new” when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390">
+        <summary>Winter code for Active 2 (square) or Bip 6</summary>
+        <img class="code" src="codes/winter-390.png" loading="lazy" alt="QR code that installs PR Winter on Active 2 (square) or Bip 6 when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-nxp">
+        <summary>Winter code for GTS 3, GTS 4 or Cheetah (square)</summary>
+        <img class="code" src="codes/winter-390-nxp.png" loading="lazy" alt="QR code that installs PR Winter on GTS 3, GTS 4 or Cheetah (square) when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="390-apollo">
+        <summary>Winter code for Active</summary>
+        <img class="code" src="codes/winter-390-apollo.png" loading="lazy" alt="QR code that installs PR Winter on Active when scanned with the Zepp app">
+      </details>
+      <details class="install" data-build="432">
+        <summary>Winter code for Bip Max</summary>
+        <img class="code" src="codes/winter-432.png" loading="lazy" alt="QR code that installs PR Winter on Bip Max when scanned with the Zepp app">
       </details>
     </article>
   </div>
@@ -303,16 +460,19 @@
   <p>On Winter the whole chart changes the chart style. Its sky follows the time of day, and it does not show seconds.
   The faces remember your theme and chart style.</p>
 
-  <h3>Choosing your own taps</h3>
-  <p>You can choose what the outlined areas open. To see them, open “taps you can change” under a face.</p>
+  <h3>Choosing your own taps and figures</h3>
+  <p>You can change the outlined areas. To see them, open “taps you can change” under a face.</p>
   <ol>
     <li>Hold a finger on the face until the watch's edit screen opens.</li>
-    <li>Tap an outlined area to select it, then pick what it opens: compass, barometer, cycling, timer, alarm, calendar, weather, music,
-    sunrise, steps, heart rate, battery or nothing.</li>
+    <li>Tap an outlined area to select it, then tap it again until it shows what you want.</li>
     <li>Press a button on the right of the watch to save.</li>
   </ol>
-  <p>The watch remembers your choices. They change only what a tap opens, not what the face shows. The chart and outer
-  edge taps stay as they are. Not every watch has a compass or barometer.</p>
+  <p><strong>Steps and heart rate</strong> on Chronograph, Glass, Aura, Curves and Dial. These two areas show what you choose, and a tap
+  opens it: steps, heart rate, calories, distance, stress, blood oxygen or PAI, each with its figure, or an icon for music, timer, alarm,
+  calendar, compass, barometer, cycling or sunrise. They can also be left empty.</p>
+  <p><strong>All the other areas</strong> change only what a tap opens, not what the face shows: compass, barometer, cycling, timer, alarm,
+  calendar, weather, music, sunrise, steps, heart rate, battery or nothing.</p>
+  <p>The watch remembers your choices. The chart and outer edge taps stay as they are. Not every watch has every app or sensor.</p>
 
   <h2>Reading the face</h2>
   <ul>
@@ -324,7 +484,7 @@
     <li>Tap the time in range to see insulin on board (IOB), then what is left in the pump's reservoir (RES). Only figures WatchDrip+ has
     sent are offered. On Radar insulin on board is in the side panel, on Skeleton above the chart, and Winter does not show it. Both
     are hidden when the reading is old.</li>
-    <li>Steps, heart rate and temperature show “--” when the watch has no figure to give.</li>
+    <li>Steps, heart rate, temperature and the like show “--” when the watch has no figure to give.</li>
   </ul>
 
   <h2>Source and credits</h2>
@@ -350,10 +510,13 @@
       code.open = false;
       if (!code.hidden) code.querySelector("summary").textContent = `${code.dataset.face} code for ${name}`;
     }
+    const square = /^(390|432)/.test(build);  // show the design for the shape of the watch
+    for (const face of document.querySelectorAll(".face.round")) face.hidden = square;
+    for (const face of document.querySelectorAll(".face.square")) face.hidden = !square;
     document.getElementById("picked").textContent =
       !build ? "Then each face below shows the code to scan." :
-      build === "none" ? "Sorry, these faces are made only for the round watches in the menu." :
-      build.startsWith("480") ? `Each face now shows its code for ${name}. Nobody has confirmed a 480×480 watch yet: if you try one, please say how it goes.` :
+      build === "none" ? "Sorry, these faces are made only for the watches in the menu." :
+      name !== "Bip 6" && !build.startsWith("466") ? `Each face now shows its code for ${name}. Nobody has confirmed the faces on this watch yet: if you try one, please say how it goes.` :
       `Each face now shows its code for ${name}.`;
   }
 

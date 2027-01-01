@@ -181,8 +181,8 @@ To see it, assemble the face and call `render.draw("glass", screen=390)`. `tools
 In the shared code, put every position and size through `px()`. The exception is `chart.js`, which changes its box
 to the watch's pixels at the start and works in those.
 
-One `.zab` holds every size, each built for two kinds of processor, and the watch gets the one that suits it. A preview code
-holds only one, so there are six to choose from:
+One `.zab` holds every size, each built for the kinds of processor its watches have, and the watch gets the one that suits it. A preview code
+holds only one, so there are seven to choose from:
 
     tools/build-variant.sh glass preview              # 466x466
     tools/build-variant.sh glass preview 480          # 480x480
