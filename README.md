@@ -126,7 +126,8 @@ on board (IOB), then to the units left in the pump's reservoir (RES), and back. 
 never sent is passed over, and `--` means that there is no value just now. The ring on Aura and Dial always shows time in range.
 Radar has IOB in its side panel, so its tap goes between time in range and reservoir. Skeleton has IOB above the chart (where the date
 shortens to its number) and no reservoir, and Winter shows none of these. IOB is the pump's figure, else the phone app's prediction.
-WatchDrip+ can send a zero when there is no insulin data, so zeros are shown only after the face has had a value above zero.
+WatchDrip+ can send a zero when there is no insulin data, so zeros are shown only after the face has had a value above zero, and a
+zero from the pump takes the place of the prediction only if the pump has sent another figure in the last day.
 This tap is not one that can be changed on the edit screen.
 
 **Old readings.** A reading over 13 minutes old turns grey, its age turns red and IOB is hidden. One too

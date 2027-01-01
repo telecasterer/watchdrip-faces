@@ -29,6 +29,7 @@ const SPOT_FIGURES = {
     pai: {type: "PAI_WEEKLY"},
 };
 const CHART_STYLES = 3;  // filled, line only, dots
+const HOUR_MS = 3600000;
 const WHITE = 0xf6fafa, GREY = 0x8ca0a4, DIM = 0x8a8a8a, WARN = 0xf06c7a, HIGH = 0xf0b864, PHONE = 0x82b9fa;
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const LONG_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
@@ -40,17 +41,26 @@ const TRENDS = ["DoubleUp", "SingleUp", "FortyFiveUp", "Flat", "FortyFiveDown", 
 
 // Insulin on board: the pump's figure, else the one the phone app predicts.
 // WatchDrip+ can send a zero where there is no insulin data at all, so zeros
-// show only once this face has had a figure above zero.
-function insulinOnBoard(data) {
-    const sent = [data.getPump()?.iob, data.getTreatment()?.predictIOB]
-        .map((v) => String(v ?? "").trim()).filter((v) => v !== "");
-    let value = sent.find((v) => parseFloat(v.replace(",", ".")) !== 0);
-    if (value && !style.iob) {
-        style.iob = true;
-        saveStyle();
+// show only once this face has had a figure above zero. In the same way, the pump's
+// zero counts only if the pump has had another figure in the last day. Otherwise
+// there may be no pump, and the prediction is used.
+export function insulinOnBoard(data) {
+    const [pump, predicted] = [data.getPump()?.iob, data.getTreatment()?.predictIOB].map((v) => String(v ?? "").trim());
+    const some = (v) => v !== "" && parseFloat(v.replace(",", ".")) !== 0;
+    const since = Math.abs(data.getBg().time - style.pumpIob);
+    let changed = false;
+    if (some(pump) && since > HOUR_MS) {  // noted once an hour at most, to spare the storage
+        style.pumpIob = data.getBg().time;
+        changed = true;
     }
-    if (!value && style.iob) value = sent[0];
-    if (!value) return "";
+    const pumpKnown = some(pump) || (pump !== "" && since < 24 * HOUR_MS);
+    const value = !pumpKnown && some(predicted) ? predicted : pump || predicted;
+    if (some(value) && !style.iob) {
+        style.iob = true;
+        changed = true;
+    }
+    if (changed) saveStyle();
+    if (!value || !style.iob) return "";
     if (!/^-?\d+([.,]\d+)?$/.test(value)) return value;
     // AAPS sends many decimals: two are kept, or one from 10 units up, so that the figure fits.
     const units = Number(value.replace(",", "."));

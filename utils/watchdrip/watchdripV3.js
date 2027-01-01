@@ -110,7 +110,8 @@ export class WatchdripV3 {
     this.timeSensor = hmSensor.createSensor(hmSensor.id.TIME);
     this.watchdripData = new WatchdripData(this.timeSensor);
     this.lastTimeValue = "";
-    this.lastBgTimeValue = 0;
+    this.reading = "";        // what the face shows of the reading held, as text
+    this.lastShown = null;    // the same for what is on the screen
     this.lastInfoUpdate = 0;
     this.lastInfoModified = 0;
     this.lastUpdateSuccessful = false;
@@ -119,7 +120,7 @@ export class WatchdripV3 {
     this.resumeCall = false;
     this.intervalTimerForce = null;
     this.nextUpdateTime = null;
-    this.lastGraphDraw = this.timeSensor.utc - 10000;
+    this.lastGraphDraw = null;
     this.infoFile = new Path("full", WF_INFO_FILE);
     this.refreshGraph = true;
     this.graph = null;
@@ -139,14 +140,8 @@ export class WatchdripV3 {
     this.nextUpdateTime = this.timeSensor.utc - 10000;
 
     if (this.isAOD()) {
-      if (this.readValueInfo()) {
-        if (this.updateWidgets()) {
-          this.lastTimeValue = this.watchdripData.getTimeAgo(
-            this.watchdripData.getBg().time,
-          );
-          this.lastBgTimeValue = this.watchdripData.getBg().time;
-        }
-      }
+      this.readValueInfo();
+      this.refresh();
       if (this.intervalTimerForce === null) {
         this.updatingData = false;
         this.intervalTimerForce = this.globalNS.setInterval(() => {
@@ -159,34 +154,8 @@ export class WatchdripV3 {
           if (this.onResume) this.onResume();
           this.serviceStartedCacheTime = 0;
           this.updatingData = false;
-          if (this.readValueInfo()) {
-            const actualValue = this.watchdripData.getTimeAgo(
-              this.watchdripData.getBg().time,
-            );
-            if (this.lastBgTimeValue !== this.watchdripData.getBg().time) {
-              if (this.updateWidgets()) {
-                this.lastTimeValue = actualValue;
-                this.lastBgTimeValue = this.watchdripData.getBg().time;
-              }
-            } else if (this.lastTimeValue !== actualValue) {
-              if (this.updateTimesWidget()) {
-                this.lastTimeValue = actualValue;
-              }
-            }
-          } else {
-            try {
-              const actualValue = this.watchdripData.getTimeAgo(
-                this.watchdripData.getBg().time,
-              );
-              if (this.lastTimeValue !== actualValue) {
-                if (this.updateTimesWidget()) {
-                  this.lastTimeValue = actualValue;
-                }
-              }
-            } catch (error) {
-              console.log("Exception updating the watchface " + error);
-            }
-          }
+          this.readValueInfo();
+          this.refresh();
 
           if (this.intervalTimerForce === null) {
             this.updatingData = false;
@@ -234,6 +203,35 @@ export class WatchdripV3 {
 
   setOnUpdateFinishCallback(callback) {
     this.onUpdateFinishCallback = callback;
+  }
+
+  // Keeps a reading. A later message can change one without changing its time, as when the
+  // insulin on board is sent again, so all that is shown of it is compared and not the time alone.
+  setReading(data) {
+    this.watchdripData.setData(data);
+    this.watchdripData.timeDiff = 0;
+    const { bg, status, treatment, pump } = this.watchdripData;
+    this.reading = JSON.stringify([bg, status.isMgdl, status.bat, treatment, pump]);
+  }
+
+  // Puts the reading held on the screen if it is not there yet, else its age if that has changed.
+  // With no reading at all, the face is told once, so that it can say so.
+  refresh() {
+    try {
+      const age = this.watchdripData.getTimeAgo(
+        this.watchdripData.getBg().time,
+      );
+      if (this.lastShown !== this.reading) {
+        if (this.updateWidgets()) {
+          this.lastTimeValue = age;
+          this.lastShown = this.reading;
+        }
+      } else if (this.lastTimeValue !== age && this.updateTimesWidget()) {
+        this.lastTimeValue = age;
+      }
+    } catch (error) {
+      console.log("Exception updating the watchface " + error);
+    }
   }
 
   updateWidgets() {
@@ -300,7 +298,7 @@ export class WatchdripV3 {
       return;
     }
 
-    if (this.lastGraphDraw === this.watchdripData.getBg().time) {
+    if (this.lastGraphDraw === this.reading) {
       return;
     }
 
@@ -308,7 +306,7 @@ export class WatchdripV3 {
     if (graphInfo.start === "") {
       return;
     }
-    this.lastGraphDraw = this.watchdripData.getBg().time;
+    this.lastGraphDraw = this.reading;
     const viewportTop = this.watchdripData.getStatus().isMgdl
       ? GRAPH_LIMIT * MMOLL_TO_MGDL
       : GRAPH_LIMIT;
@@ -414,18 +412,7 @@ export class WatchdripV3 {
 
   forceFetchInfo() {
     if (!hmBle.connectStatus()) {
-      try {
-        let actualValue = this.watchdripData.getTimeAgo(
-          this.watchdripData.getBg().time,
-        );
-        if (this.lastTimeValue != actualValue) {
-          if (this.updateTimesWidget()) {
-            this.lastTimeValue = actualValue;
-          }
-        }
-      } catch (error) {
-        console.log("Exception refreshing time value " + error);
-      }
+      this.refresh();
       return;
     }
 
@@ -435,49 +422,8 @@ export class WatchdripV3 {
       if (this.nextUpdateTime <= this.timeSensor.utc) {
         this.resetLastUpdate();
         this.updatingData = true;
-        if (this.readValueInfo()) {
-          let actualValue = this.watchdripData.getTimeAgo(
-            this.watchdripData.getBg().time,
-          );
-          if (this.lastBgTimeValue !== this.watchdripData.getBg().time) {
-            if (this.updateWidgets()) {
-              this.lastTimeValue = actualValue;
-              this.lastBgTimeValue = this.watchdripData.getBg().time;
-            }
-          } else if (this.lastTimeValue != actualValue) {
-            if (this.updateTimesWidget()) {
-              this.lastTimeValue = actualValue;
-            }
-          }
-        } else {
-          try {
-            let actualValue = this.watchdripData.getTimeAgo(
-              this.watchdripData.getBg().time,
-            );
-            if (this.lastTimeValue != actualValue) {
-              if (this.updateTimesWidget()) {
-                this.lastTimeValue = actualValue;
-              }
-            }
-          } catch (error) {
-            console.log("Exception updating time value " + error);
-          }
-        }
+        this.readValueInfo();
         this.updatingData = false;
-      } else {
-        this.firstRun = false;
-        try {
-          let actualValue = this.watchdripData.getTimeAgo(
-            this.watchdripData.getBg().time,
-          );
-          if (this.lastTimeValue != actualValue) {
-            if (this.updateTimesWidget()) {
-              this.lastTimeValue = actualValue;
-            }
-          }
-        } catch (error) {
-          console.log("Exception updating time value " + error);
-        }
       }
     } else {
       let nextTime = this.readControl();
@@ -498,50 +444,11 @@ export class WatchdripV3 {
           this.nextUpdateTime = this.timeSensor.utc + 10000;
           this.saveControl(this.nextUpdateTime);
         }
-        if (this.readValueInfo()) {
-          let actualValue = this.watchdripData.getTimeAgo(
-            this.watchdripData.getBg().time,
-          );
-          if (this.lastBgTimeValue !== this.watchdripData.getBg().time) {
-            if (this.updateWidgets()) {
-              this.lastTimeValue = actualValue;
-              this.lastBgTimeValue = this.watchdripData.getBg().time;
-            }
-          } else if (this.lastTimeValue != actualValue) {
-            if (this.updateTimesWidget()) {
-              this.lastTimeValue = actualValue;
-            }
-          }
-        } else {
-          try {
-            let actualValue = this.watchdripData.getTimeAgo(
-              this.watchdripData.getBg().time,
-            );
-            if (this.lastTimeValue != actualValue) {
-              if (this.updateTimesWidget()) {
-                this.lastTimeValue = actualValue;
-              }
-            }
-          } catch (error) {
-            console.log("Exception updating time value " + error);
-          }
-        }
+        this.readValueInfo();
         this.updatingData = false;
-      } else {
-        try {
-          let actualValue = this.watchdripData.getTimeAgo(
-            this.watchdripData.getBg().time,
-          );
-          if (this.lastTimeValue != actualValue) {
-            if (this.updateTimesWidget()) {
-              this.lastTimeValue = actualValue;
-            }
-          }
-        } catch (error) {
-          console.log("Exception updating time value " + error);
-        }
       }
     }
+    this.refresh();
   }
 
   readControl(fileName = CONTROL_FILE) {
@@ -599,14 +506,13 @@ export class WatchdripV3 {
               fileStat.size,
             );
             if (data !== null) {
-              this.watchdripData.setData(data);
-              this.watchdripData.timeDiff = 0;
+              this.setReading(data);
               this.nextUpdateTime = this.watchdripData.getBg().time + 65000;
               this.lastInfoUpdate = this.serviceBgTime;
               this.lastInfoModified = fileStat.mtime;
               return true;
             }
-          } else if (this.lastBgTimeValue !== this.watchdripData.getBg().time) {
+          } else if (this.lastShown !== this.reading) {
             return true;
           }
         }
@@ -626,8 +532,7 @@ export class WatchdripV3 {
           }
         }
         if (data) {
-          this.watchdripData.setData(data);
-          this.watchdripData.timeDiff = 0;
+          this.setReading(data);
           this.nextUpdateTime = this.watchdripData.getBg().time + 305000;
           if (this.nextUpdateTime <= this.timeSensor.utc) {
             const nextTime = this.readControl();
@@ -660,8 +565,7 @@ export class WatchdripV3 {
     if (data === null) {
       return false;
     }
-    this.watchdripData.setData(data);
-    this.watchdripData.timeDiff = 0;
+    this.setReading(data);
     return true;
   }
 

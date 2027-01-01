@@ -17,11 +17,13 @@ face gets them from it as one piece of JSON, in one of two ways:
 
 1. `WatchdripData.setData()` (`utils/watchdrip/watchdrip-data.js`) copies the JSON into small objects: `bg`, `status`,
    `treatment`, `pump`, `graph` and `external`.
-2. When there is a new reading, the face's `values()` puts it on the screen, and the chart is drawn.
+2. When there is a new reading, the face's `values()` puts it on the screen, and the chart is drawn. On Zepp OS 3 or later a message
+   that changes what is shown counts as new, even if its reading has the same time. With no reading at all, `values()` runs once, to say so.
 3. When only the age has changed, `times()` updates that. It also greys a reading over 13 minutes old.
 
 The face looks for changes once a second while the screen is on, and every 5 seconds on the
-always-on display.
+always-on display. Before Zepp OS 3, a phone that has only an old reading, or does not answer, is asked again after
+10 seconds, or 30 on the always-on display.
 
 The parts of the JSON the faces use:
 
@@ -34,7 +36,7 @@ The parts of the JSON the faces use:
 | `bg.tir` | Time in range, per cent |
 | `status.bat`, `status.isMgdl`, `status.now` | Phone battery, the unit, and the phone's clock |
 | `pump.reservoir` | Units left in the pump. A negative number is taken as not known |
-| `pump.iob`, `treatment.predictIOB` | Insulin on board: the first is used if there is one. AAPS sends many decimals, so it is rounded |
+| `pump.iob`, `treatment.predictIOB` | Insulin on board: the first is used if there is one. Its zero counts only if the pump has sent another figure in the last day, as WatchDrip+ can send a zero where there is no pump. AAPS sends many decimals, so it is rounded |
 | `graph.lines` | The chart's lines, each with a `name` and `points` of `[time, value]`: `inRange`, `high`, `low`, `lineHigh`, `lineLow`, `treatment`, `predict` |
 | `graph.start`, `graph.end`, `graph.fuzzer` | The chart's first and last times. Chart times are divided by `fuzzer` milliseconds |
 
@@ -195,6 +197,9 @@ holds only one, so there are seven to choose from:
 The GTR 4 is in the `.zab` but has no preview code.
 
 ## Checking a change without a watch
+
+`node tools/check_data.mjs` checks how readings reach a face, with stand-ins for the watch, its files and the phone. Run it after a change
+to `utils/watchdrip/` or to the insulin figure. The drawings below use made-up readings in place of that code, so they do not test it.
 
 `tools/draw/run.mjs` runs a face with stand-ins for the watch, and `render.py` draws what it shows. The settings at
 the top of `run.mjs` choose the screen, chart style, always-on display, insulin on board, taps and so on. After a change to shared

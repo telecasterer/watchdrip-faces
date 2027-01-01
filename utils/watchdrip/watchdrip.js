@@ -95,11 +95,11 @@ export class Watchdrip {
 			}
 			else
 			{
+				this.updateWidgets();  // says that there is no reading
 				this.forceFetchInfo();
 			}
 			if (this.intervalTimerForce === null) //already started
 			{
-				this.updatingData = false;
 				this.intervalTimerForce = this.globalNS.setInterval(() => {
 					this.forceFetchInfo();			
 				}, 5000);
@@ -119,12 +119,12 @@ export class Watchdrip {
 					}
 					else
 					{
+						this.updateWidgets();  // says that there is no reading
 						this.forceFetchInfo();
 					}
 
                     if(this.intervalTimerForce === null)
 					{
-						this.updatingData = false;
 						this.intervalTimerForce = this.globalNS.setInterval(() => {
 							this.forceFetchInfo();			
 						}, 1000);
@@ -336,52 +336,44 @@ export class Watchdrip {
 					timeout: 5000
 				})
 				.then((data) => {
-					//debug.log("received data");
-					let {result: info = {}} = data;
-					try {
-						if (data===null || data===undefined || info.error) {
-							this.dropConnection();
-							this.updateFinish();					
-							this.updateWidgets();
-							this.nextUpdateTime=this.timeSensor.utc+5000;
-							this.updatingData = false;
-							return;
-						}
-						this.lastInfoUpdate = this.saveInfo(info);
-						let dataInfo = str2json(info);
-						info = null;
-						this.watchdripData.setData(dataInfo);
-						this.watchdripData.updateTimeDiff();
-						dataInfo = null;
-					} catch (e) {
-						debug.log("fetchInfo error:" + e);
-						info = null;
+					// Read the reply before saving it, so that a damaged one does not replace the last good reading.
+					const info = data && data.result;
+					const reading = info && !info.error ? str2json(info) : null;
+					if (!reading || !reading.bg) {
+						throw new Error("no reading in the reply");
 					}
+					this.lastInfoUpdate = this.saveInfo(info);
+					this.watchdripData.setData(reading);
+					this.watchdripData.updateTimeDiff();
 				})
 				.catch((error) => {
-					debug.log("fetch error:" + error);
+					console.log("fetch error:" + error);
 				})
 				.finally(() => {
+					if (this.watchdripData === null) return;  // the face has closed
 					try
 					{
-						this.updateFinish();					
+						this.updateFinish();
 						this.updateWidgets();
-						if(!this.isAOD() && this.lastUpdateSucessful && this.watchdripData.getBg().time<=(this.timeSensor.utc-305000))
-						{
-							this.nextUpdateTime=this.timeSensor.utc+10000;
-						}
-						else if(this.lastUpdateSucessful && this.watchdripData.getBg().time>(this.timeSensor.utc-305000))
-						{
-							this.nextUpdateTime=this.watchdripData.getBg().time+305000;
-							this.dropConnection();
-						}
-						else if(!this.lastUpdateSucessful)
+					}catch(e)
+					{
+						console.log("update error:" + e);
+					}
+					const due = this.watchdripData.getBg().time+305000;
+					if(this.lastUpdateSucessful && due>this.timeSensor.utc)
+					{
+						this.nextUpdateTime=due;
+						this.dropConnection();
+					}
+					else
+					{
+						// An old reading or none: ask again after a wait, which is longer on the always-on display.
+						this.nextUpdateTime=this.timeSensor.utc+(this.isAOD() ? DATA_AOD_TIMER_UPDATE_INTERVAL_MS : DATA_TIMER_UPDATE_INTERVAL_MS);
+						if(!this.lastUpdateSucessful)
 						{
 							this.dropConnection();
 							this.messageBuilder = null;
 						}
-					}catch(e)
-					{
 					}
 					this.updatingData = false;
 				});

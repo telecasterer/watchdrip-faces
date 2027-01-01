@@ -1,5 +1,15 @@
 # What is new
 
+## Not yet released
+
+**Fixed.**
+
+- Insulin on board showed the phone app's prediction when the pump's own figure was zero.
+- On Zepp OS 3 or later, a change to a reading, or to insulin on board, the reservoir or the phone battery, did not show until the next reading.
+- On older watches, the always-on display asked the phone for readings too often when they were old, and every face did when the phone
+  did not answer. They could also ask twice on waking, and a damaged answer replaced the last good reading.
+- A face that has never had a reading now says "No data".
+
 ## 2.4.0
 
 **Rectangular watches.** Every face now has a design of its own for the Active, Active 2 (square), Bip 6, Bip Max, Cheetah (square), GTS 3
