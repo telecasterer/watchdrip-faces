@@ -1,6 +1,6 @@
 # What is new
 
-## Not yet released
+## 2.4.1
 
 **Fixed.**
 

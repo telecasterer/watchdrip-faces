@@ -5,8 +5,8 @@
     "appName": "PR Radar",
     "appType": "watchface",
     "version": {
-      "code": 6,
-      "name": "2.4.0"
+      "code": 7,
+      "name": "2.4.1"
     },
     "vender": "paulr",
     "description": "PR Radar",

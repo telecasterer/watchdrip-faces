@@ -1215,7 +1215,7 @@ def build(name, L):
 
     app = {
         "configVersion": "v2",
-        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 6, "name": "2.4.0"},
+        "app": {"appId": 0, "appName": "", "appType": "watchface", "version": {"code": 7, "name": "2.4.1"},
                 "vender": "paulr", "description": "", "icon": "", "cover": []},
         "permissions": [],
         "runtime": {"apiVersion": {"compatible": "1.0.0", "target": "1.0.0", "minVersion": "1.0.0"}},
