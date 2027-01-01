@@ -63,7 +63,7 @@ export function startFace(L) {
     const setSrc = (widget, src) => widget.setProperty(hmUI.prop.SRC, src);
 
     let watchdrip, chart, timeSensor;
-    let background, noData, arrow, tirRings = [], zoneWidgets = [], phoneArt;
+    let background, noData, arrow, tirRings = [], zoneWidgets = [], zonesPending = null, phoneArt;
     let themeSets = [], labels = [], trend = "None", today = "", sky = -1;
     let secondsDot = null, sweep = null, front = null, hub = null, badge = null, mood = 0, chosenZones = [];
     let showSecond = () => {}, showFigure = () => {};
@@ -201,7 +201,22 @@ export function startFace(L) {
             line_width: px(width), show_level: NORMAL, ...extra};
     }
 
+    // Puts the tap zones on top of everything else. A tap can lead here, and a
+    // GTS 3 crashes if the zone that was tapped is deleted before the tap is
+    // over, so zones already there are replaced a moment later.
     function buildZones() {
+        const later = getGlobal().setTimeout;
+        if (!zoneWidgets.length || !later) {
+            replaceZones();
+        } else if (zonesPending === null) {
+            zonesPending = later(() => {
+                zonesPending = null;
+                replaceZones();
+            }, 1);
+        }
+    }
+
+    function replaceZones() {
         zoneWidgets.forEach((widget) => hmUI.deleteWidget(widget));
         zoneWidgets = createZones([...L.zones, ...chosenZones], {nextTheme, nextChartStyle, nextFigure, toggleSeconds, nothing() {}});
     }
@@ -547,6 +562,7 @@ export function startFace(L) {
             themeSets = [];
             labels = [];
             zoneWidgets = [];
+            zonesPending = null;
             today = "";
             sky = -1;
             chart = null;
@@ -636,6 +652,8 @@ export function startFace(L) {
         onDestroy() {
             if (sweep) sweep.pause();
             if (chart) chart.cancel();
+            if (zonesPending !== null) getGlobal().clearTimeout(zonesPending);
+            zonesPending = null;
             if (watchdrip) watchdrip.destroy();
             watchdrip = null;
         },

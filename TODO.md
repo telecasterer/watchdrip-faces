@@ -22,8 +22,36 @@ the same two screen sizes as the others, so no new pictures are needed.
 - [ ] Check that every number is in the built packages. zeus leaves out any that Zepp's list does not have, as it does
       with 9961728 and 9961729 (Cheetah 2 Ultra).
 - [ ] Run `tools/release.py`, then update the listings on watchdrip.org.
+- [ ] Say in the release notes that this version has the fix for the GTS 3 crash, which came when the chart style was
+      tapped or the seconds were turned back on (`buildZones()` in `face.js`).
 
 ## Confirm a 480×480 watch
 
 - [ ] Nobody has confirmed a face on one yet. When someone does, change the notes that say so in `README.md`,
       `docs/index.html` and the watchdrip.org descriptions.
+
+## Support rectangular watches
+
+Each face gets a rectangular design of its own that looks good and uses the whole screen where that helps, such as with a
+bigger chart. The round design is not to be squeezed or cropped to fit. Start with one face, Glass, and with 390×450,
+which has the most watches. Then do the Bip Max.
+
+| Screen | Watches |
+|---|---|
+| 390×450 | GTS 3, GTS 4, Active, Active 2 (square), Bip 6, Cheetah (square) |
+| 432×514 | Bip Max (11206915) |
+
+A Bip Max user and a Bip 6 user have installed the round faces, and the glucose, date and chart can be read. In Zepp's
+simulator the round Glass 2.3.0 runs on both sizes, but its pictures run off the right edge and no longer line up with
+the figures. On the Bip Max it also leaves a black strip at the foot.
+
+- [ ] Check the chart and the taps on a real GTR 3 Pro. In the simulator the face's timers never run there, so the chart
+      stays empty and this could not be tested.
+- [ ] Make the edit screen's pictures for each size too. A Bip Max user reports that the shortcuts cannot be chosen. In the
+      simulator they can, on the Bip Max and the Bip 6, but the icons are missing and the screen is nearly black, so it looks
+      disabled. The frames scale to the screen and the pictures do not. The round Active 2 shows it properly.
+- [ ] Check the seconds dot on a real GTS 3. In the simulator, once switched off and on again it stays at the top.
+- [ ] Design Glass for 390×450, then for 432×514, and agree the look before building it.
+- [ ] Add a target and a picture set for each screen size, as positions scale to the screen but pictures do not (see
+      "Two sizes of screen" in `DEVELOPING.md`). The outer edge tap for the seconds needs a new shape.
+- [ ] Test on a real watch of each size. The GTS 3 has the oldest Zepp OS of these (1.0), so check that one too.
