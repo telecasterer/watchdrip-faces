@@ -56,10 +56,6 @@ export const LAYOUT = {
     "watchArc": null,
     "phoneArc": null,
     "tirArc": null,
-    "stepRing": null,
-    "heartRing": null,
-    "steps": null,
-    "heart": null,
     "watchText": [
         204,
         404,

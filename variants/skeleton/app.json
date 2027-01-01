@@ -287,6 +287,94 @@
         }
       ],
       "designWidth": 466
+    },
+    "gts-4": {
+      "module": {
+        "watchface": {
+          "path": "watchface/skeleton/square",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        },
+        "app-side": {
+          "path": "app-side/index"
+        }
+      },
+      "platforms": [
+        {
+          "name": "GTS 3 1",
+          "deviceSource": 224
+        },
+        {
+          "name": "GTS 3 2",
+          "deviceSource": 225
+        },
+        {
+          "name": "GTS 4 1",
+          "deviceSource": 7995648
+        },
+        {
+          "name": "GTS 4 2",
+          "deviceSource": 7995649
+        },
+        {
+          "name": "Active 1",
+          "deviceSource": 8323328
+        },
+        {
+          "name": "Active 2",
+          "deviceSource": 8323329
+        },
+        {
+          "name": "Active 2 (square) 1",
+          "deviceSource": 10223872
+        },
+        {
+          "name": "Active 2 (square) 2",
+          "deviceSource": 10223873
+        },
+        {
+          "name": "Active 2 (square) 3",
+          "deviceSource": 10223875
+        },
+        {
+          "name": "Bip 6 1",
+          "deviceSource": 9765120
+        },
+        {
+          "name": "Bip 6 2",
+          "deviceSource": 9765121
+        },
+        {
+          "name": "Bip 6 3",
+          "deviceSource": 10158337
+        },
+        {
+          "name": "Cheetah (square) 1",
+          "deviceSource": 8257793
+        }
+      ],
+      "designWidth": 390
+    },
+    "bip-max": {
+      "module": {
+        "watchface": {
+          "path": "watchface/skeleton/tall",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        },
+        "app-side": {
+          "path": "app-side/index"
+        }
+      },
+      "platforms": [
+        {
+          "name": "Bip Max 1",
+          "deviceSource": 11206915
+        }
+      ],
+      "designWidth": 390
     }
   },
   "i18n": {

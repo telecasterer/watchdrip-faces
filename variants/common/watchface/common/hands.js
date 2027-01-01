@@ -24,11 +24,11 @@ export function createHands(analog, aod) {
 
 // Two needles on one pivot. The watch's battery level moves its own; phone(level) moves the
 // other, which is hidden until there is a level to show.
-export function createGauge({centre, swing, watch, phone}) {
+export function createGauge({centre, swing, watch, phone}, size) {
     const [x, y] = centre;
     const show_level = hmUI.show_level.ONLY_NORMAL;
     const phoneProps = (level) => ({
-        x: 0, y: 0, w: px(466), h: px(466), pos_x: px(x - phone[0]), pos_y: px(y - phone[1]), center_x: px(x), center_y: px(y),
+        x: 0, y: 0, w: px(size[0]), h: px(size[1]), pos_x: px(x - phone[0]), pos_y: px(y - phone[1]), center_x: px(x), center_y: px(y),
         angle: (Math.min(100, Math.max(0, level)) / 50 - 1) * swing, src: `${HANDS}phone.png`,
     });
     const needle = hmUI.createWidget(hmUI.widget.IMG, {...phoneProps(0), show_level});

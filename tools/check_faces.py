@@ -28,8 +28,12 @@ AOD_MOST = 10                              # per cent of the screen lit
 EDGE = "toggleSeconds"
 
 
-def layout(name):
-    text = (REPO / "variants" / name / "watchface" / name / "layout.js").read_text()
+SIZES = {466: (466, 466), 390: (390, 450), 432: (390, 464)}  # the round layout and the rectangular ones, in layout pixels
+FILES = {466: "layout.js", 390: "layout-square.js", 432: "layout-tall.js"}
+
+
+def layout(name, screen=466):
+    text = (REPO / "variants" / name / "watchface" / name / FILES[screen]).read_text()
     return json.loads(re.search(r"LAYOUT = (.*);", text, re.S)[1])
 
 
@@ -57,17 +61,19 @@ def taps(L):
                 yield "MUST", f"taps {a} and {b} overlap"
 
 
-def widgets(name, theme):
+def widgets(name, theme, screen):
     root = REPO / "build" / name
     out = subprocess.run(["node", str(REPO / "tools" / "draw" / "run.mjs"), str(root), name, str(theme)],
-                         capture_output=True, text=True, check=True, timeout=60).stdout
-    return json.loads(out), root / "assets" / "gtr-4"
+                         capture_output=True, text=True, check=True, timeout=60,
+                         env={**os.environ, "SCREEN": str(screen)}).stdout
+    return json.loads(out), root / "assets" / render.TARGETS[screen]
 
 
-def text(name, theme):
+def text(name, theme, screen):
     """The colour, box and size of each piece of text, against the background drawn under it."""
-    shown, assets = widgets(name, theme)
-    under = Image.new("RGBA", (466, 466), (0, 0, 0, 255))
+    shown, assets = widgets(name, theme, screen)
+    wide, high = SIZES[screen]
+    under = Image.new("RGBA", (wide, high), (0, 0, 0, 255))
     for w in shown:
         if w["type"] == "IMG" and str(w.get("src", "")).endswith(("background.png", "front.png")):
             under.alpha_composite(Image.open(assets / w["src"]).convert("RGBA"), (int(w["x"]), int(w["y"])))
@@ -89,15 +95,15 @@ def text(name, theme):
         else:
             continue
         x, y = max(0, int(w["x"])), max(0, int(w["y"]))
-        box = (x, y, min(466, x + max(1, int(w["w"]))), min(466, y + max(1, int(w["h"]))))
+        box = (x, y, min(wide, x + max(1, int(w["w"]))), min(high, y + max(1, int(w["h"]))))
         back = ImageStat.Stat(under.convert("RGB").crop(box)).median
         yield what, size, contrast(colour, back)
 
 
-def readable(name, themes):
+def readable(name, themes, screen):
     sizes, ratios = {}, {}
     for theme in range(themes):
-        for what, size, ratio in text(name, theme):
+        for what, size, ratio in text(name, theme, screen):
             what = re.sub(r"^t\d/", "", what)
             sizes[what] = min(size, sizes.get(what, size))
             ratios[what] = min((ratio, theme), ratios.get(what, (99, 0)))
@@ -109,17 +115,23 @@ def readable(name, themes):
             yield ("MUST" if ratio < CONTRAST_MUST else "aim"), f"text '{what}' has contrast {ratio:.1f} in theme {theme}"
 
 
-def always_on(name):
-    face = render.draw(name, aod=True).convert("L")
-    lit = sum(face.histogram()[25:]) / (math.pi * 233 ** 2) * 100
+def always_on(name, screen):
+    face = render.draw(name, aod=True, screen=screen).convert("L")
+    area = math.pi * 233 ** 2 if screen == 466 else face.width * face.height
+    lit = sum(face.histogram()[25:]) / area * 100
     if lit > AOD_MOST:
         yield "MUST", f"always-on display lights {lit:.0f}% of the screen; {AOD_MOST}% is the most"
 
 
 def check(name):
     subprocess.run([str(REPO / "tools" / "build-variant.sh"), name, "assemble"], check=True)
-    L = layout(name)
-    return [*taps(L), *readable(name, len(L["themes"])), *always_on(name)]
+    found = []
+    for screen in SIZES:
+        L = layout(name, screen)
+        where = {466: "", 390: "rectangular: ", 432: "Bip Max: "}[screen]
+        found += [(kind, where + line) for kind, line in
+                  [*taps(L), *readable(name, len(L["themes"]), screen), *always_on(name, screen)]]
+    return found
 
 
 if __name__ == "__main__":

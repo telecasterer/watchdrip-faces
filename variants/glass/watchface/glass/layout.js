@@ -86,18 +86,49 @@ export const LAYOUT = {
         360,
         6
     ],
-    "stepRing": null,
-    "heartRing": null,
-    "steps": [
-        133,
-        375,
-        90
-    ],
-    "heart": [
-        378,
-        375,
-        56
-    ],
+    "spots": {
+        "steps": {
+            "icon": [
+                75,
+                375
+            ],
+            "text": [
+                133,
+                375,
+                90
+            ],
+            "alone": [
+                119,
+                375
+            ]
+        },
+        "heart": {
+            "icon": [
+                316,
+                375
+            ],
+            "text": [
+                368,
+                375,
+                56
+            ],
+            "alone": [
+                347,
+                375
+            ],
+            "wide": [
+                [
+                    303,
+                    375
+                ],
+                [
+                    361,
+                    375,
+                    90
+                ]
+            ]
+        }
+    },
     "watchText": [
         184,
         40,
@@ -395,6 +426,134 @@ export const LAYOUT = {
             "title": "Battery",
             "action": {
                 "type": "BATTERY"
+            }
+        },
+        {
+            "name": "nothing",
+            "id": 100013,
+            "title": "Nothing",
+            "action": null
+        }
+    ],
+    "spotChoices": [
+        {
+            "name": "steps",
+            "id": 100010,
+            "title": "Steps",
+            "action": {
+                "type": "STEP"
+            }
+        },
+        {
+            "name": "heart",
+            "id": 100011,
+            "title": "Heart",
+            "action": {
+                "type": "HEART"
+            }
+        },
+        {
+            "name": "calories",
+            "id": 100014,
+            "title": "Calories",
+            "action": {
+                "type": "CAL"
+            }
+        },
+        {
+            "name": "distance",
+            "id": 100015,
+            "title": "Distance",
+            "action": {
+                "type": "DISTANCE"
+            }
+        },
+        {
+            "name": "stress",
+            "id": 100016,
+            "title": "Stress",
+            "action": {
+                "type": "STRESS"
+            }
+        },
+        {
+            "name": "spo2",
+            "id": 100017,
+            "title": "Oxygen",
+            "action": {
+                "type": "SPO2"
+            }
+        },
+        {
+            "name": "pai",
+            "id": 100018,
+            "title": "PAI",
+            "action": {
+                "type": "PAI_WEEKLY"
+            }
+        },
+        {
+            "name": "music",
+            "id": 100008,
+            "title": "Music",
+            "action": {
+                "screen": "LocalMusicScreen"
+            }
+        },
+        {
+            "name": "timer",
+            "id": 100004,
+            "title": "Timer",
+            "action": {
+                "type": "COUNT_DOWN"
+            }
+        },
+        {
+            "name": "alarm",
+            "id": 100005,
+            "title": "Alarm",
+            "action": {
+                "type": "ALARM_CLOCK"
+            }
+        },
+        {
+            "name": "calendar",
+            "id": 100006,
+            "title": "Calendar",
+            "action": {
+                "screen": "ScheduleCalScreen"
+            }
+        },
+        {
+            "name": "compass",
+            "id": 100001,
+            "title": "Compass",
+            "action": {
+                "screen": "CompassScreen"
+            }
+        },
+        {
+            "name": "barometer",
+            "id": 100002,
+            "title": "Barometer",
+            "action": {
+                "type": "ALTIMETER"
+            }
+        },
+        {
+            "name": "cycling",
+            "id": 100003,
+            "title": "Cycling",
+            "action": {
+                "type": "OUTDOOR_CYCLING"
+            }
+        },
+        {
+            "name": "sunrise",
+            "id": 100009,
+            "title": "Sunrise",
+            "action": {
+                "type": "SUN_CURRENT"
             }
         },
         {

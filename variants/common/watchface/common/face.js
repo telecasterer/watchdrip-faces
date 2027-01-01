@@ -11,8 +11,23 @@ import {createLettering} from "./lettering";
 import {createSweep} from "./sweep";
 import {createSlots} from "./slots";
 import {createHands, createGauge} from "./hands";
+import {createBorder} from "./border";
 
 const IMG = "images/";
+const VALUE_WIDTH = 260, DOT = 6;  // named because px() goes wrong with a plain number: see chart.js
+const SPOT_ICON = 36;  // the side of a spot's icon picture, as in make_art.py
+
+// The choices a spot shows with a figure. type names the watch's data, level says that it can fill a ring, and
+// long that the figure can be longer than a heart rate.
+const SPOT_FIGURES = {
+    steps: {type: "STEP", level: true, long: true},
+    heart: {type: "HEART", level: true},
+    calories: {type: "CAL", level: true, long: true},
+    distance: {type: "DISTANCE", long: true},
+    stress: {type: "STRESS"},
+    spo2: {type: "SPO2", long: true, unit: "percent"},
+    pai: {type: "PAI_WEEKLY"},
+};
 const CHART_STYLES = 3;  // filled, line only, dots
 const WHITE = 0xf6fafa, GREY = 0x8ca0a4, DIM = 0x8a8a8a, WARN = 0xf06c7a, HIGH = 0xf0b864, PHONE = 0x82b9fa;
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
@@ -56,6 +71,7 @@ function reservoirLevel(data) {
 export function startFace(L) {
     let screenType;
     const themes = L.themes;
+    const size = L.size || [466, 466];
     const NORMAL = hmUI.show_level.ONLY_NORMAL, AOD = hmUI.show_level.ONAL_AOD;
     const dir = (i = style.theme) => `t${i}/`;
     const theme = () => themes[style.theme];
@@ -65,7 +81,7 @@ export function startFace(L) {
     let watchdrip, chart, timeSensor;
     let background, noData, arrow, tirRings = [], zoneWidgets = [], zonesPending = null, phoneArt;
     let themeSets = [], labels = [], trend = "None", today = "", sky = -1;
-    let secondsDot = null, sweep = null, front = null, hub = null, badge = null, mood = 0, chosenZones = [];
+    let border = null, secondsDot = null, sweep = null, front = null, hub = null, badge = null, mood = 0, chosenZones = [];
     let showSecond = () => {}, showFigure = () => {};
 
     function image(x, y, src, show_level = NORMAL) {
@@ -125,7 +141,7 @@ export function startFace(L) {
 
     function clock(y, font, show_level) {
         const {w, colon} = L.time;
-        const left = Math.round(233 - (4 * w + colon) / 2);
+        const left = Math.round((L.time.x || 233) - (4 * w + colon) / 2);
         const props = (folder) => ({
             hour_startX: px(left), hour_startY: px(y), hour_zero: 1, hour_space: 0, hour_array: digits(folder),
             minute_startX: px(left + 2 * w + colon), minute_startY: px(y), minute_zero: 1, minute_space: 0,
@@ -149,7 +165,7 @@ export function startFace(L) {
         const written = L.letters && L.letters.bg ? line("bg", [L.bg.x, L.bg.y + L.bg.height / 2, 0, 0], WHITE, show_level) : null;
         const widgets = written ? [] : folders.map((folder) => {
             const widget = hmUI.createWidget(hmUI.widget.TEXT_IMG, {
-                x: px(L.bg.x - 130), y: px(y), w: px(260), h_space: 0, align_h: hmUI.align.CENTER_H,
+                x: px(L.bg.x - VALUE_WIDTH / 2), y: px(y), w: px(VALUE_WIDTH), h_space: 0, align_h: hmUI.align.CENTER_H,
                 font_array: digits(folder), dot_image: `${IMG}${folder}/dot.png`, show_level,
             });
             widget.setProperty(hmUI.prop.VISIBLE, false);
@@ -195,6 +211,31 @@ export function startFace(L) {
         });
     }
 
+    // A place that shows what its slot is set to: the icon and figure of one of SPOT_FIGURES, or for
+    // any other choice its icon alone. Only steps and the like have a level for the ring, where there is one.
+    function showSpot(spot, name) {
+        if (name === "nothing") return;
+        const item = SPOT_FIGURES[name];
+        const [iconAt, textAt] = !item ? [spot.alone] : item.long && spot.wide ? spot.wide : [spot.icon, spot.text];
+        if (spot.ring) {
+            const [cx, cy, radius] = spot.ring;
+            const level = item && item.level;
+            image(cx - radius - 3, cy - radius - 3, `${IMG}${level ? "track" : "plain"}.png`);
+            if (level) {
+                themed(hmUI.widget.ARC_PROGRESS, (i) => ring(spot.ring,
+                    {color: name === "heart" ? WARN : themes[i].mid, type: hmUI.data_type[item.type]}));
+            }
+        }
+        themed(hmUI.widget.IMG, (i) => ({
+            x: px(iconAt[0] - SPOT_ICON / 2), y: px(iconAt[1] - SPOT_ICON / 2), src: `${IMG}${dir(i)}spot/${name}.png`, show_level: NORMAL,
+        }));
+        if (!item) return;
+        const unit = item.unit && `${IMG}small/${item.unit}.png`;
+        figure(textAt, hmUI.data_type[item.type], {
+            dot_image: `${IMG}small/dot.png`, ...(unit ? {unit_sc: unit, unit_tc: unit, unit_en: unit} : {}),
+        });
+    }
+
     function ring(spec, extra) {
         const [cx, cy, radius, start, end, width] = spec;
         return {center_x: px(cx), center_y: px(cy), radius: px(radius), start_angle: start, end_angle: end,
@@ -222,9 +263,19 @@ export function startFace(L) {
     }
 
     function showSeconds() {
-        if (!L.secondHand || !style.seconds) return;
+        if (!style.seconds) return;
+        if (L.secondText) {
+            // A rectangular face with no ring for the dot to go round shows the seconds in small figures.
+            secondsDot = hmUI.createWidget(hmUI.widget.IMG_TIME, {
+                second_startX: px(L.secondText[0]), second_startY: px(L.secondText[1] - L.smallHeight / 2), second_zero: 1, second_space: 0,
+                second_array: digits("small"), second_follow: 0, show_level: NORMAL,
+            });
+        }
+        if (!L.secondHand) return;
+        // The dot goes round the screen, or on a rectangular face round L.secondCentre.
+        const [x, y] = L.secondCentre || [233, 233];
         secondsDot = hmUI.createWidget(hmUI.widget.TIME_POINTER, {
-            second_centerX: px(233), second_centerY: px(233), second_posX: px(6), second_posY: px(L.secondHand),
+            second_centerX: px(x), second_centerY: px(y), second_posX: px(DOT), second_posY: px(L.secondHand),
             second_path: `${IMG}second.png`, show_level: NORMAL,
         });
     }
@@ -248,11 +299,11 @@ export function startFace(L) {
         if (L.slots) {
             // Shown only on the edit screen, behind the slots.
             image(0, 0, `${IMG}edit/background.png`, hmUI.show_level.ONLY_EDIT);
-            chosenZones = createSlots(L.slots, L.choices);
+            chosenZones = createSlots(L.slots, L.choices, L.spots, L.spotChoices);
         }
         background = image(0, 0, `${IMG}${dir()}background.png`);
         if (L.beam) {
-            sweep = createSweep(L.beam, () => `${IMG}${dir()}beam.png`, timeSensor, (second) => showSecond(second));
+            sweep = createSweep(L.beam, size, () => `${IMG}${dir()}beam.png`, timeSensor, (second) => showSecond(second));
         }
         if (L.front) {
             front = image(L.front[0], L.front[1], `${IMG}${dir()}front.png`);
@@ -275,6 +326,20 @@ export function startFace(L) {
         }
         const phoneRing = L.phoneArc &&
             hmUI.createWidget(hmUI.widget.ARC_PROGRESS, ring(L.phoneArc, {color: PHONE, level: 0}));
+        // The batteries as straight bars, in place of arcs. The watch's follows the system, the phone's is set below.
+        const bars = (folder) => Array.from({length: L.watchBar.frames}, (_, i) => `${IMG}${folder}/${i}.png`);
+        if (L.watchBar) {
+            themed(hmUI.widget.IMG_LEVEL, (i) => ({
+                x: px(L.watchBar.at[0]), y: px(L.watchBar.at[1]), image_array: bars(`${dir(i)}bar`), image_length: L.watchBar.frames,
+                type: hmUI.data_type.BATTERY, show_level: NORMAL,
+            }));
+        }
+        const phoneBar = L.phoneBar && image(L.phoneBar[0], L.phoneBar[1], `${IMG}phonebar/0.png`);
+        if (L.tirBorder) {
+            border = createBorder(L.tirBorder, size, themes.map((t) => t.ring), () => style.theme);
+            themeSets.push(...border.arcs);
+            labels.push(border);  // repainted with the theme
+        }
         if (L.tirArc) {
             tirRings = createThemeCopies(hmUI.widget.ARC_PROGRESS, themes.length,
                 (i) => ring(L.tirArc, {color: themes[i].ring, level: 0}));
@@ -285,11 +350,6 @@ export function startFace(L) {
             badge = image(L.badge[0], L.badge[1], `${IMG}${dir()}iob.png`);
             badge.setProperty(hmUI.prop.VISIBLE, false);
         }
-        if (L.stepRing) {
-            themed(hmUI.widget.ARC_PROGRESS, (i) => ring(L.stepRing, {color: themes[i].mid, type: hmUI.data_type.STEP}));
-            hmUI.createWidget(hmUI.widget.ARC_PROGRESS, ring(L.heartRing, {color: WARN, type: hmUI.data_type.HEART}));
-        }
-
         if (L.time) {
             const clockProps = clock(L.time.y, () => L.time.themed ? dir() : "white/", NORMAL);
             if (L.time.themed) themed(hmUI.widget.IMG_TIME, (i) => clockProps(`${dir(i)}time`));
@@ -335,14 +395,15 @@ export function startFace(L) {
         let stale = false;
         const age = line("age", L.age, () => stale ? WARN : L.ageAccent ? theme().accent : GREY);
 
-        if (L.steps) figure(L.steps, hmUI.data_type.STEP);
-        if (L.heart) figure(L.heart, hmUI.data_type.HEART);
+        chosenZones.forEach(({start, name}) => {
+            if (L.spots && L.spots[start]) showSpot(L.spots[start], name);
+        });
         if (L.watchText) themed(hmUI.widget.TEXT_IMG, (i) => {
             const percent = `${IMG}${dir(i)}pct/percent.png`;
             const [x, y, w] = L.watchText;
             return {
                 x: px(x - w / 2), y: px(y - L.pctHeight / 2), w: px(w), h_space: 0, align_h: hmUI.align.CENTER_H,
-                font_array: digits(`${dir(i)}pct`), unit_sc: percent, unit_tc: percent, unit_en: percent,
+                font_array: digits(`${dir(i)}pct`), ...(L.plainPercent ? {} : {unit_sc: percent, unit_tc: percent, unit_en: percent}),
                 type: hmUI.data_type.BATTERY, show_level: NORMAL,
             };
         });
@@ -383,7 +444,7 @@ export function startFace(L) {
             phoneArt = image(art.phone[0], art.phone[1], `${IMG}battery/cocoa/0.png`);
         }
 
-        const gauge = L.gauge ? createGauge(L.gauge) : null;
+        const gauge = L.gauge ? createGauge(L.gauge, size) : null;
         const scaleLabels = (L.scaleText || []).map(({spec}) => line("scale", spec, GREY));
 
         showSeconds();
@@ -427,13 +488,18 @@ export function startFace(L) {
                 figures.tir = Number.isNaN(inRange) ? "--" : `${percent}%`;
                 showFigure();
                 tirRings.forEach((widget) => widget.setProperty(hmUI.prop.LEVEL, percent));
+                if (border) border.level(percent);
                 showInsulin(data);
                 noData.set(shown < 0 ? "No data" : "");
                 const battery = parseInt(data.getStatus().bat, 10);
                 if (shown >= 0 && !Number.isNaN(battery)) {
-                    phone.set(`${battery}%`);
+                    phone.set(L.plainPercent ? battery : `${battery}%`);
                     if (gauge) gauge.phone(battery);
                     if (phoneRing) phoneRing.setProperty(hmUI.prop.LEVEL, battery);
+                    if (phoneBar) {
+                        const frame = Math.min(L.watchBar.frames - 1, Math.floor(Math.max(0, battery) * L.watchBar.frames / 100));
+                        setSrc(phoneBar, `${IMG}phonebar/${frame}.png`);
+                    }
                     if (phoneArt) {
                         const frame = Math.min(L.batteryArt.frames - 1, Math.floor(Math.max(0, battery) * L.batteryArt.frames / 100));
                         setSrc(phoneArt, `${IMG}battery/cocoa/${frame}.png`);
@@ -567,6 +633,7 @@ export function startFace(L) {
             sky = -1;
             chart = null;
             arrow = null;
+            border = null;
             secondsDot = null;
             sweep = null;
             front = null;

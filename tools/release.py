@@ -33,8 +33,9 @@ SUFFIX = {("466x466", "ZPS"): "", ("466x466", "NXP"): "-gtr4"}
 def suffix(entry):
     platform = entry["platforms"][0]
     screen, processor = platform["screenResolution"], platform["cpuPlatform"]
-    if screen == "480x480":
-        return "-480" if processor == "ZPS" else f"-480-{processor.lower()}"
+    if screen != "466x466":
+        width = screen.split("x")[0]
+        return f"-{width}" if processor == "ZPS" else f"-{width}-{processor.lower()}"
     return SUFFIX[screen, processor]
 
 
@@ -76,12 +77,14 @@ console.log(JSON.stringify(code.modules));"""
 def release(face):
     subprocess.run([str(REPO / "tools" / "build-variant.sh"), face, "build"], check=True, capture_output=True)
     [zab] = (REPO / "build" / face / "dist").glob("*.zab")
-    picture = REPO / "variants" / face / "assets" / "gtr-4" / "images" / "preview.png"
+    assets = REPO / "variants" / face / "assets"
     app = json.loads((REPO / "variants" / face / "app.json").read_text())["app"]
     docs = REPO / "docs"
     for folder in ("packages", "install"):
         (docs / folder).mkdir(parents=True, exist_ok=True)
-    shutil.copy(picture, docs / "install" / f"{face}.png")
+    shutil.copy(assets / "gtr-4" / "images" / "preview.png", docs / "install" / f"{face}.png")
+    for target, shape in (("gts-4", "square"), ("bip-max", "tall")):  # the rectangular designs have their own pictures
+        shutil.copy(assets / target / "images" / "preview.png", docs / "install" / f"{face}-{shape}.png")
     with zipfile.ZipFile(zab) as bundle:
         built = json.loads(bundle.read("manifest.json"))["zpks"]
         kinds = sorted(suffix(entry) for entry in built)
@@ -91,12 +94,13 @@ def release(face):
             name = face + suffix(entry)
             with zipfile.ZipFile(io.BytesIO(bundle.read(entry["name"]))) as zpk:
                 package = patched_device(zpk.read("device.zip"))
+            picture = face + ("-square" if "-390" in name else "-tall" if "-432" in name else "")
             (docs / "packages" / f"pr-{name}.zip").write_bytes(package)
             with zipfile.ZipFile(io.BytesIO(package)) as watch_part:
                 sources = [p["deviceSource"] for p in json.loads(watch_part.read("app.json"))["platforms"]]
             reply = {"appid": app["appId"], "name": app["appName"], "updated_at": int(time.time()),
                      "url": f"https://{SITE}/packages/pr-{name}.zip",
-                     "preview": f"https://{SITE}/install/{face}.png", "devicesources": sources}
+                     "preview": f"https://{SITE}/install/{picture}.png", "devicesources": sources}
             (docs / "install" / f"{name}.json").write_text(json.dumps(reply, indent=2) + "\n")
             qr_code(f"watchface://{SITE}/install/{name}.json", docs / "codes" / f"{name}.png")
             print(f"{face}: docs/packages/pr-{name}.zip, {len(package) // 1024} KB")

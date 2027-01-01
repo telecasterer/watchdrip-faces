@@ -61,8 +61,8 @@ LAYOUT = dict(
     weather=[270, 33], temperature=[336, 50, 66], weatherSize=32,
     bg=dict(x=176, centre=196), arrow=[344, 218], arrowSize=ARROW,
     delta=[118, 246, 84, 31], age=[212, 247, 110, 29], ageAccent=True,
-    chart=CHART, watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None,
-    steps=None, heart=None, watchText=[204, 404, 84], phoneText=[350, 404, 84, 26], phoneInk=True,
+    chart=CHART, watchArc=None, phoneArc=None, tirArc=None,
+    watchText=[204, 404, 84], phoneText=[350, 404, 84, 26], phoneInk=True,
     tirText=None, tirPrefix="", tirAccent=False, secondHand=None,
     sky=SKY, lights=True, limits=False,
     batteryArt=dict(watch=[90, 354], phone=[240, 366], frames=FRAMES),
@@ -70,6 +70,24 @@ LAYOUT = dict(
     slots=ma.slots(alarm=[113, 60, 120, 90], timer=[233, 60, 120, 90], weather=[268, 152, 130, 114],
                    battery=[78, 356, 172, 88]),
 )
+
+
+# The rectangular design, in pixels of a 390x450 screen: a bigger glucose value and skier, and a slope from edge to edge.
+SQUARE = {**LAYOUT, **dict(
+    bgSize=82, time=dict(x=170, centre=94, themed=False), date=[142, 39, 178, 28], weather=[230, 23], temperature=[298, 39, 66],
+    bg=dict(x=108, centre=170), arrow=[288, 202], arrowSize=160, delta=[62, 222, 76, 31], age=[150, 223, 104, 27],
+    chart=dict(x=0, y=258, w=374, h=80, screen=390, label=14),
+    watchText=[170, 406, 66], phoneText=[324, 406, 66, 25],
+    batteryArt=dict(watch=[50, 350], phone=[212, 362], frames=FRAMES),
+    zones=ma.zones(chart=[0, 250, 390, 92]),
+    slots=ma.slots(ma.in_square, 195, alarm=[20, 54, 150, 82], timer=[170, 54, 150, 82], weather=[214, 142, 152, 104],
+                   battery=[40, 346, 310, 92]),
+)}
+# Where the Bip Max's extra height goes, mostly in the chart: see SPREAD in make_art.py.
+SPREAD = [(1, 2), (130, 3), (300, 6)]
+# where each phase has its sun or moon there
+SQUARE_ORBS = [(338, 104, 13), (52, 262, 18), (338, 104, 14), (326, 250, 18), (338, 104, 12)]
+DROP = 28  # how much higher the ground is than on the round face
 
 
 def mix(a, b, t):
@@ -145,6 +163,38 @@ def sky_background(i, p, path):
     ink = p["ink_ui"]
     c.icon("watch", 164, 404, 20, ink)
     c.icon("phone", 308, 404, 20, ink)
+    c.save(path)
+
+
+def square_sky(i, p, path):
+    """The same scene on a rectangular screen."""
+    w, h = ma.SQUARE_SIZE
+    c = Canvas(w, h, colour=(0, 0, 0, 255))
+    sky = vgradient(p["sky"])
+    c.im = sky.crop((0, DROP * S, w * S, W)).resize((w * S, h * S))
+    ox, oy, r = SQUARE_ORBS[i]
+    oy = ma.lower(oy)
+    halo = c.layer()
+    for k, a in ((3.2, 26), (2.3, 44), (1.6, 70)):
+        ImageDraw.Draw(halo).ellipse([(ox - r * k) * S, (oy - r * k) * S, (ox + r * k) * S, (oy + r * k) * S], fill=p["orb"][3] + (a,))
+    c.add(halo)
+    c.dot(ox, oy, r, p["orb"][3])
+    rnd = random.Random(2)
+    for _ in range(p["stars"]):
+        x, y = rnd.uniform(14, 376), rnd.uniform(14, 190)
+        if ma.in_square(x, y) and (x - ox) ** 2 + (y - oy) ** 2 > 900:
+            c.dot(x, y, 1.2, WHITE)
+    far, near = mix(p["hz"], (70, 80, 130), .10), mix(p["hz"], (60, 70, 120), .16)
+    for seed, base, amp, colour in ((3, 318, 16, far), (7, 332, 11, near)):
+        polygon(c, ridge(seed, base - DROP + ma.lower(SQUARE["chart"]["y"]) - SQUARE["chart"]["y"], amp) + [(484, 480), (-16, 480)], colour)
+    top = ma.lower(SQUARE["chart"]["y"] + SQUARE["chart"]["h"])
+    snow = p["snow"]
+    ground = vgradient([(0, snow), (top / 466, snow), (1, mix(snow, (40, 50, 110), .16))]).crop((0, 0, w * S, h * S))
+    c.im.paste(ground.crop((0, top * S, w * S, h * S)), (0, top * S))
+    for x in (28, 364):
+        pine(c, x, ma.lower(384), 36, mix((18, 60, 54), p["hz"], .12), snow)
+    c.icon("watch", 126, ma.lower(406), 20, p["ink_ui"])
+    c.icon("phone", 282, ma.lower(406), 20, p["ink_ui"])
     c.save(path)
 
 
@@ -293,10 +343,10 @@ def skier_image(name, snow, ink, size=ARROW, aod=False):
     return c
 
 
-def skiers(folder, snow, ink, aod=False):
+def skiers(folder, snow, ink, aod=False, size=ARROW):
     folder.mkdir(parents=True, exist_ok=True)
     for name in ma.TRENDS:
-        skier_image(name, snow, ink, aod=aod).save(folder / f"{name}.png")
+        skier_image(name, snow, ink, size, aod).save(folder / f"{name}.png")
 
 
 def chaikin(points, n=3):
@@ -373,11 +423,39 @@ def cocoa_image(q, path, size=(56, 60)):
     c.save(path)
 
 
-def tag_colour(background, p):
+def tag_colour(background, p, x=CHART["x"], y=CHART["y"]):
     """White or the phase's ink for the chart's hours label, whichever shows up better on the sky."""
-    x, y = CHART["x"], CHART["y"]
     sky = Image.open(background).convert("L").crop((x, y - 4, x + 40, y + 20)).resize((1, 1), Image.BOX).getpixel((0, 0))
     return WHITE if sky < 128 else p["ink_ui"]
+
+
+def value_pictures(images, size):
+    """The glucose value's digits. Returns their height."""
+    digits = [str(i) for i in range(10)]
+    for folder, colour in (("bg", WHITE), ("bg_low", ma.LOW), ("bg_high", ma.HIGH), ("bg_aod", (170, 170, 170)),
+                           ("bg_old", (116, 128, 132)), ("bg_aod_old", (88, 88, 88))):
+        _, height = glyphs(images / folder, size, colour, weight="Bold", chars=digits + ["."], names=digits + ["dot"])
+    return height
+
+
+def build_square(layout):
+    """The rectangular design. layout is the round one, whose sizes and colours it shares."""
+    L, images = ma.fit_square(SQUARE), ma.square_start(NAME)
+    for i, p in enumerate(PHASES):
+        square_sky(i, p, images / f"t{i}" / "background.png")
+        skiers(images / f"t{i}" / "arrow", p["snow"], p["ink"], size=L["arrowSize"])
+    skiers(images / "aod" / "arrow", (90, 90, 90), (150, 150, 150), aod=True, size=L["arrowSize"])
+    bg_h = value_pictures(images, L["bgSize"])
+    ma.edit_pictures(images / "edit", Image.open(images / "t0" / "background.png"), L, ma.THEMES[0]["accent"], ma.GREY)
+    ma.square_thumbnail(images)
+    own = {k: v for k, v in L.items() if k in layout and k not in ("time", "bg")}
+    time_h = Image.open(images / "white" / "time" / "0.png").height
+    own["time"] = {**layout["time"], "x": L["time"]["x"], "y": round(L["time"]["centre"] - time_h / 2)}
+    own["bg"] = dict(x=L["bg"]["x"], y=round(L["bg"]["centre"] - bg_h / 2), height=bg_h)
+    own["themes"] = [{**t, "tag": number(tag_colour(images / f"t{i}" / "background.png", p, L["chart"]["label"], L["chart"]["y"]))}
+                     for i, (t, p) in enumerate(zip(layout["themes"], PHASES))]
+    ma.square_finish(images)
+    ma.write_square(NAME, {**layout, **own, "size": ma.SQUARE_SIZE}, "make_winter.py")
 
 
 def build():
@@ -403,9 +481,7 @@ def build():
     glyphs(images / "aod" / "time", time_size, (160, 160, 160), weight=weight)
     colon(images / "aod", time_size, (160, 160, 160), weight)
     skiers(images / "aod" / "arrow", (90, 90, 90), (150, 150, 150), aod=True)
-    for folder, colour in (("bg", WHITE), ("bg_low", ma.LOW), ("bg_high", ma.HIGH), ("bg_aod", (170, 170, 170)),
-                           ("bg_old", (116, 128, 132)), ("bg_aod_old", (88, 88, 88))):
-        _, bg_h = glyphs(images / folder, sizes["bg"], colour, weight="Bold", chars=digits + ["."], names=digits + ["dot"])
+    bg_h = value_pictures(images, sizes["bg"])
     _, small_h = glyphs(images / "small", sizes["small"], WHITE, chars=digits + ["°", "-", "--"], names=digits + ["degree", "minus", "none"])
     ma.weather_icons(images / "weather", L["weatherSize"])
     for i in range(FRAMES):
@@ -424,25 +500,15 @@ def build():
                              tag=number(tag_colour(images / f"t{i}" / "background.png", p)))
                         for i, p in enumerate(PHASES)]
     layout["choices"] = ma.CHOICES
-    code = root / "watchface" / NAME
-    code.mkdir(parents=True, exist_ok=True)
-    (code / "layout.js").write_text(
-        "// Written by ../../../common/make_winter.py: change the layout there.\n"
-        f"export const LAYOUT = {json.dumps(layout, indent=4)};\n")
-    (code / "index.js").write_text(
-        'import {startFace} from "../common/face";\n'
-        'import {LAYOUT} from "./layout";\n\n'
-        "startFace(LAYOUT);\n")
-
-    app = json.loads((ma.VARIANTS / "aura" / "app.json").read_text())
-    app["app"].update(appId=L["appId"], appName=L["title"], description=L["title"])
-    for target in app["targets"].values():
-        target["module"]["watchface"]["path"] = f"watchface/{NAME}/index"
-    app["i18n"] = {"en-US": {"name": L["title"]}}
-    (root / "app.json").write_text(json.dumps(app, indent=2) + "\n")
+    ma.write_face(NAME, layout, "index", "layout", "make_winter.py")
+    ma.write_app(NAME, L["title"], L["appId"])
     if not thumbnail.exists():
         Image.open(images / "t2" / "background.png").resize((314, 314), Image.LANCZOS).save(thumbnail)
     ma.enlarge(NAME)
+    for target in ma.SQUARES:
+        ma.use_square(target, SPREAD)
+        build_square(layout)
+    ma.use_square("gts-4")
     print(NAME, "done")
 
 

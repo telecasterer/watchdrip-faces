@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 import make_art as ma
 from make_art import S, W, Canvas, arrows, colon, glyphs, number
@@ -37,7 +37,7 @@ LAYOUT = dict(
     panel=dict(x=309, two=[218, 253], three=[205, 235, 265]),
     chart=CHART, plainChart=True, chartStyle=2,
     scaleText=[dict(spec=[336, y, 40, 19, "left"]) for y in (330, 390)],  # the limits; each moves to its own line
-    watchArc=None, phoneArc=None, tirArc=None, stepRing=None, heartRing=None, steps=None, heart=None,
+    watchArc=None, phoneArc=None, tirArc=None,
     watchText=[98, 137, 70], phoneText=[370, 137, 60, 24], tirText=[361, 166, 110, 24], tirPrefix="TIR ", tirAccent=False,
     figures=["tir", "reservoir"],  # insulin on board is always in the side panel
     secondHand=None, beam=BEAM, front=FRONT[:2], secondsHub=[233, 233, HUB],
@@ -54,6 +54,27 @@ LAYOUT["choices"] = ma.CHOICES
 for rect in ([0, 0, 142, 90], [142, 0, 176, 54], [318, 0, 148, 96], [406, 96, 60, 84], [426, 180, 40, 126],
              [362, 306, 104, 160], [104, 394, 258, 72], [0, 306, 104, 160], [0, 154, 54, 152], [0, 90, 78, 64]):
     LAYOUT["zones"] += ma.zones(seconds=rect)
+
+# The rectangular design, in pixels of a 390x450 screen. The beam turns about the hub, left of the middle, and reaches the
+# corners: the bezel lies over it, in a front layer as big as the screen.
+SQUARE_DIAL, SQUARE_HUB, SQUARE_PANEL = (114, 218), (216, 218), (170, 270, 42)
+SQUARE_BEAM = dict(w=270, h=262, x=254, y=252, centre=SQUARE_HUB)
+SQUARE_BEZEL = 27
+SQUARE = {**LAYOUT, **dict(
+    time=dict(x=195, centre=101), date=[195, 51, 190, 27],
+    bg=dict(x=SQUARE_DIAL[0], centre=SQUARE_DIAL[1] - 9), arrow=[SQUARE_DIAL[0], SQUARE_DIAL[1] + 36],
+    delta=[264, 202, 90, 36, "left"], age=[264, 238, 98, 25, "left"], panel=dict(x=264, two=[202, 238], three=[188, 219, 250]),
+    chart=dict(x=58, y=312, w=240, h=90), scaleText=[dict(spec=[304, y, 40, 19, "left"]) for y in (335, 395)],
+    watchText=[62, 117, 60], phoneText=[330, 117, 54, 24], tirText=[311, 153, 100, 24],
+    beam=SQUARE_BEAM, front=[0, 0], secondsHub=[*SQUARE_HUB, HUB],
+    zones=ma.SQUARE_EDGE + ma.zones(colour=[40, 302, 155, 106], chart=[195, 302, 155, 106], figure=[256, 136, 108, 64]),
+    slots=ma.slots(ma.in_square, 195, timer=[40, 42, 310, 94], cycling=[28, 138, 152, 162], compass=[182, 138, 72, 162],
+                   barometer=[256, 202, 108, 98]),
+)}
+
+# Where the Bip Max's extra height goes, mostly in the chart: see SPREAD in make_art.py.
+SPREAD = [(1, 2), (150, 3), (330, 7)]
+TALL_REACH = 6  # how much longer the beam is there, to reach the corners
 
 # Each theme turns the teal of the first by some degrees and scales its strength.
 THEMES = [(0, 1), (38, 1), (0, 0.12), (-48, 0.75), (172, 0.75), (-140, 0.85)]
@@ -134,17 +155,19 @@ def background(c, path):
     shrink(im).convert("RGB").save(path)
 
 
-def beam(c, path):
-    """The beam pointing straight up, with its tail fading out behind."""
-    y, x = np.mgrid[0:W, 0:W].astype(np.float32) / S - 233
+def beam(c, path, B=BEAM, reach=199):
+    """The beam pointing straight up, with its tail fading out behind. reach is its length."""
+    middle = reach + 34
+    side = 2 * middle * S
+    y, x = np.mgrid[0:side, 0:side].astype(np.float32) / S - middle
     behind = (-np.degrees(np.arctan2(x, -y))) % 360
-    a = np.clip(1 - behind / 78, 0, 1) ** 1.6 * 0.62 * (np.hypot(x, y) < 199)
-    pixels = np.zeros((W, W, 4), np.uint8)
+    a = np.clip(1 - behind / 78, 0, 1) ** 1.6 * 0.62 * (np.hypot(x, y) < reach)
+    pixels = np.zeros((side, side, 4), np.uint8)
     pixels[..., :3], pixels[..., 3] = c(40, 160, 150), a * 255
     im = Image.fromarray(pixels)
-    halo(im, lambda d: d.line(P(233, 233, 233, 34), fill=255, width=3 * S), c(92, 206, 196), 4, 0.7)
-    ImageDraw.Draw(im).line(P(233, 233, 233, 33), fill=c(120, 226, 214) + (255,), width=round(2.2 * S))
-    shrink(im, (233 - BEAM["x"], 233 - BEAM["y"], BEAM["w"], BEAM["h"])).save(path)
+    halo(im, lambda d: d.line(P(middle, middle, middle, 34), fill=255, width=3 * S), c(92, 206, 196), 4, 0.7)
+    ImageDraw.Draw(im).line(P(middle, middle, middle, 33), fill=c(120, 226, 214) + (255,), width=round(2.2 * S))
+    shrink(im, (middle - B["x"], middle - B["y"], B["w"], B["h"])).save(path)
 
 
 def panel(c):
@@ -166,16 +189,64 @@ def panel(c):
     return im
 
 
+def glucose_dial(c, im, d, x, y):
+    line = c(92, 188, 184)
+    d.ellipse(circle(R, x, y), fill=c(4, 24, 30) + (255,))
+    halo(im, lambda g: g.ellipse(circle(R, x, y), outline=255, width=5 * S), c(92, 206, 196), 6, 0.75)
+    d.ellipse(circle(59, x, y), outline=c(38, 84, 90) + (255,), width=round(1.3 * S))
+    d.ellipse(circle(R, x, y), outline=line + (255,), width=round(2.4 * S))
+    for a in range(0, 360, 45):
+        spoke(d, a, *((55, 86, line, 2) if a % 90 == 0 else (50, 74, c(52, 112, 116), 1.4)), x, y)
+
+
+def square_background(c, path):
+    """The scope inside the bezel: range rings about the hub, and the side panel. The bezel itself is in front."""
+    im = Image.new("RGBA", ma.SQUARE_MASK, c(3, 14, 22) + (255,))
+    d, (x, y) = ImageDraw.Draw(im), (SQUARE_HUB[0], ma.lower(SQUARE_HUB[1]))
+    for r in (48, 90, 132, 176, 222):
+        d.ellipse(circle(r, x, y), outline=c(28, 58, 66) + (255,), width=round(1.2 * S))
+    top, bottom, r = ma.lower(SQUARE_PANEL[0]), ma.lower(SQUARE_PANEL[1]), SQUARE_PANEL[2]
+    w, h = ma.SQUARE_SIZE
+    m = Image.new("L", im.size, 0)
+    g = ImageDraw.Draw(m)
+    g.rectangle(P(x, top, w, bottom), fill=235), g.ellipse(circle(r, x, y), fill=0)
+    im.paste(c(16, 42, 49), (0, 0), m)
+    for at in (top, bottom):
+        d.line(P(x + math.sqrt(r * r - (at - y) ** 2) if abs(at - y) < r else x, at, w, at), fill=c(52, 94, 102) + (255,), width=round(1.4 * S))
+    side = math.degrees(math.asin(min(1, (bottom - y) / r)))
+    d.arc(circle(r, x, y), -side, side, fill=c(36, 70, 78) + (255,), width=S)
+    shrink(im, (0, 0, w, h)).convert("RGB").save(path)
+
+
+def square_front(c, path):
+    """What the beam passes behind: the bezel, the glucose dial and the battery icons."""
+    im = Image.new("RGBA", ma.SQUARE_MASK, (0, 0, 0, 0))
+    inside = ma.square_edge(SQUARE_BEZEL)
+    im.paste((0, 0, 0, 255), (0, 0), inside.point(lambda v: 255 - v))
+    im.paste(c(6, 22, 31) + (255,), (0, 0), ImageChops.subtract(ma.square_edge(1), inside))
+    for inset, colour, width in ((1, c(58, 90, 100), 2.2), (SQUARE_BEZEL - 2, c(78, 116, 126), 2)):
+        im.paste(colour + (255,), (0, 0), ImageChops.subtract(ma.square_edge(inset), ma.square_edge(inset + width)))
+    d, tick = ImageDraw.Draw(im), c(66, 102, 112)
+    for a in range(0, 360, 6):
+        if a % 90 == 0:
+            x, y = ma.edge_point(a, 14)
+            d.ellipse(circle(5.8, x, y), outline=c(104, 146, 156) + (255,), width=round(1.3 * S))
+            for b in range(0, 360, 90):
+                spoke(d, b, 2.5, 9.5, c(104, 146, 156), 1.3, x, y)
+        else:
+            big = a % 30 == 0
+            ma.edge_tick(im, a, 7, 21 if big else 16, c(104, 146, 156) if big else tick, 3.4 if big else 1.6)
+    glucose_dial(c, im, d, SQUARE_DIAL[0], ma.lower(SQUARE_DIAL[1]))
+    icons = Canvas(*ma.SQUARE_SIZE)
+    icons.icon("watch", 60, ma.lower(90), 22, SOFT), icons.icon("phone", 330, ma.lower(90), 21, SOFT)
+    im.alpha_composite(icons.im)
+    shrink(im, (0, 0, *ma.SQUARE_SIZE)).save(path)
+
+
 def front(c, path):
     """What the beam passes behind: the glucose dial and the battery icons."""
     im, d = layer()
-    line = c(92, 188, 184)
-    d.ellipse(circle(R, CX, CY), fill=c(4, 24, 30) + (255,))
-    halo(im, lambda g: g.ellipse(circle(R, CX, CY), outline=255, width=5 * S), c(92, 206, 196), 6, 0.75)
-    d.ellipse(circle(59, CX, CY), outline=c(38, 84, 90) + (255,), width=round(1.3 * S))
-    d.ellipse(circle(R, CX, CY), outline=line + (255,), width=round(2.4 * S))
-    for a in range(0, 360, 45):
-        spoke(d, a, *((55, 86, line, 2) if a % 90 == 0 else (50, 74, c(52, 112, 116), 1.4)), CX, CY)
+    glucose_dial(c, im, d, CX, CY)
 
     icons = Canvas()
     icons.icon("watch", 98, 109, 23, SOFT), icons.icon("phone", 380, 111, 22, SOFT)
@@ -211,6 +282,28 @@ def letters(folder, size, colour, chars=LETTERS, weight="SemiBold", glow=0):
     return dict(folder=f"letters/{folder.name}", width=width, height=height, pad=pad,
                 middle=round((ascent + (top + base) / 2) / S + pad, 1),
                 widths={ch: round(f.getlength(ch) / S, 1) for ch in chars})
+
+
+def build_square(layout):
+    """The rectangular design. layout is the round one, whose lettering and colours it shares."""
+    L, images = ma.fit_square(SQUARE), ma.square_start(NAME)
+    longer = TALL_REACH if ma.SPREAD else 0
+    L["beam"] = {**L["beam"], "h": SQUARE_BEAM["h"] + longer, "y": SQUARE_BEAM["y"] + longer}
+    for i, change in enumerate(THEMES):
+        folder, c = images / f"t{i}", tinter(*change)
+        square_background(c, folder / "background.png")
+        beam(c, folder / "beam.png", L["beam"], 251 + longer)
+        square_front(c, folder / "front.png")
+    face = Image.open(images / "t0" / "background.png").convert("RGBA")
+    face.alpha_composite(Image.open(images / "t0" / "front.png"))
+    ma.edit_pictures(images / "edit", face, L, GREEN, SOFT)
+    ma.square_thumbnail(images)
+    time_h = Image.open(images / "white" / "time" / "0.png").height
+    own = {k: v for k, v in L.items() if k not in ("title", "appId", "time", "bg")}
+    own["time"] = {**layout["time"], "x": L["time"]["x"], "y": round(L["time"]["centre"] - time_h / 2)}
+    own["bg"] = dict(x=L["bg"]["x"], y=L["bg"]["centre"] - 25, height=50)
+    ma.square_finish(images)
+    ma.write_square(NAME, {**layout, **own, "size": ma.SQUARE_SIZE}, "make_radar.py")
 
 
 def build():
@@ -261,25 +354,15 @@ def build():
     layout["themes"] = [dict(accent=number(c(92, 206, 196)), mid=number(c(40, 160, 150)), ring=number(c(92, 206, 196)),
                              line=number(GREEN), backdrop=number(c(3, 14, 22)))
                         for c in (tinter(*change) for change in THEMES)]
-    code = root / "watchface" / NAME
-    code.mkdir(parents=True, exist_ok=True)
-    (code / "layout.js").write_text(
-        "// Written by ../../../common/make_radar.py: change the layout there.\n"
-        f"export const LAYOUT = {json.dumps(layout, indent=4)};\n")
-    (code / "index.js").write_text(
-        'import {startFace} from "../common/face";\n'
-        'import {LAYOUT} from "./layout";\n\n'
-        "startFace(LAYOUT);\n")
-
-    app = json.loads((ma.VARIANTS / "aura" / "app.json").read_text())
-    app["app"].update(appId=LAYOUT["appId"], appName=LAYOUT["title"], description=LAYOUT["title"])
-    for target in app["targets"].values():
-        target["module"]["watchface"]["path"] = f"watchface/{NAME}/index"
-    app["i18n"] = {"en-US": {"name": LAYOUT["title"]}}
-    (root / "app.json").write_text(json.dumps(app, indent=2) + "\n")
+    ma.write_face(NAME, layout, "index", "layout", "make_radar.py")
+    ma.write_app(NAME, LAYOUT["title"], LAYOUT["appId"])
     if not thumbnail.exists():
         Image.open(images / "t0" / "background.png").resize((314, 314), Image.LANCZOS).save(thumbnail)
     ma.enlarge(NAME)
+    for target in ma.SQUARES:
+        ma.use_square(target, SPREAD)
+        build_square(layout)
+    ma.use_square("gts-4")
     print(NAME, "done")
 
 

@@ -7,14 +7,15 @@ import {style, saveStyle} from "./theme";
 
 const LASTS_MS = 120000;
 
-// beam is {w, h, x, y}: the picture's size, and the point in it that sits on the
-// centre of the screen. src() is the current picture. onSecond(n) hears each second the beam
+// beam is {w, h, x, y}: the picture's size, and the point in it that it turns about. That sits on
+// beam.centre, or the centre of a round screen. size is the screen's [width, height]. src() is the current picture. onSecond(n) hears each second the beam
 // shows, and null when it goes off.
-export function createSweep(beam, src, timeSensor, onSecond) {
+export function createSweep(beam, size, src, timeSensor, onSecond) {
+    const [x, y] = beam.centre || [233, 233];
     let ticking = null;
     const props = () => ({
-        x: 0, y: 0, w: px(466), h: px(466), pos_x: px(233 - beam.x), pos_y: px(233 - beam.y),
-        center_x: px(233), center_y: px(233), angle: (Number(timeSensor.second) || 0) * 6, src: src(),
+        x: 0, y: 0, w: px(size[0]), h: px(size[1]), pos_x: px(x - beam.x), pos_y: px(y - beam.y),
+        center_x: px(x), center_y: px(y), angle: (Number(timeSensor.second) || 0) * 6, src: src(),
     });
     const widget = hmUI.createWidget(hmUI.widget.IMG, {...props(), show_level: hmUI.show_level.ONLY_NORMAL});
     widget.setProperty(hmUI.prop.VISIBLE, false);

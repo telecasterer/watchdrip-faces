@@ -10,11 +10,13 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 REPO = Path(__file__).resolve().parents[2]
 NAMES = ("chrono", "glass", "aura", "curves", "dial", "radar", "skeleton", "winter")
 THEMES = {"winter": 5}  # skies; the others have six colours
-SAMPLE = {"data.STEP": "6214", "data.HEART": "68", "data.BATTERY": "72", "data.WEATHER_CURRENT": "16"}
+SAMPLE = {"data.STEP": "6214", "data.HEART": "68", "data.BATTERY": "72", "data.WEATHER_CURRENT": "16", "data.CAL": "431",
+          "data.DISTANCE": "4.35", "data.STRESS": "32", "data.SPO2": "97", "data.PAI_WEEKLY": "84"}
 F = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
 S = 3  # drawn three times over, then reduced
 GAP = 10
-TARGETS = {466: "gtr-4", 480: "gtr-3-pro"}  # the folder of pictures for each screen
+TARGETS = {466: "gtr-4", 480: "gtr-3-pro", 390: "gts-4", 432: "bip-max"}  # the folder of pictures for each screen
+SQUARES = {390: (450, 86, (263, 303)), 432: (514, 106, (294, 350))}  # the rectangular ones: height, corners, thumbnail
 
 
 @functools.lru_cache(maxsize=None)  # the pictures share many of their frames
@@ -32,7 +34,8 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None, screen=4
     def hexc(c):
         return "#%06x" % c
 
-    im = Image.new("RGBA", (screen * S, screen * S), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+    size = (screen, SQUARES[screen][0]) if screen in SQUARES else (screen, screen)
+    im = Image.new("RGBA", (size[0] * S, size[1] * S), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
     def put(src, x, y):
         im.alpha_composite(src.resize((src.width * S, src.height * S), Image.LANCZOS), (int(x) * S, int(y) * S))
     def row(chars, x, y, space=0):
@@ -57,7 +60,7 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None, screen=4
             left = w.get("align_h") == "align.LEFT"
             d.text(((x + (0 if left else w["w"] / 2)) * S, (y + w["h"] / 2) * S), w["text"], font=f, fill=hexc(w["color"]), anchor="lm" if left else "mm")
         elif t == "ARC_PROGRESS":
-            level = w.get("level", {"data.BATTERY": 72, "data.STEP": 62, "data.HEART": 45}.get(w.get("data"), 0))
+            level = w.get("level", {"data.BATTERY": 72, "data.STEP": 62, "data.HEART": 45, "data.CAL": 54}.get(w.get("data"), 0))
             a0, a1 = w["start_angle"], w["start_angle"] + (w["end_angle"] - w["start_angle"]) * level / 100
             if level <= 0: continue
             r, lw, cx, cy = w["radius"], w["line_width"], w["center_x"], w["center_y"]
@@ -75,6 +78,8 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None, screen=4
             if "unit_en" in w: chars.append(w["unit_en"])
             width = sum(img(c).width for c in chars)
             row(chars, x + (w["w"] - width) // 2, y)
+        elif t == "IMG_TIME" and "second_array" in w:  # seconds in figures
+            row([w["second_array"][c] for c in (0, 8)], w["second_startX"], w["second_startY"])
         elif t == "IMG_TIME":
             row([w["hour_array"][c] for c in (1, 5)], w["hour_startX"], w["hour_startY"])
             row([w["minute_array"][c] for c in (3, 9)], w["minute_startX"], w["minute_startY"])
@@ -89,9 +94,11 @@ def draw(name, theme=0, trend=None, aod=False, graph=None, second=None, screen=4
             level = int(SAMPLE[w["data"]]) / 100
             turn(w["src"], w["center_x"], w["center_y"], w["x"], w["y"], w["start_angle"] + (w["end_angle"] - w["start_angle"]) * level)
     mask = Image.new("L", im.size, 0)
-    ImageDraw.Draw(mask).ellipse([0, 0, im.width - 1, im.height - 1], fill=255)
-    face = im.resize((screen, screen), Image.LANCZOS)
-    face.putalpha(mask.resize((screen, screen), Image.LANCZOS))
+    edge = [0, 0, im.width - 1, im.height - 1]
+    if screen in SQUARES: ImageDraw.Draw(mask).rounded_rectangle(edge, SQUARES[screen][1] * S, fill=255)
+    else: ImageDraw.Draw(mask).ellipse(edge, fill=255)
+    face = im.resize(size, Image.LANCZOS)
+    face.putalpha(mask.resize(size, Image.LANCZOS))
     return face
 
 
@@ -237,6 +244,9 @@ if __name__ == "__main__":
             images = REPO / "variants" / name / "assets" / target / "images"
             if images.exists():
                 face.resize((size, size), Image.LANCZOS).save(images / "preview.png")
+        for screen, (_, _, size) in SQUARES.items():
+            square = draw(name, 2 if name == "winter" else 0, screen=screen)
+            square.resize(size, Image.LANCZOS).save(REPO / "variants" / name / "assets" / TARGETS[screen] / "images" / "preview.png")
     # four across, the rest centred underneath
     sheet_of(faces).save(REPO / "docs" / "faces.png")
     edits = [draw_edit(n) for n in NAMES]

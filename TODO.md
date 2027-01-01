@@ -33,8 +33,8 @@ the same two screen sizes as the others, so no new pictures are needed.
 ## Support rectangular watches
 
 Each face gets a rectangular design of its own that looks good and uses the whole screen where that helps, such as with a
-bigger chart. The round design is not to be squeezed or cropped to fit. Start with one face, Glass, and with 390×450,
-which has the most watches. Then do the Bip Max.
+bigger chart. The round design is not to be squeezed or cropped to fit. 390×450 comes first, as it has the most watches,
+then the Bip Max.
 
 | Screen | Watches |
 |---|---|
@@ -51,7 +51,20 @@ the figures. On the Bip Max it also leaves a black strip at the foot.
       simulator they can, on the Bip Max and the Bip 6, but the icons are missing and the screen is nearly black, so it looks
       disabled. The frames scale to the screen and the pictures do not. The round Active 2 shows it properly.
 - [ ] Check the seconds dot on a real GTS 3. In the simulator, once switched off and on again it stays at the top.
-- [ ] Design Glass for 390×450, then for 432×514, and agree the look before building it.
-- [ ] Add a target and a picture set for each screen size, as positions scale to the screen but pictures do not (see
-      "Two sizes of screen" in `DEVELOPING.md`). The outer edge tap for the seconds needs a new shape.
+- [x] Design every face for 390×450 and agree the looks.
+- [x] Build all eight for 390×450.
+- [ ] Ask the Bip 6 user whether the right edge of the watch is black. They say Glass looks great, but in the picture they
+      sent, the face is 380 pixels wide with a black strip of 10 beside it. That may only be how the picture was taken.
+- [x] Build all eight for 432×514.
+- [ ] Check the edit screen on a real Bip Max. In the simulator the watch's face chooser is only 390 pixels wide, so the right
+      edge is cut off, whatever the face does. Every shortcut can still be chosen.
+- [x] Show what is chosen for the steps and heart rate areas on the face, not only open it. A Bip 6 user expected that.
+- [ ] At the next release, say so in `README.md` and `docs/index.html`, which still have "only what a tap opens", with the new
+      choices: calories, distance, stress, blood oxygen and PAI. Battery and weather are no longer offered for those two areas.
+      Draw all the pictures again.
+- [ ] Try the Battery shortcut, still offered for the other areas, on a real watch. In the simulator it opens nothing.
+- [ ] Add the 390×450 watches to the web page. They need three more codes for each face, as they have three kinds of
+      processor: Active 2 (square) and Bip 6; GTS 3, GTS 4 and Cheetah (square); Active. The Bip Max needs one more.
+- [ ] Check that watchdrip.org takes the bigger files: 10 to 12 MB, but 18 for Radar and 28 for Skeleton.
+- [ ] Check on a real GTS 3 that the shortcuts can be chosen. In the simulator its face chooser does not respond at all.
 - [ ] Test on a real watch of each size. The GTS 3 has the oldest Zepp OS of these (1.0), so check that one too.
