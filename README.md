@@ -53,7 +53,8 @@ decisions from the watch: check your CGM app or meter. They come with no warrant
 | Rectangular, 390×450 | Active, Active 2 (square), Bip 6, Cheetah (square), GTS 3, GTS 4 |
 | Rectangular, 432×514 | Bip Max |
 
-Glass has been tried on a Bip 6. The others have only been tested in a simulator, or not yet. Versions before 2.3.0 are misaligned on a 480×480 screen.
+Glass has been tried on a Bip 6. The others have only been tested in a simulator, or not yet. Some Cheetah 2 Ultra watches may not be
+offered the faces, as the Zepp CLI leaves out two of that watch's four model numbers. Versions before 2.3.0 are misaligned on a 480×480 screen.
 [CHANGELOG.md](CHANGELOG.md) lists what is new.
 
 To install without building, use the codes on the
@@ -163,7 +164,9 @@ set for each kind of screen and processor, eight in all, as each code here holds
 GitHub Pages serves the page from the `docs` folder of `main`. The codes are `watchface://` links, so that the
 Zepp app shows each face's picture. The expiry method is that of
 [zeppos-release-action](https://github.com/nailujx86/zeppos-release-action).
-`tools/draw-listing-gifs.sh` draws the GIFs for the watchdrip.org listings, which change between the round and rectangular designs.
+
+**The watchdrip.org listings.** `tools/draw-listing-pictures.sh` draws a still picture for each, with the round and rectangular designs and
+the colours to choose from. DEVELOPING.md says how to update a listing.
 
 ## Changing them
 

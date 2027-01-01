@@ -37,3 +37,17 @@ the figures. On the Bip Max it also leaves a black strip at the foot.
 - [ ] Try the Battery shortcut, still offered for the other areas, on a real watch. In the simulator it opens nothing.
 - [ ] Check on a real GTS 3 that the shortcuts can be chosen. In the simulator its face chooser does not respond at all.
 - [ ] Test on a real watch of each size. The GTS 3 has the oldest Zepp OS of these (1.0), so check that one too.
+
+## Next version
+
+- [ ] Show the version number on the edit screen, small, under the hint about saving, so that a wearer can tell which one is installed.
+
+## Confirm the fixes of 2.4.1
+
+- [ ] Insulin on board on a real watch, by someone who uses a pump: the pump's own zero should show as zero.
+- [ ] Readings on a watch from before Zepp OS 3, which asks the phone for them over Bluetooth.
+
+## Cover every Cheetah 2 Ultra
+
+- [ ] Model numbers 9961728 and 9961729 are in `app.json`, but zeus leaves them out of the packages. 9978112 and 9978113 are in. Try again with
+      a newer zeus, then change the notes in `README.md` and `docs/index.html`.

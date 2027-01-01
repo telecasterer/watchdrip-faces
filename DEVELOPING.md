@@ -204,3 +204,15 @@ to `utils/watchdrip/` or to the insulin figure. The drawings below use made-up r
 `tools/draw/run.mjs` runs a face with stand-ins for the watch, and `render.py` draws what it shows. The settings at
 the top of `run.mjs` choose the screen, chart style, always-on display, insulin on board, taps and so on. After a change to shared
 code, the other faces should still draw as they did.
+
+## Updating a listing on watchdrip.org
+
+1. Make the files: `zeus build` each face, then `zeus prune --ip` to take out what the site does not need. Draw the pictures with
+   `tools/draw-listing-pictures.sh <folder>`.
+2. On the listing's own edit page, remove the old `.zab` under "Watchface Zab file", choose **Add File** there and upload the new one.
+   A `.zab` uploaded through the media library instead cannot be read by the site: the version, watches and install code vanish from
+   the page.
+3. Set the picture as the featured image. Pictures may be uploaded either way.
+4. Update, then look at the public page: it should show the new version, the watches and a code. Try one listing before the rest.
+
+Use stills, not GIFs. The home page shows every face at once, and moving pictures were too much together.
