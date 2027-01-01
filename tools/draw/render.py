@@ -1,9 +1,8 @@
-import os
 """Draw the faces' thumbnails and the pictures in docs/ from the watchface code.
 
 Run by tools/draw-faces.sh after it has assembled each face in build/.
 """
-import functools, json, math, re, subprocess
+import functools, json, math, os, re, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
@@ -190,51 +189,94 @@ def save_gif(path, fr, ms, reserve=()):
                 transparency=255, disposal=2, optimize=False)
 
 
-def make_seconds_gif(name, size=480):
+def second_at(name, frame):
+    """The seconds to draw on a frame: they move on by one with each, on the faces drawn with them."""
+    return 5 + frame if name in SECONDS else None
+
+
+def tap_place(name, side, screen):
+    """Where a tap on the left or right half of the chart goes; Winter's whole chart is one tap."""
+    if screen in SQUARES:
+        layout = (REPO / "variants" / name / "watchface" / name / "layout-square.js").read_text()
+        chart = json.loads(re.search(r"LAYOUT = (.*);", layout, re.S)[1])["chart"]
+        across = {"left": 1, "right": 3}[side] if name in TAP else 2
+        return chart["x"] + chart["w"] * across // 4, chart["y"] + chart["h"] // 2
+    x, y = TAP.get(name, CHART_MIDDLE)
+    return (466 - x if side == "right" and name in TAP else x), y
+
+
+def colour_shot(name, theme, screen=466):
+    """A tap on the left half of the chart; Winter's sky follows the time instead."""
+    face = draw(name, theme % THEMES.get(name, 6), second=second_at(name, theme), screen=screen)
+    return with_hand(face, tap_place(name, "left", screen)) if name in TAP else face
+
+
+def chart_shot(name, step, screen=466):
+    """A tap on the right half of the chart: the style the face starts with, then the next two."""
+    face = draw(name, 0 if name in TAP else 2, graph=(START.get(name, 0) + step) % 3, second=second_at(name, 6 + step), screen=screen)
+    return with_hand(face, tap_place(name, "right", screen))
+
+
+def seconds_shots(name, shapes=(466,) * 15):
     """Radar or Skeleton in real time, a second a frame: a tap on the outer ring starts the seconds, which move on
-    through the taps for the colours and charts, until another tap on the ring stops them."""
-    ring, (x, y) = (45, 330), TAP[name]
-    off = draw(name, second="off")
-    steps = [({}, None)] * 2 + [(dict(theme=t % 6), (x, y)) for t in range(1, 7)]
-    steps += [(dict(graph=g), (466 - x, y)) for g in (0, 1, 2)] + [({}, None), ({}, ring)]
-    shots = [off, with_hand(off, ring)]
-    for second, (look, tap) in enumerate(steps, 5):
-        face = draw(name, second=second, **look)
-        shots.append(with_hand(face, tap) if tap else face)
-    save_gif(REPO / "docs" / "img" / f"{name}-themes.gif", [f.resize((size, size), Image.LANCZOS) for f in shots], 1000,
-             (*ARROW, (240, 184, 100)) if name == "skeleton" else ())  # and the orange of high readings
+    through the taps for the colours and charts, until another tap on the ring stops them. shapes gives the screen
+    of each frame."""
+    steps = [({}, None)] * 2 + [(dict(theme=t % 6), "left") for t in range(1, 7)]
+    steps += [(dict(graph=g), "right") for g in (0, 1, 2)] + [({}, None), ({}, "ring")]
+    shots = []
+    for i, ((look, tap), screen) in enumerate(zip([({}, None), ({}, "ring")] + steps, shapes)):
+        face = draw(name, second="off" if i < 2 else 3 + i, screen=screen, **look)
+        ring = (24, 318) if screen in SQUARES else (45, 330)
+        shots.append(with_hand(face, ring if tap == "ring" else tap_place(name, tap, screen)) if tap else face)
+    return shots
 
 
-def make_gifs(themes=6, size=480, ms=1500):
+def face_shots(name, both=False):
+    """The frames of a face's GIF, how long each lasts and the colours to reserve. both changes between the round and
+    the rectangular design as it goes, so that nobody has to wait to see that there are two."""
+    if name in SECONDS:  # the orange is that of high readings
+        reserve = (*ARROW, (240, 184, 100)) if name == "skeleton" else ()
+        if not both:
+            return seconds_shots(name), 1000, reserve
+        shapes = [390] * 4 + [466] * 3 + [390] * 3 + [466] * 2 + [390] * 1 + [466] * 2  # a few seconds of each
+        return [draw(name, second="off")] + [draw(name, second="off", screen=390)] + seconds_shots(name, shapes)[1:], 1000, reserve
+    steps = [lambda screen, t=t: colour_shot(name, t, screen) for t in range(THEMES.get(name, 6))]
+    if name == "winter":  # then the skier's poses, in the daytime sky
+        steps += [lambda screen, trend=trend: draw(name, 2, trend, screen=screen)
+                  for trend in ("Flat", "FortyFiveUp", "DoubleUp", "FortyFiveDown", "DoubleDown", "None")]
+    steps += [lambda screen, step=step: chart_shot(name, step, screen) for step in range(3)]
+    return [shot(390 if both and i % 2 else 466) for i, shot in enumerate(steps)], 1500, ()
+
+
+def make_gifs(size=480):
     """One GIF per face cycling through the colour themes, then the chart styles, plus one of all of them together."""
-    def frames(f):
-        return [f(t).resize((size, size), Image.LANCZOS) for t in range(themes)]
-    save = functools.partial(save_gif, ms=ms)
-    def beam(n, frame):  # the seconds move on by one with each frame
-        return 5 + frame if n in SECONDS else None
-    def colours(n, t):  # a tap on the left half; Winter's sky follows the time instead
-        return with_hand(draw(n, t % THEMES.get(n, themes), second=beam(n, t)), TAP[n]) if n in TAP else draw(n, t % THEMES.get(n, themes))
-    def charts(n, step):  # a tap on the right half: the style the face starts with, then the next two
-        x, y = TAP.get(n, CHART_MIDDLE)
-        tap = (466 - x, y) if n in TAP else (x, y)
-        return with_hand(draw(n, 0 if n in TAP else 2, graph=(START.get(n, 0) + step) % 3, second=beam(n, themes + step)), tap)
     for n in NAMES:
-        if n in SECONDS:
-            continue  # they have their own, with the seconds moving
-        shots = [colours(n, t) for t in range(THEMES.get(n, themes))]
-        if n == "winter":  # then the skier's poses, in the daytime sky
-            shots += [draw(n, 2, trend) for trend in ("Flat", "FortyFiveUp", "DoubleUp", "FortyFiveDown", "DoubleDown", "None")]
-        shots += [charts(n, step) for step in range(3)]
-        save(REPO / "docs" / "img" / f"{n}-themes.gif", [f.resize((size, size), Image.LANCZOS) for f in shots])
-    sheets = [sheet_of([colours(n, t) for n in NAMES]) for t in range(themes)]
-    sheets += [sheet_of([charts(n, step) for n in NAMES]) for step in range(3)]
+        shots, ms, reserve = face_shots(n)
+        save_gif(REPO / "docs" / "img" / f"{n}-themes.gif", [f.resize((size, size), Image.LANCZOS) for f in shots], ms, reserve)
+    sheets = [sheet_of([colour_shot(n, t) for n in NAMES]) for t in range(6)]
+    sheets += [sheet_of([chart_shot(n, step) for n in NAMES]) for step in range(3)]
     sheets = [s.resize((1200, int(1200 * s.height / s.width)), Image.LANCZOS) for s in sheets]
     sheets = [s.convert("RGBA") for s in sheets]
     for s in sheets: s.putalpha(255)
     save_gif(REPO / "docs" / "faces-themes.gif", sheets, 1000, ARROW)
 
 
-if __name__ == "__main__":
+def make_listing_gif(name, folder, size=480):
+    """The GIF for a face's listing on watchdrip.org, which changes between the round and the rectangular design. The
+    web page has its own, all round, as it changes its pictures to suit the watch chosen."""
+    def fit(face):
+        face = face.resize((round(size * face.width / face.height), size), Image.LANCZOS)
+        frame = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        frame.alpha_composite(face, ((size - face.width) // 2, 0))
+        return frame
+    shots, ms, reserve = face_shots(name, both=True)
+    save_gif(Path(folder) / f"pr-{name}-themes.gif", [fit(f) for f in shots], [1000] + [ms] * (len(shots) - 1), reserve)
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["listing"]:  # listing FOLDER FACE...
+    for name in sys.argv[3:]:
+        make_listing_gif(name, sys.argv[2])
+elif __name__ == "__main__":
     faces = [draw(n, 2 if n == "winter" else 0) for n in NAMES]  # Winter: the daytime sky
     (REPO / "docs" / "img").mkdir(exist_ok=True)
     for name, face in zip(NAMES, faces):
@@ -257,6 +299,4 @@ if __name__ == "__main__":
         edit.save(REPO / "docs" / "img" / f"{name}-edit.png")
     sheet_of(edits).save(REPO / "docs" / "edit-zones.png")
     make_gifs()
-    for name in SECONDS:
-        make_seconds_gif(name)
     print("drew", ", ".join(NAMES), "docs/faces.png, docs/faces-square.png and the theme GIFs")

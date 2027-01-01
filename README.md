@@ -162,6 +162,7 @@ set for each kind of screen and processor, eight in all, as each code here holds
 GitHub Pages serves the page from the `docs` folder of `main`. The codes are `watchface://` links, so that the
 Zepp app shows each face's picture. The expiry method is that of
 [zeppos-release-action](https://github.com/nailujx86/zeppos-release-action).
+`tools/draw-listing-gifs.sh` draws the GIFs for the watchdrip.org listings, which change between the round and rectangular designs.
 
 ## Changing them
 

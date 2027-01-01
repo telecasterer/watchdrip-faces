@@ -1,12 +1,5 @@
 # To do
 
-## Publish 2.4.0
-
-Everything is built: packages, codes, web page, README and `CHANGELOG.md`. It has the missing watches, such as the T-Rex Dual Solar.
-
-- [ ] Push, then check the web page and install a face from it.
-- [ ] Update the seven listings on watchdrip.org, with their descriptions and a picture of both shapes. Skeleton is held back.
-
 ## Confirm a 480×480 watch
 
 - [ ] Nobody has confirmed a face on one yet. When someone does, change the notes that say so in `README.md`,
@@ -42,6 +35,5 @@ the figures. On the Bip Max it also leaves a black strip at the foot.
       edge is cut off, whatever the face does. Every shortcut can still be chosen.
 - [x] Show what is chosen for the steps and heart rate areas on the face, not only open it. A Bip 6 user expected that.
 - [ ] Try the Battery shortcut, still offered for the other areas, on a real watch. In the simulator it opens nothing.
-- [ ] Check that watchdrip.org takes the bigger files: 10 to 12 MB, but 18 for Radar and 28 for Skeleton.
 - [ ] Check on a real GTS 3 that the shortcuts can be chosen. In the simulator its face chooser does not respond at all.
 - [ ] Test on a real watch of each size. The GTS 3 has the oldest Zepp OS of these (1.0), so check that one too.
